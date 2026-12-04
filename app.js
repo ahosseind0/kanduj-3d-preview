@@ -884,17 +884,6 @@ async function fetchLiveBabolWeather() {
       return;
     }
   } catch {}
-  try {
-    const res = await fetch('/api/v1/public/weather', { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && typeof data === 'object') {
-        liveWeather = { ...liveWeather, ...data };
-        applyLiveWeatherSurfaceEffects();
-        return;
-      }
-    }
-  } catch {}
   // Offline fallback: at minimum always honor true Asia/Tehran local hour (never show night at noon!)
   try {
     const hStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(new Date());

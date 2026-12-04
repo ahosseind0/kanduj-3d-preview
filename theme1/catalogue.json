@@ -1,0 +1,135 @@
+{
+  "items": [
+    {
+      "id": "p-rice",
+      "name": "برنج طارم هاشمی",
+      "category_name": "برنج",
+      "subcategory_name": "هاشمی",
+      "unit": "کیلوگرم",
+      "quantity_step_milli": 1000,
+      "pack_unit": "کیسه",
+      "pack_content_milli": 10000,
+      "list_price": 1900000,
+      "festival_price": null,
+      "availability": "available",
+      "picture": "../assets/media/products/p-rice.webp",
+      "pictures": [
+        "../assets/media/products/p-rice.webp",
+        "../assets/media/products/p-rice-2.webp"
+      ],
+      "rating": {
+        "count": 0,
+        "average": null
+      }
+    },
+    {
+      "id": "p-rice-anbarbu",
+      "name": "برنج عنبربو",
+      "category_name": "برنج",
+      "subcategory_name": "عنبربو",
+      "unit": "کیلوگرم",
+      "quantity_step_milli": 1000,
+      "pack_unit": "کیسه",
+      "pack_content_milli": 10000,
+      "list_price": 1350000,
+      "festival_price": null,
+      "availability": "available",
+      "picture": "../assets/media/products/p-rice-anbarbu.webp",
+      "pictures": [
+        "../assets/media/products/p-rice-anbarbu.webp",
+        "../assets/media/products/p-rice-anbarbu-2.webp"
+      ],
+      "rating": {
+        "count": 0,
+        "average": null
+      }
+    },
+    {
+      "id": "p-rice-sadri",
+      "name": "برنج صدری دم‌سیاه",
+      "category_name": "برنج",
+      "subcategory_name": "صدری",
+      "unit": "کیلوگرم",
+      "quantity_step_milli": 1000,
+      "pack_unit": "کیسه",
+      "pack_content_milli": 10000,
+      "list_price": 2100000,
+      "festival_price": null,
+      "availability": "available",
+      "picture": "../assets/media/products/p-rice-sadri.webp",
+      "pictures": [
+        "../assets/media/products/p-rice-sadri.webp",
+        "../assets/media/products/p-rice-sadri-2.webp"
+      ],
+      "rating": {
+        "count": 0,
+        "average": null
+      }
+    },
+    {
+      "id": "p-rice-khoshpokht",
+      "name": "برنج خوش‌پخت",
+      "category_name": "برنج",
+      "subcategory_name": "خوش‌پخت",
+      "unit": "کیلوگرم",
+      "quantity_step_milli": 1000,
+      "pack_unit": "کیسه",
+      "pack_content_milli": 10000,
+      "list_price": 1200000,
+      "festival_price": null,
+      "availability": "available",
+      "picture": "../assets/media/products/p-rice-khoshpokht.webp",
+      "pictures": [
+        "../assets/media/products/p-rice-khoshpokht.webp",
+        "../assets/media/products/p-rice-khoshpokht-2.webp"
+      ],
+      "rating": {
+        "count": 0,
+        "average": null
+      }
+    },
+    {
+      "id": "p-rice-hashemi-ekstra",
+      "name": "برنج هاشمی درجه‌یک",
+      "category_name": "برنج",
+      "subcategory_name": "هاشمی",
+      "unit": "کیلوگرم",
+      "quantity_step_milli": 1000,
+      "pack_unit": "کیسه",
+      "pack_content_milli": 10000,
+      "list_price": 2000000,
+      "festival_price": null,
+      "availability": "available",
+      "picture": "../assets/media/products/p-rice-hashemi-ekstra.webp",
+      "pictures": [
+        "../assets/media/products/p-rice-hashemi-ekstra.webp",
+        "../assets/media/products/p-rice-hashemi-ekstra-2.webp"
+      ],
+      "rating": {
+        "count": 0,
+        "average": null
+      }
+    }
+  ],
+  "hero_picture": "../assets/media/hero.webp",
+  "hero_videos": [
+    "../assets/media/hero/00-1.webp",
+    "../assets/media/hero/00-2.webp",
+    "../assets/media/hero/00-3.webp",
+    "../assets/media/hero/00-4.webp",
+    "../assets/media/hero/00-5.webp"
+  ],
+  "popular_articles": [
+    {
+      "slug": "kateh",
+      "views": 2
+    }
+  ],
+  "festival": null,
+  "field": {
+    "picture": "../assets/media/paddy.webp",
+    "view": "far",
+    "near": null,
+    "horizon": 0.63
+  }
+}
