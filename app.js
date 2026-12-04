@@ -556,26 +556,36 @@ waterMesh.position.set(0, 0.025, 0.5);
 scene.add(waterMesh);
 
 // ============================================================================
-// 6. 5,200+ ORGANIC MULTI-BLADE INSTANCED RICE FIELD (1 DRAW CALL, 60 FPS!)
+// 6. BOTANICALLY ACCURATE MAZANDARAN TAROM HASHEMI RICE FIELD (2 DRAW CALLS!)
+//    Layer A: Slender arching linear rice leaves + hollow jointed culm stalks
+//    Layer B: 16,000+ true drooping golden rice panicles (Oryza sativa) with
+//             individual ribbed paddy grains (شلتوک) emerging, filling & bowing!
 // ============================================================================
-function createRiceTuftGeometry() {
+function createRiceStalksGeometry() {
   const positions = [];
-  const colors = [];
+  const normals = [];
+  const meta = []; // (t_along, is_culm, blade_seed)
   const indices = [];
   let vBase = 0;
 
-  const addBlade = (angle, lean, height, width, isPanicle) => {
-    const segs = 4;
+  // Slender linear rice leaf (real Oryza sativa width ~1.0-1.3cm — NOT chunky wide grass!)
+  const addSlenderLeaf = (angle, baseR, lean, height, halfW, archPow, seed) => {
+    const segs = 6;
     const ca = Math.cos(angle), sa = Math.sin(angle);
     const px = -sa, pz = ca;
     for (let i = 0; i <= segs; i++) {
       const t = i / segs;
-      const y = height * Math.sin(t * Math.PI * 0.52);
-      const arch = lean * Math.pow(t, 1.85);
+      // Graceful arching fountain curve: rises erect from basal sheath, curves out & gently droops at tip
+      const y = height * (Math.sin(t * Math.PI * 0.56) - 0.08 * Math.pow(t, 2.8));
+      const arch = baseR + lean * Math.pow(t, archPow);
       const cx = ca * arch, cz = sa * arch;
-      const w = width * (isPanicle ? (0.45 + 0.95 * Math.sin(t * Math.PI)) : (1.0 - t * 0.88));
+      // Narrow slender blade tapering smoothly to a fine pointed tip
+      const w = halfW * Math.sin(Math.min(1, 0.14 + t * 0.86) * Math.PI) * (1.0 - t * 0.42);
+      // Slight V-fold midrib relief (3 vertices per row? Keep crisp 2-vert with subtle upward-tilted normal!)
+      const nx = ca * 0.35, ny = 0.86, nz = sa * 0.35;
       positions.push(cx - px * w, y, cz - pz * w, cx + px * w, y, cz + pz * w);
-      colors.push(t, isPanicle ? 1.0 : 0.0, angle / (Math.PI * 2), t, isPanicle ? 1.0 : 0.0, angle / (Math.PI * 2));
+      normals.push(nx - px * 0.25, ny, nz - pz * 0.25, nx + px * 0.25, ny, nz + pz * 0.25);
+      meta.push(t, 0.0, seed, t, 0.0, seed);
     }
     for (let i = 0; i < segs; i++) {
       const a = vBase + i * 2, b = a + 1, c = a + 2, d = a + 3;
@@ -584,19 +594,132 @@ function createRiceTuftGeometry() {
     vBase += (segs + 1) * 2;
   };
 
-  for (let bi = 0; bi < 7; bi++) {
-    const ang = (bi / 7) * Math.PI * 2 + 0.25;
-    addBlade(ang, 0.18 + (bi % 2) * 0.06, 0.92 + (bi % 3) * 0.08, 0.026, false);
+  // Slender erect productive rice culm (hollow jointed stem rising straight into panicle base)
+  const addCulm = (angle, baseR, lean, height, seed) => {
+    const segs = 4;
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const px = -sa, pz = ca;
+    const halfW = 0.0046;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const y = height * t;
+      const arch = baseR + lean * (t * t);
+      const cx = ca * arch, cz = sa * arch;
+      const w = halfW * (1.0 - t * 0.32);
+      positions.push(cx - px * w, y, cz - pz * w, cx + px * w, y, cz + pz * w);
+      normals.push(ca * 0.2, 0.96, sa * 0.2, ca * 0.2, 0.96, sa * 0.2);
+      meta.push(t, 1.0, seed, t, 1.0, seed);
+    }
+    for (let i = 0; i < segs; i++) {
+      const a = vBase + i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+    vBase += (segs + 1) * 2;
+  };
+
+  // 13 slender arching leaves per hill (outer lower arch + inner taller flag leaves)
+  for (let bi = 0; bi < 13; bi++) {
+    const ang = bi * 2.39996 + 0.18; // golden angle natural rosette
+    const isOuter = bi < 8;
+    const baseR = isOuter ? 0.024 : 0.012;
+    const lean = isOuter ? (0.24 + (bi % 3) * 0.055) : (0.12 + (bi % 2) * 0.045);
+    const h = isOuter ? (0.64 + (bi % 3) * 0.08) : (0.76 + (bi % 3) * 0.07);
+    const hw = isOuter ? 0.0068 : 0.0056;
+    addSlenderLeaf(ang, baseR, lean, h, hw, isOuter ? 1.75 : 2.05, (bi * 0.17) % 1.0);
   }
-  addBlade(0.4, 0.30, 1.08, 0.036, true);
-  addBlade(2.5, 0.28, 1.04, 0.034, true);
-  addBlade(4.6, 0.27, 1.02, 0.034, true);
+  // 5 slender productive culm stems supporting the 5 heavy drooping panicles
+  const culmDefs = [
+    { ang: 0.35, baseR: 0.018, lean: 0.09, h: 0.68 },
+    { ang: 1.62, baseR: 0.020, lean: 0.10, h: 0.64 },
+    { ang: 2.88, baseR: 0.017, lean: 0.08, h: 0.71 },
+    { ang: 4.14, baseR: 0.021, lean: 0.11, h: 0.62 },
+    { ang: 5.40, baseR: 0.018, lean: 0.09, h: 0.67 },
+  ];
+  culmDefs.forEach((c, idx) => addCulm(c.ang, c.baseR, c.lean, c.h, 0.2 * idx));
 
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('aMeta', new THREE.Float32BufferAttribute(colors, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  g.setAttribute('aMeta', new THREE.Float32BufferAttribute(meta, 3));
   g.setIndex(indices);
-  g.computeVertexNormals();
+  return { geom: g, culmDefs };
+}
+
+function createRicePaniclesGeometry(culmDefs) {
+  // Exact stem pivot measured from rice_panicle.webp (u_stem=0.354, v_bot=0.048, v_top=0.927)
+  const U_STEM = 0.354;
+  const V_BOT = 0.048;
+  const V_TOP = 0.927;
+
+  const positions = [];
+  const uvs = [];
+  const meta = []; // (v_norm_along_panicle, outDirX, outDirZ)
+  const indices = [];
+  let vBase = 0;
+
+  const addPanicleCard = (baseX, baseY, baseZ, yaw, cardW, cardH, flipU, tiltOut) => {
+    // 3x3 curved 3D card anchored cleanly at stem bottom (u = U_STEM, v = V_BOT)
+    const cols = 3, rows = 4;
+    const ca = Math.cos(yaw), sa = Math.sin(yaw);
+    // Outward panicle droop direction (along +cardX when unflipped, -cardX when flipped)
+    const dirSign = flipU ? -1.0 : 1.0;
+    const outX = ca * dirSign;
+    const outZ = sa * dirSign;
+
+    for (let r = 0; r <= rows; r++) {
+      const vt = r / rows; // 0 at stem base -> 1 at heavy grain tip
+      const vUV = V_BOT + vt * (V_TOP - V_BOT);
+      // Graceful forward pitch + gentle natural cup across the panicle width
+      const liftY = vt * cardH;
+      const forwardBow = (vt * vt) * cardH * tiltOut;
+      for (let c = 0; c <= cols; c++) {
+        const ut = c / cols; // 0..1 across card
+        const uUV = flipU ? (1.0 - ut) : ut;
+        // Local horizontal offset relative to stem pivot
+        const localX = (ut - (flipU ? (1.0 - U_STEM) : U_STEM)) * cardW;
+        // Subtle 3D transverse cup so the panicle catches light volumetrically
+        const cup = -Math.abs(ut - 0.5) * cardW * 0.14;
+        const wx = baseX + ca * (localX + dirSign * forwardBow) - sa * cup;
+        const wz = baseZ + sa * (localX + dirSign * forwardBow) + ca * cup;
+        const wy = baseY + liftY - (vt * vt) * cardH * 0.10;
+        positions.push(wx, wy, wz);
+        uvs.push(uUV, vUV);
+        meta.push(vt, outX, outZ);
+      }
+    }
+    const stride = cols + 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const a = vBase + r * stride + c;
+        const b = a + 1;
+        const d = a + stride;
+        const e = d + 1;
+        indices.push(a, b, d, b, e, d);
+      }
+    }
+    vBase += (rows + 1) * (cols + 1);
+  };
+
+  // Mount 5 plump 3D crossed-arch golden rice panicles directly atop the 5 culms per hill!
+  culmDefs.forEach((c, idx) => {
+    const ca = Math.cos(c.ang), sa = Math.sin(c.ang);
+    const tipR = c.baseR + c.lean;
+    const bx = ca * tipR;
+    const bz = sa * tipR;
+    const by = c.h - 0.05; // slightly overlap stem inside culm sheath!
+    const cardW = 0.44 + (idx % 3) * 0.045;
+    const cardH = 0.48 + (idx % 2) * 0.055;
+    // Primary botanical panicle card radiating outward along culm angle
+    addPanicleCard(bx, by, bz, c.ang, cardW, cardH, false, 0.17);
+    // Secondary angled crossing panicle card (±52°) so every head reads full 3D from ALL angles!
+    addPanicleCard(bx, by - 0.02, bz, c.ang + 0.88, cardW * 0.90, cardH * 0.92, true, 0.14);
+  });
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setAttribute('aMeta', new THREE.Float32BufferAttribute(meta, 3));
+  g.setIndex(indices);
   return g;
 }
 
@@ -605,10 +728,21 @@ const riceUniforms = {
   uPlant: { value: 0.0 },
   uGrow: { value: 0.0 },
   uHarvest: { value: 0.0 },
+  uSunCol: { value: new THREE.Color('#ffe8b8') },
+  uAmbCol: { value: new THREE.Color('#6b7b86') },
+  uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.52).normalize() },
+  uPanicleMap: { value: null },
 };
 
 function createInstancedRiceField() {
-  const geom = createRiceTuftGeometry();
+  const { geom: stalkGeom, culmDefs } = createRiceStalksGeometry();
+  const panicleGeom = createRicePaniclesGeometry(culmDefs);
+
+  const panicleTex = texLoader.load('./tex/rice_panicle.webp');
+  panicleTex.colorSpace = THREE.SRGBColorSpace;
+  panicleTex.anisotropy = 8;
+  riceUniforms.uPanicleMap.value = panicleTex;
+
   const spots = [];
   let seed = 1337;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -623,15 +757,17 @@ function createInstancedRiceField() {
       const jx = gx + (rnd() - 0.5) * 0.14;
       const jz = gz + (rnd() - 0.5) * 0.14;
       const rowOrder = clamp01((12.6 - jz) / 25.2);
-      spots.push({ x: jx, z: jz, rowOrder, rot: rnd() * Math.PI * 2, sc: 0.85 + rnd() * 0.34, ph: rnd() * 6.28 });
+      spots.push({ x: jx, z: jz, rowOrder, rot: rnd() * Math.PI * 2, sc: 0.86 + rnd() * 0.30, ph: rnd() * 6.28 });
     }
   }
 
   const count = spots.length;
   const rowOrders = new Float32Array(count);
   const phases = new Float32Array(count);
+  const dummy = new THREE.Object3D();
 
-  const mat = new THREE.ShaderMaterial({
+  // --- LAYER A: SLENDER RICE LEAVES & JOINTED CULM STALKS ---
+  const stalkMat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: riceUniforms,
     vertexShader: `
@@ -643,71 +779,177 @@ function createInstancedRiceField() {
       uniform float uGrow;
       uniform float uHarvest;
       varying float vHeight;
-      varying float vPanicle;
+      varying float vCulm;
+      varying float vRipen;
+      varying float vShade;
+      varying vec3 vNorm;
+
+      void main() {
+        float planted = smoothstep(aRowOrder - 0.10, aRowOrder + 0.04, uPlant * 1.12);
+        float stalkH = mix(0.28, 1.06, uGrow) * planted;
+        float harvWave = smoothstep(1.0 - aRowOrder - 0.18, 1.0 - aRowOrder + 0.08, uHarvest * 1.18);
+        float finalH = mix(stalkH, 0.18 * planted, harvWave);
+
+        vec3 pos = position;
+        pos.y *= finalH;
+        // Young seedlings stand compact & narrow; mature tillering opens out into a lush rice fountain!
+        pos.xz *= mix(0.45, 1.02, smoothstep(0.0, 0.65, uGrow)) * planted;
+
+        vec4 worldBase = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        float sway = sin(uTime * 1.55 + worldBase.x * 0.42 + worldBase.z * 0.36 + aPhase) * 0.095 * aMeta.x * aMeta.x * finalH;
+        pos.x += sway;
+        pos.z += sway * 0.42;
+        // Mature stalks gently bend under ripening canopy weight
+        pos.y -= 0.06 * uGrow * aMeta.x * aMeta.x * (1.0 - harvWave);
+
+        vHeight = aMeta.x;
+        vCulm = aMeta.y;
+        vRipen = clamp(uGrow * 1.12 - (1.0 - aRowOrder) * 0.10 + harvWave * 0.35, 0.0, 1.0);
+        vShade = 0.78 + 0.22 * sin(aPhase + worldBase.x * 0.85 + aMeta.z * 6.28);
+        vNorm = normalize(mat3(instanceMatrix) * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(pos, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunCol;
+      uniform vec3 uAmbCol;
+      uniform vec3 uSunDir;
+      varying float vHeight;
+      varying float vCulm;
+      varying float vRipen;
+      varying float vShade;
+      varying vec3 vNorm;
+      void main() {
+        // Linear-space botanical albedo (matches MeshStandardMaterial + ACES tone mapping + sRGB encoding!)
+        vec3 baseGreen = mix(vec3(0.03, 0.14, 0.02), vec3(0.11, 0.34, 0.045), vHeight);
+        // Realistic senescing paddy leaves (olive-green basal sheaths -> warm golden straw flag leaves!)
+        vec3 ripeLeaf  = mix(vec3(0.11, 0.17, 0.035), vec3(0.46, 0.33, 0.075), smoothstep(0.15, 0.95, vHeight));
+        vec3 ripeCulm  = mix(vec3(0.18, 0.21, 0.05), vec3(0.58, 0.42, 0.10), vHeight);
+        vec3 ripeCol   = mix(ripeLeaf, ripeCulm, vCulm);
+        vec3 albedo = mix(baseGreen, ripeCol, smoothstep(0.32, 0.96, vRipen));
+
+        float ndl = max(0.0, dot(normalize(vNorm), uSunDir)) * 0.58 + 0.42;
+        vec3 light = uAmbCol * 0.95 + uSunCol * ndl * 1.05;
+        vec3 col = albedo * light * (0.58 + 0.50 * vHeight) * vShade;
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+
+  // --- LAYER B: TRUE 3D ARCHED & DROOPING GOLDEN TAROM HASHEMI RICE PANICLES ---
+  const panicleMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: riceUniforms,
+    vertexShader: `
+      attribute vec3 aMeta; // (vt_along_panicle, outX, outZ)
+      attribute float aRowOrder;
+      attribute float aPhase;
+      uniform float uTime;
+      uniform float uPlant;
+      uniform float uGrow;
+      uniform float uHarvest;
+      varying vec2 vUv;
+      varying float vT;
       varying float vRipen;
       varying float vShade;
 
       void main() {
         float planted = smoothstep(aRowOrder - 0.10, aRowOrder + 0.04, uPlant * 1.12);
-        float stalkH = mix(0.26, 1.08, uGrow) * planted;
         float harvWave = smoothstep(1.0 - aRowOrder - 0.18, 1.0 - aRowOrder + 0.08, uHarvest * 1.18);
-        float finalH = mix(stalkH, 0.16 * planted, harvWave);
+        // Panicles emerge during heading stage (uGrow 0.26 -> 0.88) and vanish cleanly when harvested!
+        float emerge = smoothstep(0.26, 0.78, uGrow) * planted * (1.0 - harvWave);
+        float stalkH = mix(0.28, 1.06, uGrow) * planted;
 
         vec3 pos = position;
-        if (aMeta.y > 0.5) {
-          float panScale = smoothstep(0.35, 0.88, uGrow) * (1.0 - harvWave);
-          pos *= panScale;
-        }
-        pos.y *= finalH;
-        pos.xz *= mix(0.65, 1.05, uGrow) * planted;
+        // Scale panicle size smoothly out of the culm sheath from 0 -> full heavy plumpness!
+        float baseH = 0.62;
+        vec3 rel = pos - vec3(0.0, baseH, 0.0);
+        rel *= mix(0.0, 1.08, emerge);
 
+        // PHYSICAL GRAVITY DROOP: light milky-green panicles stand taller; heavy ripe golden grains bow gracefully!
+        float ripen = clamp((uGrow - 0.30) / 0.68 - (1.0 - aRowOrder) * 0.08, 0.0, 1.0);
+        float droop = smoothstep(0.35, 1.0, ripen) * aMeta.x * aMeta.x;
+        rel.y -= droop * 0.16;
+        rel.x += aMeta.y * droop * 0.09;
+        rel.z += aMeta.z * droop * 0.09;
+
+        pos = vec3(0.0, baseH * stalkH, 0.0) + rel;
+        pos.xz *= mix(0.55, 1.02, smoothstep(0.0, 0.65, uGrow)) * planted;
+
+        // Heavy weighted breeze wave across the golden sea of panicles
         vec4 worldBase = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        float wind = sin(uTime * 1.65 + worldBase.x * 0.45 + worldBase.z * 0.38 + aPhase) * 0.12 * aMeta.x * aMeta.x * finalH;
-        pos.x += wind;
-        pos.z += wind * 0.45;
-        pos.y -= 0.10 * uGrow * aMeta.x * aMeta.x * (1.0 - harvWave);
+        float sway = sin(uTime * 1.55 + worldBase.x * 0.42 + worldBase.z * 0.36 + aPhase) * (0.09 + 0.055 * aMeta.x) * stalkH;
+        pos.x += sway;
+        pos.z += sway * 0.42;
 
-        vHeight = aMeta.x;
-        vPanicle = aMeta.y;
-        vRipen = clamp(uGrow * 1.15 - (1.0 - aRowOrder) * 0.12 + harvWave * 0.35, 0.0, 1.0);
-        vShade = 0.65 + 0.35 * sin(aPhase + worldBase.x * 0.7);
+        // Cull completely when hidden (before heading or after harvest)
+        if (emerge < 0.01) pos = vec3(0.0, -5.0, 0.0);
+
+        vUv = uv;
+        vT = aMeta.x;
+        vRipen = ripen;
+        vShade = 0.84 + 0.18 * sin(aPhase * 1.3 + worldBase.z * 0.9);
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(pos, 1.0);
       }
     `,
     fragmentShader: `
-      varying float vHeight;
-      varying float vPanicle;
+      uniform sampler2D uPanicleMap;
+      uniform vec3 uSunCol;
+      uniform vec3 uAmbCol;
+      varying vec2 vUv;
+      varying float vT;
       varying float vRipen;
       varying float vShade;
+
       void main() {
-        vec3 baseGreen = mix(vec3(0.09, 0.25, 0.08), vec3(0.29, 0.56, 0.17), vHeight);
-        vec3 ripeGold  = mix(vec3(0.44, 0.36, 0.13), vec3(0.88, 0.70, 0.25), vHeight);
-        vec3 col = mix(baseGreen, ripeGold, smoothstep(0.18, 0.92, vRipen));
-        if (vPanicle > 0.5) {
-          col = mix(vec3(0.64, 0.62, 0.25), vec3(0.92, 0.75, 0.29), smoothstep(0.25, 0.85, vRipen));
-        }
-        col *= (0.70 + 0.36 * vHeight) * vShade;
+        vec4 tex = texture2D(uPanicleMap, vUv);
+        if (tex.a < 0.42) discard;
+
+        // tex.rgb is already linear from WebGL2 SRGB8_ALPHA8! Preserve crisp ribbed grain shading!
+        vec3 ripeGoldTex = tex.rgb;
+        float lum = dot(ripeGoldTex, vec3(0.299, 0.587, 0.114));
+        // Milky heading stage: deep natural northern emerald-green grains preserving every ribbed husk highlight
+        vec3 milkyGreen = vec3(0.095, 0.27, 0.028) * (0.42 + 1.28 * lum);
+        // Dough stage: warm olive-straw transition
+        vec3 doughStraw = vec3(0.40, 0.36, 0.075) * (0.48 + 1.18 * lum);
+
+        vec3 albedo = mix(milkyGreen, doughStraw, smoothstep(0.05, 0.50, vRipen));
+        albedo = mix(albedo, ripeGoldTex * vec3(1.12, 0.96, 0.74), smoothstep(0.40, 0.90, vRipen));
+
+        // Rich top-to-bottom volumetric wave shading across the drooping golden panicles
+        vec3 light = uAmbCol * 0.92 + uSunCol * (0.58 + 0.62 * vT);
+        vec3 col = albedo * light * (0.56 + 0.56 * vT) * vShade;
         gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `,
   });
 
-  const mesh = new THREE.InstancedMesh(geom, mat, count);
-  const dummy = new THREE.Object3D();
+  const stalkMesh = new THREE.InstancedMesh(stalkGeom, stalkMat, count);
+  const panicleMesh = new THREE.InstancedMesh(panicleGeom, panicleMat, count);
   for (let i = 0; i < count; i++) {
     const s = spots[i];
     dummy.position.set(s.x, -0.02, s.z);
     dummy.rotation.set(0, s.rot, 0);
     dummy.scale.setScalar(s.sc);
     dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
+    stalkMesh.setMatrixAt(i, dummy.matrix);
+    panicleMesh.setMatrixAt(i, dummy.matrix);
     rowOrders[i] = s.rowOrder;
     phases[i] = s.ph;
   }
-  geom.setAttribute('aRowOrder', new THREE.InstancedBufferAttribute(rowOrders, 1));
-  geom.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases, 1));
-  mesh.frustumCulled = false;
-  scene.add(mesh);
+  const rowAttr = new THREE.InstancedBufferAttribute(rowOrders, 1);
+  const phAttr = new THREE.InstancedBufferAttribute(phases, 1);
+  stalkGeom.setAttribute('aRowOrder', rowAttr);
+  stalkGeom.setAttribute('aPhase', phAttr);
+  panicleGeom.setAttribute('aRowOrder', rowAttr);
+  panicleGeom.setAttribute('aPhase', phAttr);
+  stalkMesh.frustumCulled = false;
+  panicleMesh.frustumCulled = false;
+  scene.add(stalkMesh, panicleMesh);
 }
 createInstancedRiceField();
 
@@ -1599,6 +1841,12 @@ function updateAtmosphere(p) {
   sunLight.color.copy(ATMO_TMP.sun);
   sunLight.intensity = THREE.MathUtils.lerp(t.sunI, Math.min(t.sunI, 0.55), indoorBlend);
   hemiLight.color.copy(ATMO_TMP.hemiSky);
+  // Sync paddy stalks & drooping golden rice panicles with live Babol sky + PMREM-like night visibility floor!
+  const isNightPhase = t.sunI < 1.1;
+  const sunLum = isNightPhase ? 0.68 : Math.min(1.62, sunLight.intensity * 0.68);
+  const ambLum = isNightPhase ? 0.52 : Math.min(1.20, hemiLight.intensity * 0.88);
+  riceUniforms.uSunCol.value.copy(ATMO_TMP.sun).lerp(new THREE.Color('#ffeed0'), isNightPhase ? 0.50 : 0.12).multiplyScalar(sunLum);
+  riceUniforms.uAmbCol.value.copy(ATMO_TMP.hemiSky).lerp(new THREE.Color('#bfd0e0'), isNightPhase ? 0.40 : 0.10).multiplyScalar(ambLum);
   hemiLight.groundColor.copy(ATMO_TMP.hemiGnd);
   hemiLight.intensity = THREE.MathUtils.lerp(t.hemiI, 0.72, indoorBlend);
   skyCylMat.color.copy(ATMO_TMP.pano);
