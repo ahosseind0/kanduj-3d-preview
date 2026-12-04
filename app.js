@@ -1554,102 +1554,99 @@ async function initWorld() {
     return c;
   };
 
-  // Prefer our 100% real 3D golden-grain Mazandaran rice sheaf (kanduj_sheaf.glb — 1,234 real 3D paddy grains per sheaf!)
-  // Rendered via TWO InstancedMeshes (2 draw calls total for ALL 20 field sheaves!) + 2 upright window display sheaves.
-  let sheafInstGroup = null;
+  // Prefer our photorealistic 3D hand-bound Mazandaran rice sheaf + Koopa stack (kanduj_sheaf.glb)!
+  let koopaTpl = null;
   if (sheafGltf?.scene) {
-    let strawMeshSrc = null, grainMeshSrc = null;
     sheafGltf.scene.traverse((o) => {
       if (!o.isMesh || !o.material) return;
-      const m = o.material.clone();
-      if (o.name.includes('Grains')) {
-        m.roughness = 0.54;
+      if (o.name.includes('Panicles')) {
+        const m = o.material.clone();
+        m.alphaTest = 0.38;
+        m.transparent = false;
+        m.side = THREE.DoubleSide;
+        m.roughness = 0.56;
         m.metalness = 0.0;
-        m.envMapIntensity = 0.92;
-        grainMeshSrc = { geometry: o.geometry, material: m };
+        m.envMapIntensity = 0.94;
+        if (m.map) {
+          m.map.anisotropy = 8;
+          m.map.colorSpace = THREE.SRGBColorSpace;
+        }
+        // Preserve spherical golden crown normals on BOTH sides (zero dark brown backfaces!)
+        m.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            'normal = normal * faceDirection;',
+            '// preserve spherical sheaf panicle normal on both sides',
+          );
+        };
+        m.customProgramCacheKey = () => 'kanduj_sheaf_panicles_v1';
+        o.material = m;
       } else {
-        m.roughness = 0.84;
+        const m = o.material.clone();
+        m.roughness = 0.85;
         m.metalness = 0.0;
         m.envMapIntensity = 0.72;
         if (m.map) {
           m.map.anisotropy = 8;
           m.map.colorSpace = THREE.SRGBColorSpace;
         }
-        strawMeshSrc = { geometry: o.geometry, material: m };
+        o.material = m;
       }
-      o.material = m;
     });
     sheafTpl = sheafGltf.scene.getObjectByName('RICE_SHEAF') || sheafGltf.scene;
+    koopaTpl = sheafGltf.scene.getObjectByName('RICE_KOOPA') || null;
+  }
 
-    if (strawMeshSrc && grainMeshSrc) {
-      // A) Chapter 3: Authentic Mazandaran Harvest Scene (zero cone shells, zero spiky cards!):
-      //    - 2 symmetrical 5-sheaf leaning golden stooks (کوپاهای ۵-دسته‌ای واقعی) flanking left & right
-      //    - 10 hand-bound "درز / چینگاله" sheaves laid 3/4 side-on & criss-crossed across the harvest berm!
-      const fieldSpecs = [];
-      const addStook = (cx, cz, n, baseOrder, scBase) => {
-        for (let k = 0; k < n; k++) {
-          const ang = (k / n) * Math.PI * 2 + 0.35;
-          const rad = 0.21;
-          // Local +X is the graceful drooping panicle flow; point +X outward around the circle & lean inward into a golden fountain!
-          fieldSpecs.push({
-            x: cx + Math.cos(ang) * rad,
-            y: 0.08,
-            z: cz + Math.sin(ang) * rad,
-            rx: 0.0,
-            ry: -ang,
-            rz: 0.22 + (k % 2) * 0.04,
-            order: 'YXZ',
-            sc: scBase * (0.96 + (k % 3) * 0.04),
-            popOrder: baseOrder + (k / n) * 0.18,
-          });
-        }
-      };
-      addStook(-3.45, -15.25, 5, 0.05, 1.08);
-      addStook( 3.95, -15.60, 5, 0.55, 1.02);
-
-      // Natural low criss-crossed horizontal bundles (rz = -1.45 points the panicle bend DOWNWARD with gravity onto the earth!)
-      const lying = [
-        // Pile 1 (left-center)
-        { x: -2.05, y: 0.14, z: -14.55, rx: 1.56, ry:  0.88, rz: -1.48, sc: 1.02 },
-        { x: -1.55, y: 0.14, z: -14.84, rx: 1.55, ry: -1.18, rz: -1.42, sc: 1.00 },
-        { x: -1.78, y: 0.25, z: -14.70, rx: 1.52, ry:  1.45, rz: -1.55, sc: 0.98 },
-        // Pile 2 (center foreground)
-        { x: -0.30, y: 0.14, z: -14.38, rx: 1.56, ry:  1.15, rz: -1.46, sc: 1.04 },
-        { x:  0.22, y: 0.14, z: -14.68, rx: 1.55, ry: -1.28, rz: -1.44, sc: 1.02 },
-        { x: -0.02, y: 0.25, z: -14.54, rx: 1.50, ry:  1.72, rz: -1.52, sc: 0.98 },
-        { x:  0.58, y: 0.14, z: -14.48, rx: 1.56, ry:  0.76, rz: -1.45, sc: 0.96 },
-        // Pile 3 (right-center near right stook)
-        { x:  2.10, y: 0.14, z: -14.65, rx: 1.56, ry: -1.05, rz: -1.48, sc: 1.02 },
-        { x:  2.58, y: 0.14, z: -14.92, rx: 1.55, ry:  1.25, rz: -1.42, sc: 1.00 },
-        { x:  2.34, y: 0.25, z: -14.78, rx: 1.50, ry: -1.62, rz: -1.54, sc: 0.98 },
-      ];
-      lying.forEach((b, i) => {
-        fieldSpecs.push({ ...b, order: 'YXZ', popOrder: 0.15 + (i / lying.length) * 0.65 });
-      });
-
-      const strawInst = new THREE.InstancedMesh(strawMeshSrc.geometry, strawMeshSrc.material, fieldSpecs.length);
-      const grainInst = new THREE.InstancedMesh(grainMeshSrc.geometry, grainMeshSrc.material, fieldSpecs.length);
-      strawInst.castShadow = true; strawInst.receiveShadow = true;
-      grainInst.castShadow = true; grainInst.receiveShadow = true;
-      strawInst.frustumCulled = false; grainInst.frustumCulled = false;
-
-      const d0 = new THREE.Object3D();
-      fieldSpecs.forEach((sp, idx) => {
-        d0.position.set(sp.x, sp.y, sp.z);
-        d0.rotation.order = sp.order;
-        d0.rotation.set(sp.rx, sp.ry, sp.rz);
-        d0.scale.setScalar(0.001);
-        d0.updateMatrix();
-        strawInst.setMatrixAt(idx, d0.matrix);
-        grainInst.setMatrixAt(idx, d0.matrix);
-        harvestSheaves.push({ inst: { strawInst, grainInst }, idx, spec: sp, order: sp.popOrder, targetScale: sp.sc });
-      });
-      strawInst.instanceMatrix.needsUpdate = true;
-      grainInst.instanceMatrix.needsUpdate = true;
-      scene.add(strawInst, grainInst);
-      sheafInstGroup = { strawInst, grainInst };
+  // A) Chapter 3: Authentic Mazandaran Harvest Scene (matching real Northern Iran harvest photos!):
+  //    - 2 rounded domed "کوپا" rice stacks cleanly framed flanking the harvested edge
+  //    - 16 hand-bound "درز / چینگاله" sheaves laid 3/4 side-on & criss-crossed in low golden piles + leaning against the Koopa!
+  if (koopaTpl) {
+    const koopaSpecs = [
+      { x: -3.55, z: -15.45, ry: 0.5, sc: 0.96, order: 0.12 },
+      { x:  4.05, z: -15.85, ry: 2.2, sc: 0.92, order: 0.78 },
+    ];
+    for (const kp of koopaSpecs) {
+      const kObj = cloneClean(koopaTpl);
+      kObj.position.set(kp.x, 0.04, kp.z);
+      kObj.rotation.set(0, kp.ry, 0);
+      kObj.scale.setScalar(0.001);
+      scene.add(kObj);
+      harvestSheaves.push({ obj: kObj, order: kp.order, targetScale: kp.sc });
     }
   }
+
+  // Natural low criss-crossed horizontal bundles & drying mounds oriented 3/4 side-on so BOTH straw stalks & weeping golden panicles shine!
+  const bundleSpecs = [
+    // Pile 1 (left-front near Koopa 1 — lying 3/4 side-on & propped against Koopa 1)
+    { x: -2.45, y: 0.22, z: -14.55, rx: 1.44, ry: 1.15, rz: 0.08, sc: 1.06 },
+    { x: -2.15, y: 0.23, z: -14.88, rx: 1.40, ry: -1.35, rz: -0.06, sc: 1.02 },
+    { x: -2.30, y: 0.40, z: -14.70, rx: 1.32, ry: 1.65, rz: 0.10, sc: 1.00 },
+    { x: -2.85, y: 0.10, z: -15.10, rx: 0.42, ry: 1.10, rz: -0.28, sc: 1.02 }, // propped against Koopa 1
+    // Pile 2 (center-left low golden windrow right in Chapter 3 foreground)
+    { x: -0.95, y: 0.21, z: -14.35, rx: 1.46, ry: 1.32, rz: 0.06, sc: 1.05 },
+    { x: -0.58, y: 0.22, z: -14.68, rx: 1.42, ry: -1.18, rz: -0.08, sc: 1.04 },
+    { x: -0.75, y: 0.39, z: -14.50, rx: 1.34, ry: 1.85, rz: 0.12, sc: 1.00 },
+    { x: -1.30, y: 0.22, z: -14.72, rx: 1.44, ry: -0.95, rz: 0.05, sc: 0.98 },
+    // Pile 3 (center-right golden drying mound)
+    { x:  1.15, y: 0.21, z: -14.50, rx: 1.46, ry: -1.25, rz: -0.06, sc: 1.06 },
+    { x:  1.52, y: 0.22, z: -14.82, rx: 1.40, ry: 1.28, rz: 0.08, sc: 1.02 },
+    { x:  1.34, y: 0.39, z: -14.66, rx: 1.30, ry: -1.78, rz: -0.10, sc: 1.00 },
+    { x:  0.78, y: 0.22, z: -14.88, rx: 1.44, ry: 0.92, rz: 0.05, sc: 0.98 },
+    // Pile 4 (right beside Koopa 2)
+    { x:  2.75, y: 0.21, z: -14.75, rx: 1.45, ry: 1.22, rz: 0.08, sc: 1.04 },
+    { x:  3.08, y: 0.22, z: -15.05, rx: 1.40, ry: -1.42, rz: -0.08, sc: 1.02 },
+    { x:  2.92, y: 0.39, z: -14.90, rx: 1.32, ry: 1.72, rz: 0.10, sc: 0.98 },
+    { x:  3.38, y: 0.10, z: -15.48, rx: 0.44, ry: -1.05, rz: 0.28, sc: 1.02 }, // propped against Koopa 2
+  ];
+  bundleSpecs.forEach((b, idx) => {
+    const sh = cloneClean(sheafTpl);
+    sh.position.set(b.x, b.y, b.z);
+    // CRITICAL: 'YXZ' order lays sheaf flat via rx FIRST, then rotates around vertical world Y via ry so sheaves lie cleanly SIDEWAYS/3-4!
+    sh.rotation.order = 'YXZ';
+    sh.rotation.set(b.rx, b.ry, b.rz);
+    sh.scale.setScalar(0.001);
+    scene.add(sh);
+    harvestSheaves.push({ obj: sh, order: idx / bundleSpecs.length, targetScale: b.sc });
+  });
 
   // B) Chapter 4: Inspected Open Burlap Sack + Golden Direct-Purchase Seal
   const scaleSack = cloneClean(openTemplates[0]);
@@ -2025,29 +2022,9 @@ function updateStoryChoreography(p, time) {
 
   const harvP = smoothstep(0.30, 0.43, p);
   riceUniforms.uHarvest.value = harvP;
-  let sheafDirty = null;
   for (const sh of harvestSheaves) {
-    const s = Math.max(0.001, smoothstep(0.30 + sh.order * 0.05, 0.34 + sh.order * 0.05, p) * (sh.targetScale || 1.0));
-    if (sh.inst) {
-      if (Math.abs((sh.lastS || 0) - s) > 0.002) {
-        sh.lastS = s;
-        const sp = sh.spec;
-        _treeDummy.position.set(sp.x, sp.y, sp.z);
-        _treeDummy.rotation.order = sp.order;
-        _treeDummy.rotation.set(sp.rx, sp.ry, sp.rz);
-        _treeDummy.scale.setScalar(s);
-        _treeDummy.updateMatrix();
-        sh.inst.strawInst.setMatrixAt(sh.idx, _treeDummy.matrix);
-        sh.inst.grainInst.setMatrixAt(sh.idx, _treeDummy.matrix);
-        sheafDirty = sh.inst;
-      }
-    } else if (sh.obj) {
-      sh.obj.scale.setScalar(s);
-    }
-  }
-  if (sheafDirty) {
-    sheafDirty.strawInst.instanceMatrix.needsUpdate = true;
-    sheafDirty.grainInst.instanceMatrix.needsUpdate = true;
+    const s = smoothstep(0.30 + sh.order * 0.05, 0.34 + sh.order * 0.05, p) * (sh.targetScale || 1.0);
+    sh.obj.scale.setScalar(Math.max(0.001, s));
   }
 
   if (qualitySeal && manifest) {
