@@ -344,90 +344,145 @@ function addGroundShadow(x, y, z, rx, rz, opacity = 0.72) {
   return disc;
 }
 
-// Photorealistic Crossed-Card ArchViz Northern Iranian Trees (ZERO cartoon spheres!)
-const botanicalTrees = [];
-function buildPhotorealisticNorthernTrees() {
-  const alderTex = texLoader.load('./tex/tree_alder.webp');
-  alderTex.colorSpace = THREE.SRGBColorSpace;
-  alderTex.anisotropy = 8;
+// True 3D Botanical Northern Iranian Trees (Hyrcanian Alder & Northern Poplar — ZERO 2D cutout cards, ZERO white halo!)
+// Blender (x, y) -> Three.js (x, -y) — lush Gilan alder & slender northern poplar groves!
+const TREE_SPECS = [
+  // Flanking paddy edges
+  { kind: 'alder',  x: -12.8, z:   5.5, h: 9.2,  rot: 0.3 },
+  { kind: 'poplar', x: -14.2, z:  -1.5, h: 11.5, rot: 0.7 },
+  { kind: 'alder',  x: -12.6, z:  -8.2, h: 8.8,  rot: 1.1 },
+  { kind: 'poplar', x: -11.5, z: -13.2, h: 10.6, rot: 0.2 },
+  { kind: 'alder',  x:  12.8, z:   4.2, h: 9.4,  rot: 0.8 },
+  { kind: 'poplar', x:  13.8, z:  -3.5, h: 12.0, rot: 0.4 },
+  { kind: 'alder',  x:  12.2, z: -10.5, h: 8.6,  rot: 1.4 },
+  // Behind harvest pavilion & lining the northern country road
+  { kind: 'alder',  x:  -7.8, z: -17.5, h: 9.0,  rot: 0.5 },
+  { kind: 'poplar', x:  -9.2, z: -22.8, h: 11.4, rot: 1.0 },
+  { kind: 'alder',  x:  -6.8, z: -26.5, h: 8.8,  rot: 0.2 },
+  { kind: 'poplar', x:  -7.5, z: -33.2, h: 10.8, rot: 0.9 },
+  { kind: 'alder',  x:  -7.2, z: -39.5, h: 8.5,  rot: 1.3 },
+  { kind: 'poplar', x:  -9.0, z: -45.5, h: 10.2, rot: 0.4 },
+  { kind: 'alder',  x:   7.4, z: -19.8, h: 9.2,  rot: 0.6 },
+  { kind: 'poplar', x:   8.6, z: -24.5, h: 11.6, rot: 1.2 },
+  { kind: 'alder',  x:   6.8, z: -29.5, h: 9.0,  rot: 0.3 },
+  { kind: 'poplar', x:   7.6, z: -36.0, h: 11.0, rot: 0.8 },
+  { kind: 'alder',  x:   7.4, z: -42.5, h: 8.4,  rot: 1.5 },
+];
 
-  const poplarTex = texLoader.load('./tex/tree_poplar.webp');
-  poplarTex.colorSpace = THREE.SRGBColorSpace;
-  poplarTex.anisotropy = 8;
+const instancedTreeGroups = [];
+const _treeDummy = new THREE.Object3D();
 
-  const makeMat = (tex, tintHex) => new THREE.MeshStandardMaterial({
-    map: tex,
-    color: new THREE.Color(tintHex),
-    alphaTest: 0.42,
-    roughness: 0.88,
-    metalness: 0.0,
-    side: THREE.FrontSide,
+function mountPhotorealistic3DTrees(treesScene) {
+  const parts = {};
+  treesScene.traverse((o) => {
+    if (o.isMesh) parts[o.name] = o;
   });
 
-  const alderMats = [makeMat(alderTex, '#e8ecd8'), makeMat(alderTex, '#d4dec4'), makeMat(alderTex, '#f0e8d0')];
-  const poplarMats = [makeMat(poplarTex, '#e4ecd6'), makeMat(poplarTex, '#d2dfc4')];
+  const tuneFoliageMat = (mat) => {
+    const m = mat.clone();
+    m.alphaTest = 0.44;
+    m.transparent = false;
+    m.side = THREE.DoubleSide;
+    m.roughness = 0.64;
+    m.metalness = 0.0;
+    m.envMapIntensity = 0.72;
+    if (m.map) {
+      m.map.anisotropy = 8;
+      m.map.colorSpace = THREE.SRGBColorSpace;
+    }
+    // Preserve baked spherical canopy normals on BOTH faces so foliage shades as one velvety 3D volume (zero dark backface flips!)
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        'normal = normal * faceDirection;',
+        '// preserve spherical canopy normal on both sides of curved leaf clusters',
+      );
+    };
+    m.customProgramCacheKey = () => 'kanduj_3d_foliage_v1';
+    return m;
+  };
 
-  // Blender (x, y) -> Three.js (x, -y) — lush Gilan alder & slender northern poplar groves!
-  const treeSpecs = [
-    // Flanking paddy edges
-    { kind: 'alder',  x: -12.8, z:   5.5, h: 9.2, rot: 0.3 },
-    { kind: 'poplar', x: -14.2, z:  -1.5, h: 11.5, rot: 0.7 },
-    { kind: 'alder',  x: -12.6, z:  -8.2, h: 8.8, rot: 1.1 },
-    { kind: 'poplar', x: -11.5, z: -13.2, h: 10.6, rot: 0.2 },
-    { kind: 'alder',  x:  12.8, z:   4.2, h: 9.4, rot: 0.8 },
-    { kind: 'poplar', x:  13.8, z:  -3.5, h: 12.0, rot: 0.4 },
-    { kind: 'alder',  x:  12.2, z: -10.5, h: 8.6, rot: 1.4 },
-    // Behind harvest pavilion & lining the northern country road
-    { kind: 'alder',  x:  -7.8, z: -17.5, h: 9.0, rot: 0.5 },
-    { kind: 'poplar', x:  -9.2, z: -22.8, h: 11.4, rot: 1.0 },
-    { kind: 'alder',  x:  -6.8, z: -26.5, h: 8.8, rot: 0.2 },
-    { kind: 'poplar', x:  -7.5, z: -33.2, h: 10.8, rot: 0.9 },
-    { kind: 'alder',  x:  -7.2, z: -39.5, h: 8.5, rot: 1.3 },
-    { kind: 'poplar', x:  -9.0, z: -45.5, h: 10.2, rot: 0.4 },
-    { kind: 'alder',  x:   7.4, z: -19.8, h: 9.2, rot: 0.6 },
-    { kind: 'poplar', x:   8.6, z: -24.5, h: 11.6, rot: 1.2 },
-    { kind: 'alder',  x:   6.8, z: -29.5, h: 9.0, rot: 0.3 },
-    { kind: 'poplar', x:   7.6, z: -36.0, h: 11.0, rot: 0.8 },
-    { kind: 'alder',  x:   7.4, z: -42.5, h: 8.4, rot: 1.5 },
+  const tuneBarkMat = (mat) => {
+    const m = mat.clone();
+    m.roughness = 0.88;
+    m.metalness = 0.0;
+    m.envMapIntensity = 0.55;
+    if (m.map) {
+      m.map.anisotropy = 8;
+      m.map.colorSpace = THREE.SRGBColorSpace;
+    }
+    return m;
+  };
+
+  const speciesMap = [
+    { kind: 'alder',  bark: parts.Alder_Bark,  leaf: parts.Alder_Foliage,  baseH: 8.4,  tints: ['#ffffff', '#eef4e4', '#f7f3e4', '#e4efdc'] },
+    { kind: 'poplar', bark: parts.Poplar_Bark, leaf: parts.Poplar_Foliage, baseH: 11.1, tints: ['#ffffff', '#eef6ea', '#f4f8e8', '#e6f0e2'] },
   ];
 
-  treeSpecs.forEach((sp, i) => {
-    const grp = new THREE.Group();
-    grp.position.set(sp.x, -0.14, sp.z);
-    const aspect = sp.kind === 'alder' ? (846 / 899) : (279 / 918);
-    const w = sp.h * aspect;
-    const mat = sp.kind === 'alder' ? alderMats[i % alderMats.length] : poplarMats[i % poplarMats.length];
+  for (const spec of speciesMap) {
+    if (!spec.bark || !spec.leaf) continue;
+    const list = TREE_SPECS.filter((t) => t.kind === spec.kind);
+    if (!list.length) continue;
 
-    // Upward foliage normals + paired FrontSide cards eliminate DoubleSide backface inversion seams 100%!
-    const planes = sp.kind === 'alder' ? 3 : 2;
-    const geom = new THREE.PlaneGeometry(w, sp.h);
-    geom.translate(0, sp.h * 0.5, 0);
-    const nAttr = geom.attributes.normal;
-    for (let vi = 0; vi < nAttr.count; vi++) nAttr.setXYZ(vi, 0, 1, 0);
-    nAttr.needsUpdate = true;
+    const barkMat = tuneBarkMat(spec.bark.material);
+    const leafMat = tuneFoliageMat(spec.leaf.material);
+    const barkInst = new THREE.InstancedMesh(spec.bark.geometry, barkMat, list.length);
+    const leafInst = new THREE.InstancedMesh(spec.leaf.geometry, leafMat, list.length);
+    barkInst.castShadow = true;
+    barkInst.receiveShadow = true;
+    leafInst.castShadow = true;
+    leafInst.receiveShadow = true;
+    barkInst.frustumCulled = false;
+    leafInst.frustumCulled = false;
 
-    for (let k = 0; k < planes; k++) {
-      const ang = sp.rot + (k * Math.PI) / planes;
-      const front = new THREE.Mesh(geom, mat);
-      front.rotation.y = ang;
-      grp.add(front);
-      const back = new THREE.Mesh(geom, mat);
-      back.rotation.y = ang + Math.PI;
-      grp.add(back);
+    // Alpha-cutout depth material so sunlight casts crisp dappled leaf shadows onto ground & road!
+    if (leafMat.map) {
+      leafInst.customDepthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking,
+        map: leafMat.map,
+        alphaTest: 0.44,
+      });
     }
-    grp.userData.phase = i * 1.17;
-    scene.add(grp);
-    botanicalTrees.push(grp);
 
-    // Soft natural canopy shadow beneath every tree!
-    const sr = sp.kind === 'alder' ? sp.h * 0.34 : sp.h * 0.16;
-    addGroundShadow(sp.x, -0.09, sp.z, sr, sr, 0.52);
-  });
+    const entries = [];
+    list.forEach((sp, idx) => {
+      const sc = sp.h / spec.baseH;
+      const sxz = sc * (0.94 + ((idx * 37) % 13) * 0.01);
+      const entry = {
+        x: sp.x,
+        y: -0.10,
+        z: sp.z,
+        rotY: sp.rot,
+        sx: sxz,
+        sy: sc,
+        sz: sxz,
+        phase: idx * 1.31 + (spec.kind === 'poplar' ? 2.4 : 0.0),
+      };
+      entries.push(entry);
 
-  // Ground shadows beneath Kanduj granary island & pavilion!
-  addGroundShadow(4.8, 0.22, -8.5, 2.3, 2.3, 0.45);
+      _treeDummy.position.set(entry.x, entry.y, entry.z);
+      _treeDummy.rotation.set(0, entry.rotY, 0);
+      _treeDummy.scale.set(entry.sx, entry.sy, entry.sz);
+      _treeDummy.updateMatrix();
+      barkInst.setMatrixAt(idx, _treeDummy.matrix);
+      leafInst.setMatrixAt(idx, _treeDummy.matrix);
+
+      const tint = new THREE.Color(spec.tints[idx % spec.tints.length]);
+      leafInst.setColorAt(idx, tint);
+
+      const sr = spec.kind === 'alder' ? sp.h * 0.34 : sp.h * 0.17;
+      addGroundShadow(sp.x, -0.09, sp.z, sr, sr, 0.46);
+    });
+
+    barkInst.instanceMatrix.needsUpdate = true;
+    leafInst.instanceMatrix.needsUpdate = true;
+    if (leafInst.instanceColor) leafInst.instanceColor.needsUpdate = true;
+    scene.add(barkInst, leafInst);
+    instancedTreeGroups.push({ barkInst, leafInst, entries });
+  }
 }
-buildPhotorealisticNorthernTrees();
+
+// Ground shadows beneath Kanduj granary island & pavilion!
+addGroundShadow(4.8, 0.22, -8.5, 2.3, 2.3, 0.45);
 
 // Dynamic contact shadow disc traveling beneath the pickup truck!
 const pickupShadow = addGroundShadow(1.65, 0.04, -19.8, 1.55, 2.75, 0.68);
@@ -1146,16 +1201,18 @@ async function initWorld() {
   }
 
   loaderFill.style.width = '42%';
-  loaderStatus.textContent = 'در حال بارگذاری شالیزار، کلبهٔ کندوج و وانت شمال...';
-  const [paddyGltf, pickupGltf, sacksGltf, hojrehGltf] = await Promise.all([
+  loaderStatus.textContent = 'در حال بارگذاری شالیزار، کلبهٔ کندوج، درختان شمال و وانت...';
+  const [paddyGltf, pickupGltf, sacksGltf, hojrehGltf, treesGltf] = await Promise.all([
     loadGLB(manifest.models.paddy),
     loadGLB(manifest.models.pickup),
     loadGLB(manifest.models.sacks),
     loadGLB(manifest.models.hojreh),
+    manifest.models.trees ? loadGLB(manifest.models.trees) : Promise.resolve(null),
   ]);
 
   loaderFill.style.width = '82%';
   loaderStatus.textContent = 'در حال چیدمان کیسه‌های کنفی، گالری و چرتکهٔ حجره...';
+  if (treesGltf?.scene) mountPhotorealistic3DTrees(treesGltf.scene);
 
   upgradeGlassAndShadows(paddyGltf.scene);
   paddyGltf.scene.traverse((o) => {
@@ -2700,9 +2757,22 @@ function animate() {
   sunLight.target.position.set(0, 0, sunFocusZ);
   sunLight.position.set(16, 18, sunFocusZ + 12);
 
-  // Subtle living breeze sway on photorealistic Northern Iranian botanical trees
-  for (const tr of botanicalTrees) {
-    tr.rotation.z = Math.sin(elapsed * 0.75 + tr.userData.phase) * 0.014;
+  // Subtle living breeze sway on true 3D instanced Northern Iranian trees (4 draw calls total!)
+  for (const grp of instancedTreeGroups) {
+    const { barkInst, leafInst, entries } = grp;
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const swayZ = Math.sin(elapsed * 0.72 + e.phase) * 0.011;
+      const swayX = Math.cos(elapsed * 0.56 + e.phase * 1.3) * 0.006;
+      _treeDummy.position.set(e.x, e.y, e.z);
+      _treeDummy.rotation.set(swayX, e.rotY, swayZ);
+      _treeDummy.scale.set(e.sx, e.sy, e.sz);
+      _treeDummy.updateMatrix();
+      barkInst.setMatrixAt(i, _treeDummy.matrix);
+      leafInst.setMatrixAt(i, _treeDummy.matrix);
+    }
+    barkInst.instanceMatrix.needsUpdate = true;
+    leafInst.instanceMatrix.needsUpdate = true;
   }
 
   // Smooth organic drop-in settling animation for newly stacked 3D cart sacks!

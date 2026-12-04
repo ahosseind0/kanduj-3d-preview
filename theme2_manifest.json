@@ -4,7 +4,8 @@
     "paddy": "./models/kanduj_paddy_world.glb",
     "pickup": "./models/kanduj_pickup.glb",
     "sacks": "./models/kanduj_sacks.glb",
-    "hojreh": "./models/kanduj_hojreh.glb"
+    "hojreh": "./models/kanduj_hojreh.glb",
+    "trees": "./models/kanduj_trees.glb"
   },
   "hero_sack_slots": [
     {
