@@ -63,16 +63,14 @@
     <button class="rail-dot" data-scroll="1.00" type="button"><span>۷</span><em>داخل حجره</em></button>
   </nav>
 
-  <!-- Pure Minimal Story Caption (Chapters 1-6) -->
-  <section id="story-hud" class="story-hud" aria-live="polite">
-    <div id="story-kicker" class="story-kicker">پردهٔ ۱ از ۷ · بامدادِ شالیزار</div>
-    <h2 id="story-title" class="story-title">کاشتِ نشاء در آبِ آینه‌ای شمال</h2>
-    <p id="story-desc" class="story-desc">با اسکرول به پایین، نشاءهای تازه ردیف‌به‌ردیف در شالیزار کاشته می‌شوند.</p>
-    <div id="scroll-cue" class="scroll-cue">
-      <span class="mouse-dot"></span>
-      <span>اسکرول کنید تا سفر برنج آغاز شود</span>
+  <!-- Initial-Only Blinking Mouse Scroll Prompt (fades out once scrolling begins) -->
+  <div id="scroll-prompt" class="scroll-prompt" aria-live="polite">
+    <div class="mouse-icon" aria-hidden="true">
+      <span class="mouse-wheel"></span>
     </div>
-  </section>
+    <span class="scroll-prompt-label">اسکرول کنید</span>
+    <span class="mouse-chevrons" aria-hidden="true"><i></i><i></i></span>
+  </div>
 
   <!-- Mobile-Only Quick 5-Rice + Stack Thumb Strip (makes selecting all 5 sacks effortless on 390px phones!) -->
   <div id="mobile-rice-bar" class="mobile-rice-bar is-hidden" aria-label="انتخاب سریع برنج روی موبایل"></div>

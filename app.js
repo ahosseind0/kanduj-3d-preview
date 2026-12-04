@@ -87,11 +87,7 @@ const sackPinsLayer = document.getElementById('sack-pins-layer');
 const loaderEl = document.getElementById('loader');
 const loaderFill = document.getElementById('loader-fill');
 const loaderStatus = document.getElementById('loader-status');
-const storyHud = document.getElementById('story-hud');
-const storyKicker = document.getElementById('story-kicker');
-const storyTitle = document.getElementById('story-title');
-const storyDesc = document.getElementById('story-desc');
-const scrollCue = document.getElementById('scroll-cue');
+const scrollPrompt = document.getElementById('scroll-prompt');
 const shopGuide = document.getElementById('shop-guide');
 const shopDock = document.getElementById('shop-dock');
 const chapterRail = document.getElementById('chapter-rail');
@@ -1719,19 +1715,16 @@ function updateStoryChoreography(p, time) {
   }
   if (chIdx !== lastChapterIdx) {
     lastChapterIdx = chIdx;
-    const ch = CHAPTERS[chIdx];
-    storyKicker.textContent = ch.kicker;
-    storyTitle.textContent = ch.title;
-    storyDesc.textContent = ch.desc;
     railDots.forEach((d, idx) => d.classList.toggle('is-active', idx === chIdx));
   }
-  scrollCue.style.display = p < 0.08 ? 'flex' : 'none';
+  if (scrollPrompt) {
+    scrollPrompt.classList.toggle('is-hidden', p >= 0.035);
+  }
 
   const shouldBeInteractive = p >= 0.97;
   if (shouldBeInteractive !== inShopInteractive) {
     inShopInteractive = shouldBeInteractive;
     controls.enabled = inShopInteractive;
-    storyHud.classList.toggle('is-hidden', inShopInteractive);
     shopDock.classList.toggle('is-hidden', !inShopInteractive);
     shopGuide.classList.toggle('is-hidden', !inShopInteractive || activeProductIdx >= 0);
     sackPinsLayer.classList.toggle('is-hidden', !inShopInteractive);
