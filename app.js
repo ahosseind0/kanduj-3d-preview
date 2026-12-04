@@ -1554,99 +1554,130 @@ async function initWorld() {
     return c;
   };
 
-  // Prefer our photorealistic 3D hand-bound Mazandaran rice sheaf + Koopa stack (kanduj_sheaf.glb)!
-  let koopaTpl = null;
+  // TRUE_3D_SHEAVES_V4: Photorealistic 100% real 3D multi-grain Mazandaran rice sheaf (kanduj_sheaf.glb — 1,234 real 3D paddy grains/sheaf, zero solid cone cap, zero alpha-card spikes!)
+  let sheafStrawMesh = null;
+  let sheafGrainMesh = null;
   if (sheafGltf?.scene) {
     sheafGltf.scene.traverse((o) => {
       if (!o.isMesh || !o.material) return;
-      if (o.name.includes('Panicles')) {
-        const m = o.material.clone();
-        m.alphaTest = 0.38;
-        m.transparent = false;
-        m.side = THREE.DoubleSide;
+      const m = o.material.clone();
+      m.metalness = 0.0;
+      if (o.name.includes('Grains')) {
         m.roughness = 0.56;
-        m.metalness = 0.0;
-        m.envMapIntensity = 0.94;
-        if (m.map) {
-          m.map.anisotropy = 8;
-          m.map.colorSpace = THREE.SRGBColorSpace;
-        }
-        // Preserve spherical golden crown normals on BOTH sides (zero dark brown backfaces!)
-        m.onBeforeCompile = (shader) => {
-          shader.fragmentShader = shader.fragmentShader.replace(
-            'normal = normal * faceDirection;',
-            '// preserve spherical sheaf panicle normal on both sides',
-          );
-        };
-        m.customProgramCacheKey = () => 'kanduj_sheaf_panicles_v1';
+        m.envMapIntensity = 0.90;
         o.material = m;
+        sheafGrainMesh = o;
       } else {
-        const m = o.material.clone();
-        m.roughness = 0.85;
-        m.metalness = 0.0;
+        m.roughness = 0.84;
         m.envMapIntensity = 0.72;
         if (m.map) {
           m.map.anisotropy = 8;
           m.map.colorSpace = THREE.SRGBColorSpace;
         }
+        if (m.normalMap) m.normalMap.anisotropy = 8;
         o.material = m;
+        sheafStrawMesh = o;
       }
     });
     sheafTpl = sheafGltf.scene.getObjectByName('RICE_SHEAF') || sheafGltf.scene;
-    koopaTpl = sheafGltf.scene.getObjectByName('RICE_KOOPA') || null;
   }
 
-  // A) Chapter 3: Authentic Mazandaran Harvest Scene (matching real Northern Iran harvest photos!):
-  //    - 2 rounded domed "کوپا" rice stacks cleanly framed flanking the harvested edge
-  //    - 16 hand-bound "درز / چینگاله" sheaves laid 3/4 side-on & criss-crossed in low golden piles + leaning against the Koopa!
-  if (koopaTpl) {
-    const koopaSpecs = [
-      { x: -3.55, z: -15.45, ry: 0.5, sc: 0.96, order: 0.12 },
-      { x:  4.05, z: -15.85, ry: 2.2, sc: 0.92, order: 0.78 },
-    ];
-    for (const kp of koopaSpecs) {
-      const kObj = cloneClean(koopaTpl);
-      kObj.position.set(kp.x, 0.04, kp.z);
-      kObj.rotation.set(0, kp.ry, 0);
-      kObj.scale.setScalar(0.001);
-      scene.add(kObj);
-      harvestSheaves.push({ obj: kObj, order: kp.order, targetScale: kp.sc });
+  // A) Chapter 3: Authentic Mazandaran Harvest Scene via 2 InstancedMesh draw calls (Straw + 3D Grains):
+  //    - 2 lush hand-stacked 6-sheaf leaning golden stooks flanking the harvested berm
+  //    - 10 hand-bound "درز / چینگاله" bundles resting in 3 natural criss-crossed drying piles
+  //      using qYaw * qLay * qRoll so plumes drape gently sideways-down by gravity (zero upward hooks, zero berm clipping!)
+  const sheafInstanceSpecs = [];
+  const _axisX = new THREE.Vector3(1, 0, 0);
+  const _axisY = new THREE.Vector3(0, 1, 0);
+  const _axisZ = new THREE.Vector3(0, 0, 1);
+
+  const addStook = (cx, cz, count, baseAng, sc, orderBase) => {
+    const r = 0.27 * sc;
+    for (let k = 0; k < count; k++) {
+      const ang = baseAng + (k / count) * Math.PI * 2 + ((k % 2) - 0.5) * 0.08;
+      const qYaw = new THREE.Quaternion().setFromAxisAngle(_axisY, -ang);
+      const qLean = new THREE.Quaternion().setFromAxisAngle(_axisZ, 0.21 + (k % 3) * 0.022);
+      const q = qYaw.multiply(qLean);
+      sheafInstanceSpecs.push({
+        pos: new THREE.Vector3(cx + Math.cos(ang) * r, 0.08, cz + Math.sin(ang) * r),
+        quat: q,
+        targetScale: sc * (0.96 + (k % 3) * 0.045),
+        order: orderBase + (k / count) * 0.14,
+      });
     }
+  };
+  addStook(-3.45, -15.25, 6, 0.12, 1.07, 0.04);
+  addStook( 3.95, -15.60, 6, 0.58, 1.02, 0.72);
+
+  // 10 criss-crossed horizontal bundles: bottom layer at y=0.25 (cleanly on berm), top crossed layer at y=0.39
+  const lyingBundles = [
+    // Left drying pile (beside left stook)
+    { x: -2.42, y: 0.25, z: -14.78, pitch: 1.47, yaw:  1.35, roll: Math.PI + 0.18, sc: 1.04, order: 0.20 },
+    { x: -1.55, y: 0.25, z: -14.98, pitch: 1.46, yaw: -1.45, roll: -0.18,          sc: 1.02, order: 0.26 },
+    { x: -2.35, y: 0.39, z: -14.68, pitch: 1.42, yaw:  1.72, roll: Math.PI + 0.20, sc: 1.00, order: 0.32 },
+    // Center hero foreground drying pile
+    { x: -0.48, y: 0.25, z: -14.62, pitch: 1.47, yaw:  1.28, roll: Math.PI + 0.18, sc: 1.05, order: 0.38 },
+    { x:  0.58, y: 0.25, z: -14.88, pitch: 1.46, yaw: -1.38, roll: -0.18,          sc: 1.03, order: 0.44 },
+    { x:  0.42, y: 0.25, z: -14.66, pitch: 1.47, yaw:  1.42, roll: Math.PI + 0.18, sc: 1.01, order: 0.50 },
+    { x:  0.55, y: 0.39, z: -14.52, pitch: 1.41, yaw: -1.78, roll: -0.22,          sc: 1.00, order: 0.56 },
+    // Right drying pile (beside right stook)
+    { x:  2.88, y: 0.25, z: -14.88, pitch: 1.47, yaw: -1.35, roll: -0.18,          sc: 1.04, order: 0.62 },
+    { x:  2.02, y: 0.25, z: -15.12, pitch: 1.46, yaw:  1.48, roll: Math.PI + 0.18, sc: 1.02, order: 0.66 },
+    { x:  2.86, y: 0.39, z: -14.86, pitch: 1.42, yaw: -1.68, roll: -0.22,          sc: 1.00, order: 0.70 },
+  ];
+  for (const b of lyingBundles) {
+    const qYaw = new THREE.Quaternion().setFromAxisAngle(_axisY, b.yaw);
+    const qLay = new THREE.Quaternion().setFromAxisAngle(_axisX, b.pitch);
+    const qRoll = new THREE.Quaternion().setFromAxisAngle(_axisY, b.roll);
+    const q = qYaw.multiply(qLay).multiply(qRoll);
+    sheafInstanceSpecs.push({
+      pos: new THREE.Vector3(b.x, b.y, b.z),
+      quat: q,
+      targetScale: b.sc,
+      order: b.order,
+    });
   }
 
-  // Natural low criss-crossed horizontal bundles & drying mounds oriented 3/4 side-on so BOTH straw stalks & weeping golden panicles shine!
-  const bundleSpecs = [
-    // Pile 1 (left-front near Koopa 1 — lying 3/4 side-on & propped against Koopa 1)
-    { x: -2.45, y: 0.22, z: -14.55, rx: 1.44, ry: 1.15, rz: 0.08, sc: 1.06 },
-    { x: -2.15, y: 0.23, z: -14.88, rx: 1.40, ry: -1.35, rz: -0.06, sc: 1.02 },
-    { x: -2.30, y: 0.40, z: -14.70, rx: 1.32, ry: 1.65, rz: 0.10, sc: 1.00 },
-    { x: -2.85, y: 0.10, z: -15.10, rx: 0.42, ry: 1.10, rz: -0.28, sc: 1.02 }, // propped against Koopa 1
-    // Pile 2 (center-left low golden windrow right in Chapter 3 foreground)
-    { x: -0.95, y: 0.21, z: -14.35, rx: 1.46, ry: 1.32, rz: 0.06, sc: 1.05 },
-    { x: -0.58, y: 0.22, z: -14.68, rx: 1.42, ry: -1.18, rz: -0.08, sc: 1.04 },
-    { x: -0.75, y: 0.39, z: -14.50, rx: 1.34, ry: 1.85, rz: 0.12, sc: 1.00 },
-    { x: -1.30, y: 0.22, z: -14.72, rx: 1.44, ry: -0.95, rz: 0.05, sc: 0.98 },
-    // Pile 3 (center-right golden drying mound)
-    { x:  1.15, y: 0.21, z: -14.50, rx: 1.46, ry: -1.25, rz: -0.06, sc: 1.06 },
-    { x:  1.52, y: 0.22, z: -14.82, rx: 1.40, ry: 1.28, rz: 0.08, sc: 1.02 },
-    { x:  1.34, y: 0.39, z: -14.66, rx: 1.30, ry: -1.78, rz: -0.10, sc: 1.00 },
-    { x:  0.78, y: 0.22, z: -14.88, rx: 1.44, ry: 0.92, rz: 0.05, sc: 0.98 },
-    // Pile 4 (right beside Koopa 2)
-    { x:  2.75, y: 0.21, z: -14.75, rx: 1.45, ry: 1.22, rz: 0.08, sc: 1.04 },
-    { x:  3.08, y: 0.22, z: -15.05, rx: 1.40, ry: -1.42, rz: -0.08, sc: 1.02 },
-    { x:  2.92, y: 0.39, z: -14.90, rx: 1.32, ry: 1.72, rz: 0.10, sc: 0.98 },
-    { x:  3.38, y: 0.10, z: -15.48, rx: 0.44, ry: -1.05, rz: 0.28, sc: 1.02 }, // propped against Koopa 2
-  ];
-  bundleSpecs.forEach((b, idx) => {
-    const sh = cloneClean(sheafTpl);
-    sh.position.set(b.x, b.y, b.z);
-    // CRITICAL: 'YXZ' order lays sheaf flat via rx FIRST, then rotates around vertical world Y via ry so sheaves lie cleanly SIDEWAYS/3-4!
-    sh.rotation.order = 'YXZ';
-    sh.rotation.set(b.rx, b.ry, b.rz);
-    sh.scale.setScalar(0.001);
-    scene.add(sh);
-    harvestSheaves.push({ obj: sh, order: idx / bundleSpecs.length, targetScale: b.sc });
-  });
+  if (sheafStrawMesh && sheafGrainMesh) {
+    const count = sheafInstanceSpecs.length;
+    const strawInst = new THREE.InstancedMesh(sheafStrawMesh.geometry, sheafStrawMesh.material, count);
+    const grainInst = new THREE.InstancedMesh(sheafGrainMesh.geometry, sheafGrainMesh.material, count);
+    strawInst.castShadow = true;
+    strawInst.receiveShadow = true;
+    strawInst.frustumCulled = false;
+    grainInst.castShadow = true;
+    grainInst.receiveShadow = true;
+    grainInst.frustumCulled = false;
+
+    const initM = new THREE.Matrix4();
+    const tinyScale = new THREE.Vector3(0.001, 0.001, 0.001);
+    sheafInstanceSpecs.forEach((sp, idx) => {
+      initM.compose(sp.pos, sp.quat, tinyScale);
+      strawInst.setMatrixAt(idx, initM);
+      grainInst.setMatrixAt(idx, initM);
+      harvestSheaves.push({
+        inst: { strawInst, grainInst },
+        idx,
+        pos: sp.pos,
+        quat: sp.quat,
+        order: sp.order,
+        targetScale: sp.targetScale,
+        lastScale: -1,
+      });
+    });
+    strawInst.instanceMatrix.needsUpdate = true;
+    grainInst.instanceMatrix.needsUpdate = true;
+    scene.add(strawInst, grainInst);
+  } else if (sheafTpl) {
+    sheafInstanceSpecs.forEach((sp) => {
+      const sh = cloneClean(sheafTpl);
+      sh.position.copy(sp.pos);
+      sh.quaternion.copy(sp.quat);
+      sh.scale.setScalar(0.001);
+      scene.add(sh);
+      harvestSheaves.push({ obj: sh, order: sp.order, targetScale: sp.targetScale });
+    });
+  }
 
   // B) Chapter 4: Inspected Open Burlap Sack + Golden Direct-Purchase Seal
   const scaleSack = cloneClean(openTemplates[0]);
@@ -1688,6 +1719,7 @@ async function initWorld() {
   for (const px of [-2.68, 2.68]) {
     const wsh = cloneClean(sheafTpl);
     wsh.position.set(px, 0.96, -51.66);
+    wsh.rotation.y = px < 0 ? 0.38 : Math.PI - 0.38;
     wsh.scale.setScalar(0.75);
     scene.add(wsh);
   }
@@ -2009,6 +2041,9 @@ function updateBabolRain(dt) {
   babolRain.geom.attributes.position.needsUpdate = true;
 }
 
+const _sheafMat = new THREE.Matrix4();
+const _sheafScaleVec = new THREE.Vector3();
+
 function updateStoryChoreography(p, time) {
   const plantP = smoothstep(0.01, 0.14, p);
   riceUniforms.uPlant.value = plantP;
@@ -2022,9 +2057,27 @@ function updateStoryChoreography(p, time) {
 
   const harvP = smoothstep(0.30, 0.43, p);
   riceUniforms.uHarvest.value = harvP;
+  let sheavesDirty = false;
+  let sheafInstRef = null;
   for (const sh of harvestSheaves) {
-    const s = smoothstep(0.30 + sh.order * 0.05, 0.34 + sh.order * 0.05, p) * (sh.targetScale || 1.0);
-    sh.obj.scale.setScalar(Math.max(0.001, s));
+    const s = Math.max(0.001, smoothstep(0.30 + sh.order * 0.05, 0.34 + sh.order * 0.05, p) * (sh.targetScale || 1.0));
+    if (sh.inst) {
+      if (Math.abs(s - sh.lastScale) > 0.0005) {
+        _sheafScaleVec.setScalar(s);
+        _sheafMat.compose(sh.pos, sh.quat, _sheafScaleVec);
+        sh.inst.strawInst.setMatrixAt(sh.idx, _sheafMat);
+        sh.inst.grainInst.setMatrixAt(sh.idx, _sheafMat);
+        sh.lastScale = s;
+        sheavesDirty = true;
+        sheafInstRef = sh.inst;
+      }
+    } else if (sh.obj) {
+      sh.obj.scale.setScalar(s);
+    }
+  }
+  if (sheavesDirty && sheafInstRef) {
+    sheafInstRef.strawInst.instanceMatrix.needsUpdate = true;
+    sheafInstRef.grainInst.instanceMatrix.needsUpdate = true;
   }
 
   if (qualitySeal && manifest) {
