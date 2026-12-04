@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کندوج — سفر سه‌بعدی از شالیزار تا حجرهٔ اصیل برنج</title>
+  <link rel="icon" href="./assets/media/hero/00-1.webp" type="image/webp" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Fixed 100vw x 100dvh Living 3D World Canvas -->
+  <canvas id="world-canvas" aria-label="سفر سه‌بعدی کندوج از شالیزار تا حجره"></canvas>
+
+  <!-- Live 3D-Projected Clickable Sack Pins -->
+  <div id="sack-pins-layer" class="sack-pins-layer is-hidden" aria-label="انتخاب سریع کیسه‌های برنج"></div>
+
+  <!-- Cinematic Loading Curtain -->
+  <div id="loader" class="loader">
+    <div class="loader-card">
+      <img class="loader-mark" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="136" height="136" />
+      <h1>کندوج · حجرهٔ سه‌بعدی برنج</h1>
+      <p id="loader-status">در حال آماده‌سازی شالیزار و حجرهٔ سنتی...</p>
+      <div class="loader-track"><div id="loader-fill" class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Minimal Translucent Top Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <img class="brand-svg" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="46" height="46" />
+      <div class="brand-text">
+        <strong>کندوج</strong>
+        <span id="weather-meta">بابل · در حال دریافت آب‌وهوا...</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      
+      <button id="btn-skip-shop" class="pill-btn pill-gold" type="button">ورود مستقیم به حجره ←</button>
+      <button id="btn-catalog" class="pill-btn pill-gold is-hidden" type="button">⊞ خرید پیشرفته</button>
+      <button id="btn-replay" class="pill-btn pill-glass is-hidden" type="button">↺ سفر شالیزار</button>
+      <button id="btn-cart" class="pill-btn pill-glass" type="button">
+        <span>سبد خرید</span>
+        <b id="cart-badge">۰</b>
+      </button>
+    </div>
+  </header>
+
+  <!-- Clear One-Line Shop Arrival Prompt -->
+  <div id="shop-guide" class="shop-guide is-hidden" aria-live="polite">
+    <span class="guide-dot"></span>
+    <span><b>روی هر کیسهٔ برنج</b> کلیک کنید تا مشخصات و خرید آن باز شود</span>
+  </div>
+
+  <!-- Right Vertical 7-Chapter Progress Spine -->
+  <nav id="chapter-rail" class="chapter-rail" aria-label="مراحل سفر برنج">
+    <button class="rail-dot is-active" data-scroll="0.03" type="button"><span>۱</span><em>کاشت نشاء</em></button>
+    <button class="rail-dot" data-scroll="0.22" type="button"><span>۲</span><em>رشد خوشه‌ها</em></button>
+    <button class="rail-dot" data-scroll="0.37" type="button"><span>۳</span><em>درو در شمال</em></button>
+    <button class="rail-dot" data-scroll="0.53" type="button"><span>۴</span><em>خرید مستقیم</em></button>
+    <button class="rail-dot" data-scroll="0.69" type="button"><span>۵</span><em>حمل با وانت</em></button>
+    <button class="rail-dot" data-scroll="0.83" type="button"><span>۶</span><em>سردر حجره</em></button>
+    <button class="rail-dot" data-scroll="1.00" type="button"><span>۷</span><em>داخل حجره</em></button>
+  </nav>
+
+  <!-- Pure Minimal Story Caption (Chapters 1-6) -->
+  <section id="story-hud" class="story-hud" aria-live="polite">
+    <div id="story-kicker" class="story-kicker">پردهٔ ۱ از ۷ · بامدادِ شالیزار</div>
+    <h2 id="story-title" class="story-title">کاشتِ نشاء در آبِ آینه‌ای شمال</h2>
+    <p id="story-desc" class="story-desc">با اسکرول به پایین، نشاءهای تازه ردیف‌به‌ردیف در شالیزار کاشته می‌شوند.</p>
+    <div id="scroll-cue" class="scroll-cue">
+      <span class="mouse-dot"></span>
+      <span>اسکرول کنید تا سفر برنج آغاز شود</span>
+    </div>
+  </section>
+
+  <!-- Mobile-Only Quick 5-Rice + Stack Thumb Strip (makes selecting all 5 sacks effortless on 390px phones!) -->
+  <div id="mobile-rice-bar" class="mobile-rice-bar is-hidden" aria-label="انتخاب سریع برنج روی موبایل"></div>
+
+  <!-- Interactive Hojreh Bottom Station Bar -->
+  <nav id="shop-dock" class="shop-dock is-hidden" aria-label="بخش‌های حجرهٔ کندوج">
+    <button class="dock-btn" data-cam="CAM_STOREFRONT" type="button">سردر و ویترین</button>
+    <button class="dock-btn" data-cam="CAM_INTERIOR" type="button">نمای کل</button>
+    <button class="dock-btn is-active" data-cam="CAM_SACKS" type="button">کیسه‌های برنج</button>
+    <button class="dock-btn" data-cam="CAM_GALLERY" type="button">گالری</button>
+    <button class="dock-btn" data-cam="CAM_COUNTER" type="button">میز و چرتکه</button>
+    <button id="dock-catalog" class="dock-btn dock-btn-accent" type="button">خرید پیشرفته ⊞</button>
+  </nav>
+
+  <!-- Subtle Floating 3D Hover Tooltip -->
+  <div id="hover-tip" class="hover-tip is-hidden"></div>
+
+  <!-- Product Spec Drawer (Clean Frosted Glass, Zero Native Scrollbar, Zero Redundant Filter Chips) -->
+  <aside id="product-drawer" class="drawer is-hidden" aria-label="مشخصات برنج">
+    <div class="drawer-grab" aria-hidden="true"><span></span></div>
+    <div class="drawer-top-bar">
+      <button id="drawer-back-overview" class="drawer-back-btn" type="button">↩ نمای کلی ۵ کیسه</button>
+      <div class="drawer-nav-arrows" dir="ltr">
+        <button id="drawer-close" class="drawer-x-inline" type="button" aria-label="بستن">×</button>
+        <button id="drawer-prev" class="nav-arrow-btn" type="button" title="برنج سمت چپ">‹</button>
+        <button id="drawer-next" class="nav-arrow-btn" type="button" title="برنج سمت راست">›</button>
+      </div>
+    </div>
+
+    <div id="drawer-region" class="drawer-kicker">فریدونکنار · کشت اول</div>
+    <h2 id="drawer-name" class="drawer-title">برنج طارم هاشمی</h2>
+    <div class="drawer-gallery">
+      <img id="drawer-img" src="" alt="" />
+    </div>
+    <div id="drawer-dots" class="drawer-dots"></div>
+    <p id="drawer-note" class="drawer-note"></p>
+    <div id="drawer-specs" class="drawer-specs"></div>
+    <div class="drawer-foot">
+      <div class="drawer-price-row">
+        <span id="drawer-stock" class="stock-pill">موجود در حجره</span>
+        <strong id="drawer-price">۱۹,۰۰۰,۰۰۰ ریال</strong>
+      </div>
+      <div class="drawer-actions">
+        <button id="drawer-add" class="btn-primary" type="button">افزودن کیسه ۱۰ کیلویی به سبد</button>
+        <div id="drawer-qty-row" class="qty-row is-hidden">
+          <button id="qty-minus" type="button">−</button>
+          <span id="qty-val">۱ کیسه در سبد</span>
+          <button id="qty-plus" type="button">+</button>
+        </div>
+      </div>
+      <a id="drawer-full-link" class="drawer-link" href="/products/p-rice" target="_blank" rel="noopener">مشاهدهٔ صفحهٔ کامل مشخصات در سایت ←</a>
+    </div>
+  </aside>
+
+  <!-- Story Frame Caption Popover -->
+  <aside id="frame-modal" class="frame-modal is-hidden">
+    <button id="frame-close" class="drawer-x" type="button" aria-label="بستن">×</button>
+    <span id="frame-step" class="drawer-kicker">قاب ۱ از ۵ · گالری دیوار حجره</span>
+    <h3 id="frame-title" class="drawer-title"></h3>
+    <p id="frame-desc" class="drawer-note"></p>
+  </aside>
+
+  <!-- Hojreh Counter & Abacus Invoice Drawer -->
+  <aside id="cart-drawer" class="drawer is-hidden" aria-label="حساب حجره و سبد خرید">
+    <button id="cart-close" class="drawer-x" type="button" aria-label="بستن">×</button>
+    <div class="drawer-kicker">میز حجره‌دار و چرتکهٔ کندوج</div>
+    <h2 class="drawer-title">سبد خرید</h2>
+    <p class="drawer-note">با هر تغییر در سبد، مهره‌های چرتکه و کیسه‌های انتخابی شما به‌صورت زنده به‌روزرسانی می‌شوند.</p>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="drawer-foot">
+      <div class="drawer-price-row">
+        <span>جمع کل فاکتور</span>
+        <strong id="cart-total">۰ ریال</strong>
+      </div>
+      <a id="cart-checkout-link" class="btn-primary btn-link" href="#kanduj-preview-cart">ادامه و ثبت نهایی سفارش در سایت ←</a>
+    </div>
+  </aside>
+
+  <!-- Scalable Advanced Catalog Modal ("خرید پیشرفته و همهٔ برنج‌ها") — ready for 5 to 50+ products! -->
+  <section id="catalog-modal" class="catalog-modal is-hidden" aria-label="خرید پیشرفته و کاتالوگ کامل برنج‌های کندوج">
+    <div class="catalog-shell">
+      <div class="catalog-head">
+        <div>
+          <span class="drawer-kicker">فروشگاه جامع کندوج · آمادهٔ توسعه برای کلکسیون‌های بیشتر</span>
+          <h2>خرید پیشرفته و مقایسهٔ همهٔ برنج‌ها</h2>
+        </div>
+        <button id="catalog-close" class="drawer-x-inline" type="button" aria-label="بازگشت به حجره سه‌بعدی">×</button>
+      </div>
+
+      <div class="catalog-controls">
+        <input id="catalog-search" class="catalog-search" type="search" placeholder="جستجوی نام برنج، شهر کشت یا ویژگی پخت..." />
+        <div id="catalog-filters" class="catalog-filters">
+          <button class="cat-chip is-on" data-filter="all" type="button">همهٔ برنج‌ها</button>
+          <button class="cat-chip" data-filter="majlesi" type="button">مجلسی و عطر تند</button>
+          <button class="cat-chip" data-filter="daily" type="button">کته و مصرف روزانه</button>
+          <button class="cat-chip" data-filter="premium" type="button">ممتاز و الک‌شده</button>
+        </div>
+        <select id="catalog-sort" class="catalog-sort" aria-label="مرتب‌سازی">
+          <option value="default">پیشنهاد کندوج</option>
+          <option value="price-asc">ارزان‌ترین</option>
+          <option value="price-desc">گران‌ترین</option>
+        </select>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid"></div>
+
+      <div class="catalog-foot">
+        <span>همهٔ انتخاب‌های شما به‌صورت زنده روی چرتکه و سبد خرید حجره ثبت می‌شوند.</span>
+        <button id="catalog-return-3d" class="pill-btn pill-gold" type="button">بازگشت به فضای سه‌بعدی حجره ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Virtual Scroll Track driving the 7-Chapter 3D Timeline (0% -> 100%) -->
+  <div id="scroll-track" class="scroll-track" aria-hidden="true"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
