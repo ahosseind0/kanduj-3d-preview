@@ -1885,11 +1885,11 @@ window.addEventListener('wheel', (e) => {
     }
     return;
   }
-  // During 7-chapter journey: dampen rapid wheel ticks so each scroll notch moves gently & predictably!
+  // During 7-chapter journey: scrolling wheel FORWARD (deltaY < 0) moves FORWARD into the 3D scene!
   if (Math.abs(e.deltaY) > 0) {
     e.preventDefault();
     const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const step = Math.max(-125, Math.min(125, e.deltaY * 0.48));
+    const step = Math.max(-125, Math.min(125, -e.deltaY * 0.48));
     if (wheelTargetY === null || Math.abs(wheelTargetY - window.scrollY) > 260) {
       wheelTargetY = window.scrollY;
     }
