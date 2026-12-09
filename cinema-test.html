@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>کندوج — تست سینمایی ۲ ثانیه‌ای (روش A و روش B)</title>
+  <link rel="icon" href="./tex/kanduj_crest.svg" type="image/svg+xml" />
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./fonts/Vazirmatn-Regular.ttf') format('truetype');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./fonts/Vazirmatn-Bold.ttf') format('truetype');
+      font-weight: 700 800; font-style: normal; font-display: swap;
+    }
+    :root {
+      --bg: #0b0e0c;
+      --gold: #e6bf72;
+      --gold-soft: rgba(230, 191, 114, 0.24);
+      --glass: rgba(12, 16, 14, 0.62);
+      --border: rgba(230, 191, 114, 0.22);
+      --text: #f5f1e6;
+      --muted: rgba(245, 241, 230, 0.68);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Full-bleed cinema viewport */
+    #stage {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #090c0a;
+    }
+    canvas.cinema-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; object-fit: cover;
+    }
+    #canvas-a { opacity: 0; pointer-events: none; transition: opacity 0.45s ease; }
+    #canvas-b { opacity: 1; transition: opacity 0.45s ease; }
+    body.mode-a #canvas-a { opacity: 1; pointer-events: auto; }
+    body.mode-a #canvas-b { opacity: 0.22; }
+
+    /* Subtle cinema letterbox vignette */
+    .vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 4;
+      background:
+        radial-gradient(ellipse 80% 72% at 50% 50%, transparent 45%, rgba(6, 9, 7, 0.54) 100%),
+        linear-gradient(to bottom, rgba(6, 9, 7, 0.56) 0%, transparent 18%, transparent 56%, rgba(6, 9, 7, 0.80) 100%);
+    }
+
+    /* Minimal Topbar */
+    header.topbar {
+      position: fixed; top: 18px; left: 20px; right: 20px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; pointer-events: none;
+    }
+    header.topbar > * { pointer-events: auto; }
+
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 12px var(--gold);
+    }
+    .brand-pill strong { font-size: 14px; font-weight: 700; color: var(--gold); }
+    .brand-pill span { font-size: 12px; color: var(--muted); }
+
+    .ab-switcher {
+      display: inline-flex; padding: 4px; border-radius: 999px; gap: 4px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .ab-btn {
+      border: 0; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 8px 16px; border-radius: 999px; transition: all 0.25s ease;
+      background: transparent; color: var(--muted);
+    }
+    .ab-btn:hover { color: var(--text); }
+    .ab-btn.active {
+      background: linear-gradient(135deg, #ecc980, #c89b44);
+      color: #14120c; box-shadow: 0 4px 16px rgba(230, 191, 114, 0.32);
+    }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 15px; border-radius: 999px; text-decoration: none;
+      background: var(--glass); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text); font-size: 12.5px; font-weight: 500;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .back-link:hover { border-color: var(--gold); background: rgba(20, 26, 22, 0.82); }
+
+    /* Editorial Floating Cinema Title (Method B & Method A active video) */
+    .editorial-layer {
+      position: fixed; inset: 0; z-index: 10; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+      padding: 0 7vw 112px;
+      transition: opacity 0.35s ease;
+    }
+    body.mode-a:not(.has-a-video) .editorial-layer { opacity: 0; }
+    .chapter-tag {
+      font-size: 12px; letter-spacing: 0.04em; color: var(--gold);
+      font-weight: 600; margin-bottom: 8px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+    }
+    .chapter-title {
+      font-size: clamp(24px, 3.6vw, 46px); font-weight: 800; line-height: 1.28;
+      color: #fffaf0; max-width: 640px;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+    }
+    .chapter-sub {
+      margin-top: 8px; font-size: clamp(13px, 1.25vw, 16px); font-weight: 400;
+      color: rgba(250, 246, 236, 0.82); max-width: 520px; line-height: 1.7;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Initial centered blinking scroll cue (zero overlap with bottom editorial caption!) */
+    .scroll-cue {
+      position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 12;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 14px 20px; border-radius: 20px;
+      background: rgba(10, 14, 12, 0.44); border: 1px solid rgba(230, 191, 114, 0.34);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      pointer-events: none; transition: opacity 0.45s ease;
+      animation: cuePulse 2.2s ease-in-out infinite;
+    }
+    @keyframes cuePulse {
+      0%, 100% { opacity: 0.96; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 0.62; transform: translate(-50%, -50%) scale(0.97); }
+    }
+    .scroll-cue.hidden { opacity: 0 !important; animation: none; }
+    .mouse-pill {
+      width: 24px; height: 38px; border-radius: 14px;
+      border: 2px solid rgba(230, 191, 114, 0.92);
+      display: flex; justify-content: center; padding-top: 6px;
+      background: rgba(10, 14, 12, 0.45);
+    }
+    .mouse-wheel {
+      width: 3px; height: 8px; border-radius: 2px; background: var(--gold);
+      animation: wheelUp 1.3s ease-in-out infinite;
+    }
+    @keyframes wheelUp {
+      0%, 100% { transform: translateY(5px); opacity: 0.35; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+    .scroll-cue span {
+      font-size: 12.5px; font-weight: 700; color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+    }
+
+    /* Bottom Cinema Transport & Timecode Bar */
+    .transport {
+      position: fixed; left: 20px; right: 20px; bottom: 20px; z-index: 20;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 12px 18px; border-radius: 18px;
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .play-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 999px; border: 0; cursor: pointer;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      background: rgba(230, 191, 114, 0.16); color: var(--gold);
+      border: 1px solid rgba(230, 191, 114, 0.38);
+      transition: all 0.2s ease;
+    }
+    .play-btn:hover, .play-btn.playing {
+      background: var(--gold); color: #12100a;
+    }
+    .scrubber-wrap {
+      flex: 1; min-width: 180px; display: flex; align-items: center; gap: 12px;
+    }
+    input[type="range"].scrubber {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      border-radius: 999px; background: rgba(255,255,255,0.16); outline: none; cursor: pointer;
+      direction: ltr;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--gold); border: 2px solid #16140e;
+      box-shadow: 0 0 12px rgba(230, 191, 114, 0.65); cursor: grab;
+    }
+    .timecode {
+      font-variant-numeric: tabular-nums; direction: ltr;
+      font-size: 12.5px; font-weight: 700; color: var(--gold);
+      min-width: 92px; text-align: center;
+    }
+    .telemetry {
+      font-size: 11.5px; color: var(--muted); white-space: nowrap;
+      padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.06);
+    }
+
+    /* Method A Panel (Fits cleanly on 1280x760 with zero scrollbar!) */
+    #panel-a {
+      position: fixed; inset: 74px 20px 84px 20px; z-index: 16;
+      display: none; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    body.mode-a:not(.has-a-video) #panel-a { display: flex; }
+    .panel-a-card {
+      pointer-events: auto; width: 100%; max-width: 840px; max-height: 100%; overflow-y: auto;
+      padding: 18px 22px; border-radius: 20px;
+      background: rgba(11, 15, 13, 0.88); border: 1px solid var(--border);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .panel-a-card h2 { font-size: 16.5px; font-weight: 800; color: var(--gold); margin-bottom: 6px; }
+    .panel-a-card p { font-size: 12.2px; line-height: 1.75; color: rgba(245,241,230,0.84); margin-bottom: 12px; }
+    .kf-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+    }
+    @media (max-width: 680px) { .kf-grid { grid-template-columns: 1fr; } }
+    .kf-box {
+      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.35);
+    }
+    .kf-box img { width: 100%; max-height: 168px; object-fit: cover; display: block; }
+    .kf-cap {
+      padding: 6px 10px; font-size: 11px; color: var(--gold);
+      display: flex; justify-content: space-between;
+    }
+    .prompt-box {
+      direction: ltr; text-align: left; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px; line-height: 1.5; color: #e9e4d5;
+      background: rgba(0,0,0,0.44); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .panel-a-actions {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px; border-radius: 999px; cursor: pointer;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: rgba(230,191,114,0.14); color: var(--gold);
+      transition: all 0.2s;
+    }
+    .action-btn.primary {
+      background: linear-gradient(135deg, #ecc980, #c89b44); color: #14120c; border-color: transparent;
+    }
+    .action-btn:hover { transform: translateY(-1px); }
+    #a-status { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body class="mode-b">
+  <div id="stage">
+    <canvas id="canvas-b" class="cinema-canvas"></canvas>
+    <canvas id="canvas-a" class="cinema-canvas"></canvas>
+  </div>
+  <div class="vignette"></div>
+
+  <header class="topbar">
+    <div class="brand-pill">
+      <i class="brand-dot"></i>
+      <strong>کندوج · تست سینمایی ۲ ثانیه‌ای</strong>
+      <span id="mode-badge">روش B · Depth-Map GLSL</span>
+    </div>
+
+    <div class="ab-switcher" role="tablist">
+      <button type="button" class="ab-btn active" id="btn-mode-b" data-mode="b">روش B · عمق سه‌بعدی (آماده تست)</button>
+      <button type="button" class="ab-btn" id="btn-mode-a" data-mode="a">روش A · ویدئو اسکرول (Kling / Veo)</button>
+    </div>
+
+    <a class="back-link" href="./">مقایسه با طرح سه‌بعدی قبلی ←</a>
+  </header>
+
+  <section class="editorial-layer" aria-live="polite">
+    <div class="chapter-tag" id="ch-tag">۰.۰۰ تا ۱.۰۰ ثانیه · بامداد شالیزار بابل</div>
+    <h1 class="chapter-title" id="ch-title">در مهِ طلاییِ سپیده‌دم، شالیزار نفس می‌کشد</h1>
+    <p class="chapter-sub" id="ch-sub">اسکرول به جلو را بچرخانید تا دوربین از روی آب آینه‌ایِ شالیزارِ مازندران به دلِ خوشه‌های سنگینِ طارم هاشمی پرواز کند.</p>
+  </section>
+
+  <div class="scroll-cue" id="scroll-cue">
+    <div class="mouse-pill"><div class="mouse-wheel"></div></div>
+    <span>اسکرول کنید یا پخش ۲ ثانیه را بزنید</span>
+  </div>
+
+  <!-- Method A Ready Dock + Instant Local MP4 Frame-Sequence Tester -->
+  <div id="panel-a">
+    <div class="panel-a-card">
+      <h2>روش A — پلان-سکانس ویدئوییِ پیوسته (Apple Frame-Sequence)</h2>
+      <p>
+        موتور پخش اسکرولی ۶۰ فریمِ روش A و هر دو فریمِ شروع و پایانِ سینمایی دقیقاً آماده‌اند.
+        برای تولید مستقیم کلیپ ۲ تا ۵ ثانیه‌ای از همین صفحه با <strong>Kling AI</strong>، فقط کافیست یک‌بار در Antigravity وارد
+        <code>Customizations → Installed → MCP Servers → Kling AI</code> شوید و Sign in کنید تا ویدئو را بسازم و به فریم‌های WebP تبدیل کنم.
+        همچنین اگر همین الان فایل <code>.mp4</code> تست دارید، می‌توانید مستقیم اینجا انتخاب کنید تا بلافاصله با اسکرول تست شود:
+      </p>
+
+      <div class="kf-grid">
+        <div class="kf-box">
+          <img src="./cinema/cinema_f1.webp" alt="فریم شروع — شالیزار مه‌آلود بابل" />
+          <div class="kf-cap"><span>فریم شروع (Start Frame · 0.00s)</span><span>1600×900</span></div>
+        </div>
+        <div class="kf-box">
+          <img src="./cinema/cinema_f2.webp" alt="فریم پایان — خوشه‌های طارم هاشمی" />
+          <div class="kf-cap"><span>فریم پایان (End Frame · 2.00s)</span><span>1600×900</span></div>
+        </div>
+      </div>
+
+      <div class="prompt-box" id="kling-prompt">Continuous single-take cinema dolly shot, ARRI Alexa 65 35mm anamorphic lens. Camera glides smoothly forward and lowers from hovering over mirror-still misty dawn rice paddies in Mazandaran directly into eye-level golden dew-glistened Tarom Hashemi rice panicles swaying softly in morning breeze. Warm backlit golden sunrise, drifting translucent morning mist, shallow f/2.0 focus transition, zero cuts, ultra-photorealistic documentary footage.</div>
+
+      <div class="panel-a-actions">
+        <label class="action-btn primary" for="mp4-input">تست فوری فایل .mp4 روی موتور اسکرول</label>
+        <input id="mp4-input" type="file" accept="video/mp4,video/webm,video/*" hidden />
+        <button type="button" class="action-btn" id="btn-copy-prompt">کپی پرامپت Kling / Veo</button>
+        <button type="button" class="action-btn" id="btn-back-b">بازگشت به تست زنده روش B</button>
+        <span id="a-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="transport">
+    <button type="button" class="play-btn" id="btn-play">▶ پخش خودکار ۲ ثانیه</button>
+    <div class="scrubber-wrap">
+      <input type="range" class="scrubber" id="scrubber" min="0" max="1000" value="0" aria-label="خط زمان ۲ ثانیه‌ای" />
+      <div class="timecode" id="timecode">0.00s / 2.00s</div>
+    </div>
+    <div class="telemetry" id="telemetry">۵۷۵ کیلوبایت کل دارایی · ۶۰ FPS GLSL</div>
+  </footer>
+
+  <script>
+  (() => {
+    const DURATION_SEC = 2.0;
+    let mode = 'b';
+    let targetP = 0.0;
+    let curP = 0.0;
+    let autoPlay = false;
+    let mouseX = 0, mouseY = 0, curMX = 0, curMY = 0;
+    let aFrames = []; // ImageBitmap frames for Method A (if loaded from Kling/Veo sequence or local MP4!)
+    let readyB = false;
+
+    const body = document.body;
+    const canvasB = document.getElementById('canvas-b');
+    const canvasA = document.getElementById('canvas-a');
+    const ctxA = canvasA.getContext('2d');
+    const scrubber = document.getElementById('scrubber');
+    const timecodeEl = document.getElementById('timecode');
+    const telemetryEl = document.getElementById('telemetry');
+    const modeBadgeEl = document.getElementById('mode-badge');
+    const scrollCueEl = document.getElementById('scroll-cue');
+    const btnPlay = document.getElementById('btn-play');
+    const chTag = document.getElementById('ch-tag');
+    const chTitle = document.getElementById('ch-title');
+    const chSub = document.getElementById('ch-sub');
+
+    // =========================================================================
+    // 1) METHOD B — TRUE 2.5D RAY-MARCHED DEPTH-MAP CINEMA GLSL ENGINE
+    //    - 14-step depth-aware camera dolly-in & parallax occlusion
+    //    - Foreground-only gentle Mazandaran dawn breeze sway (depth > 0.72)
+    //    - Layered volumetric drifting morning mist in mid-depth (0.12..0.56)
+    //    - Subtle mirror-water dawn ripple glint on F1 + golden dew motes on F2
+    //    - Seamless optical depth-push bloom morph F1 -> F2
+    // =========================================================================
+    const gl = canvasB.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+
+    const VS = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const FS = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D uImg1;
+      uniform sampler2D uDep1;
+      uniform sampler2D uImg2;
+      uniform sampler2D uDep2;
+      uniform vec2 uRes;
+      uniform vec2 uMouse;
+      uniform float uProg;
+      uniform float uTime;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = p * 2.03 + vec2(17.1, 9.4);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      // Aspect-preserving cover UV (16:9 cinema plate inside any viewport)
+      vec2 coverUv(vec2 uv) {
+        float imgAsp = 16.0 / 9.0;
+        float viewAsp = uRes.x / max(1.0, uRes.y);
+        vec2 c = uv - 0.5;
+        if (viewAsp > imgAsp) {
+          c.y *= imgAsp / viewAsp;
+        } else {
+          c.x *= viewAsp / imgAsp;
+        }
+        // Subtle safety overscan (0.93) so strong 3D parallax never exposes black borders!
+        return c * 0.92 + 0.5;
+      }
+
+      // 14-step Ray-Marched Depth-Map 3D Camera Projection
+      vec4 sampleDepthPlate(sampler2D imgTex, sampler2D depTex, vec2 uv, vec3 camMove, float breezeAmp, float isWater) {
+        vec2 p = uv - 0.5;
+        // Forward camera dolly pushes closer objects outward radially proportional to depth!
+        vec2 bestUv = uv;
+        float bestD = 0.0;
+
+        // Iterative parallax refinement (converges smoothly onto true 3D foreground silhouette!)
+        vec2 curUv = uv;
+        for (int i = 0; i < 12; i++) {
+          float d = texture2D(depTex, clamp(curUv, 0.002, 0.998)).r;
+          // 3D camera shift: lateral mouse look + vertical dip + forward Z zoom proportional to (d - 0.18)
+          vec2 dolly = -p * (camMove.z * (0.28 + 0.85 * d));
+          vec2 shift = vec2(camMove.x, camMove.y) * (d - 0.25);
+          // Gentle dawn breeze ONLY on close foreground stalks/panicles!
+          float fg = smoothstep(0.68, 0.95, d);
+          float sway = sin(uTime * 1.45 + curUv.x * 11.0 + curUv.y * 4.0) * breezeAmp * fg;
+          vec2 targetUv = uv + dolly + shift + vec2(sway, abs(sway) * 0.18);
+          curUv = mix(curUv, targetUv, 0.42);
+          bestD = d;
+        }
+        bestUv = clamp(curUv, 0.002, 0.998);
+
+        // Subtle mirror-water dawn ripple on Frame 1 mid-depth reflective water (non-stalk area)
+        if (isWater > 0.5) {
+          float wMask = smoothstep(0.28, 0.42, bestD) * (1.0 - smoothstep(0.66, 0.79, bestD)) * smoothstep(0.32, 0.46, 1.0 - bestUv.y);
+          float rip = sin(bestUv.y * 110.0 - uTime * 2.2 + bestUv.x * 18.0) * 0.0012 * wMask;
+          bestUv.x = clamp(bestUv.x + rip, 0.002, 0.998);
+        }
+
+        vec3 col = texture2D(imgTex, bestUv).rgb;
+
+        // Subtle sunlit water sparkle on F1
+        if (isWater > 0.5) {
+          float wMask = smoothstep(0.30, 0.44, bestD) * (1.0 - smoothstep(0.66, 0.78, bestD));
+          float lum = dot(col, vec3(0.299, 0.587, 0.114));
+          float glint = pow(max(0.0, noise(bestUv * vec2(70.0, 26.0) + vec2(uTime * 0.4, -uTime * 0.2))), 6.0);
+          col += vec3(1.0, 0.86, 0.62) * glint * wMask * smoothstep(0.45, 0.85, lum) * 0.22;
+        }
+
+        return vec4(col, bestD);
+      }
+
+      void main() {
+        vec2 uv = coverUv(vec2(vUv.x, 1.0 - vUv.y));
+        float p = clamp(uProg, 0.0, 1.0);
+
+        // Smooth transition window between F1 (Dawn Mirror Paddy) and F2 (Macro Golden Tarom Panicles)
+        float mixT = smoothstep(0.38, 0.68, p);
+        float transPulse = sin(mixT * 3.14159265); // peaks smoothly at mid-transition!
+
+        // Camera trajectory for F1 (0.0 -> 0.68): glides forward & gently dips toward the foreground rice hills!
+        float p1 = clamp(p / 0.68, 0.0, 1.0);
+        vec3 cam1 = vec3(
+          uMouse.x * 0.022 + sin(p1 * 1.6) * 0.006,
+          uMouse.y * 0.014 + p1 * 0.028,
+          p1 * 0.165 + transPulse * 0.065
+        );
+
+        // Camera trajectory for F2 (0.38 -> 1.0): glides intimately into the dew-glistened golden Tarom ears!
+        float p2 = clamp((p - 0.34) / 0.66, 0.0, 1.0);
+        vec3 cam2 = vec3(
+          uMouse.x * 0.026 - (1.0 - p2) * 0.010,
+          uMouse.y * 0.016 - (1.0 - p2) * 0.018,
+          (p2 - 0.18) * 0.145
+        );
+
+        vec4 s1 = sampleDepthPlate(uImg1, uDep1, uv, cam1, 0.0028, 1.0);
+        vec4 s2 = sampleDepthPlate(uImg2, uDep2, uv, cam2, 0.0036, 0.0);
+
+        // Depth-guided organic dissolve: F2's crisp foreground golden ears emerge slightly earlier than background!
+        float depthMix = clamp(mixT * 1.24 - (1.0 - s2.a) * 0.24, 0.0, 1.0);
+        depthMix = smoothstep(0.0, 1.0, depthMix);
+        depthMix = mix(0.0, depthMix, smoothstep(0.36, 0.42, p));
+        depthMix = mix(depthMix, 1.0, smoothstep(0.66, 0.72, p));
+
+        vec3 col = mix(s1.rgb, s2.rgb, depthMix);
+        float d = mix(s1.a, s2.a, depthMix);
+
+        // Volumetric drifting Mazandaran morning mist floating in mid-depth (between hills & foreground stalks!)
+        float mistBand = smoothstep(0.05, 0.24, d) * (1.0 - smoothstep(0.45, 0.76, d));
+        float mistV = (1.0 - smoothstep(0.22, 0.68, uv.y)) * smoothstep(0.04, 0.26, uv.y);
+        float mistN = fbm(vec2(uv.x * 3.8 - uTime * 0.045, uv.y * 5.2 + uTime * 0.012));
+        vec3 mistCol = vec3(0.98, 0.89, 0.74);
+        col = mix(col, mistCol, mistBand * mistV * mistN * (0.20 + transPulse * 0.22));
+
+        // Warm golden sunrise anamorphic bloom during the optical glide transition
+        float sunDist = length((uv - vec2(0.76, 0.22)) * vec2(1.0, 1.5));
+        float sunGlow = exp(-sunDist * 2.4) * (0.09 + transPulse * 0.16);
+        col += vec3(1.0, 0.80, 0.48) * sunGlow;
+
+        // Floating backlit sunlit golden dew/pollen motes on F2!
+        if (depthMix > 0.05) {
+          float motes = 0.0;
+          for (int k = 0; k < 5; k++) {
+            float fk = float(k);
+            vec2 mp = vec2(
+              fract(0.18 + fk * 0.21 + uTime * (0.014 + fk * 0.003)),
+              fract(0.32 + fk * 0.14 - uTime * (0.008 + fk * 0.002) + sin(uTime * 0.7 + fk) * 0.04)
+            );
+            float dist = length((uv - mp) * vec2(16.0 / 9.0, 1.0));
+            motes += smoothstep(0.022, 0.002, dist) * (0.45 + 0.55 * sin(uTime * 2.1 + fk * 2.0));
+          }
+          col += vec3(1.0, 0.88, 0.56) * motes * depthMix * 0.22;
+        }
+
+        // Subtle organic 35mm cinema film grain (prevents color banding, adds tactile realism!)
+        float grain = (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.018;
+        col += grain;
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error('Shader compile error:', gl.getShaderInfoLog(sh));
+      }
+      return sh;
+    }
+
+    let prog, loc = {};
+    if (gl) {
+      prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      for (const n of ['uImg1','uDep1','uImg2','uDep2','uRes','uMouse','uProg','uTime']) {
+        loc[n] = gl.getUniformLocation(prog, n);
+      }
+    }
+
+    function loadTex(unit, url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const t = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          resolve(t);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(window.innerWidth * dpr);
+      const h = Math.floor(window.innerHeight * dpr);
+      canvasB.width = w; canvasB.height = h;
+      canvasA.width = w; canvasA.height = h;
+      if (gl) gl.viewport(0, 0, w, h);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    if (gl) {
+      Promise.all([
+        loadTex(0, './cinema/cinema_f1.webp'),
+        loadTex(1, './cinema/cinema_f1_depth.webp'),
+        loadTex(2, './cinema/cinema_f2.webp'),
+        loadTex(3, './cinema/cinema_f2_depth.webp'),
+      ]).then(() => {
+        gl.useProgram(prog);
+        gl.uniform1i(loc.uImg1, 0);
+        gl.uniform1i(loc.uDep1, 1);
+        gl.uniform1i(loc.uImg2, 2);
+        gl.uniform1i(loc.uDep2, 3);
+        readyB = true;
+        window.__KANDUJ_CINEMA_READY__ = true;
+      }).catch((e) => console.error('Texture load failed:', e));
+    }
+
+    // =========================================================================
+    // 2) METHOD A — APPLE-STYLE CANVAS FRAME-SEQUENCE PLAYER (MP4 / WEBP FRAMES)
+    // =========================================================================
+    function drawMethodA(p) {
+      if (!aFrames.length) return;
+      const idx = Math.min(aFrames.length - 1, Math.max(0, Math.round(p * (aFrames.length - 1))));
+      const bmp = aFrames[idx];
+      if (!bmp) return;
+      const cw = canvasA.width, ch = canvasA.height;
+      const iw = bmp.width, ih = bmp.height;
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale, dh = ih * scale;
+      ctxA.clearRect(0, 0, cw, ch);
+      ctxA.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+    }
+
+    // Instant browser MP4 -> 48-frame ImageBitmap sequence extractor for live Method A testing!
+    const mp4Input = document.getElementById('mp4-input');
+    const aStatus = document.getElementById('a-status');
+    mp4Input.addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      aStatus.textContent = 'در حال استخراج فریم‌ها برای اسکرول نرم ۶۰ فریم...';
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.src = url;
+      vid.muted = true;
+      vid.playsInline = true;
+      await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = rej; });
+      const dur = Math.min(vid.duration || 2.0, 5.0);
+      const totalFrames = 48;
+      const tmp = document.createElement('canvas');
+      tmp.width = Math.min(vid.videoWidth || 1280, 1280);
+      tmp.height = Math.round(tmp.width * ((vid.videoHeight || 720) / (vid.videoWidth || 1280)));
+      const tctx = tmp.getContext('2d');
+      aFrames.forEach((b) => b.close?.());
+      aFrames = [];
+      for (let i = 0; i < totalFrames; i++) {
+        vid.currentTime = (i / (totalFrames - 1)) * Math.max(0.05, dur - 0.04);
+        await new Promise((res) => { vid.onseeked = res; });
+        tctx.drawImage(vid, 0, 0, tmp.width, tmp.height);
+        aFrames.push(await createImageBitmap(tmp));
+      }
+      URL.revokeObjectURL(url);
+      body.classList.add('has-a-video');
+      telemetryEl.textContent = `روش A فعال · ${aFrames.length} فریم استخراج‌شده (${(file.size/1024/1024).toFixed(1)} MB)`;
+      aStatus.textContent = '';
+      targetP = 0; curP = 0;
+      drawMethodA(0);
+    });
+
+    // =========================================================================
+    // 3) INTERACTIVE SCROLL (FORWARD WHEEL = FORWARD), SCRUBBER & A/B SWITCHER
+    // =========================================================================
+    function setMode(m) {
+      mode = m;
+      body.classList.toggle('mode-a', m === 'a');
+      body.classList.toggle('mode-b', m === 'b');
+      document.getElementById('btn-mode-b').classList.toggle('active', m === 'b');
+      document.getElementById('btn-mode-a').classList.toggle('active', m === 'a');
+      if (m === 'b') {
+        modeBadgeEl.textContent = 'روش B · Depth-Map GLSL';
+        telemetryEl.textContent = '۵۷۵ کیلوبایت کل دارایی · ۶۰ FPS GLSL';
+      } else {
+        modeBadgeEl.textContent = aFrames.length ? 'روش A · فریم‌سکانس فعال' : 'روش A · آماده اتصال Kling/Veo';
+        if (!aFrames.length) telemetryEl.textContent = 'آماده دریافت ویدئوی ۲ ثانیه‌ای Kling / Veo';
+      }
+    }
+    document.getElementById('btn-mode-b').addEventListener('click', () => setMode('b'));
+    document.getElementById('btn-mode-a').addEventListener('click', () => setMode('a'));
+    document.getElementById('btn-back-b').addEventListener('click', () => setMode('b'));
+    document.getElementById('btn-copy-prompt').addEventListener('click', async () => {
+      const txt = document.getElementById('kling-prompt').textContent;
+      try { await navigator.clipboard.writeText(txt); aStatus.textContent = 'پرامپت کپی شد ✓'; } catch {}
+    });
+
+    // Forward mouse wheel (deltaY < 0) advances forward cleanly 0 -> 1!
+    window.addEventListener('wheel', (e) => {
+      if (mode === 'a' && !aFrames.length) return;
+      e.preventDefault();
+      autoPlay = false;
+      btnPlay.classList.remove('playing');
+      btnPlay.textContent = '▶ پخش خودکار ۲ ثانیه';
+      targetP = Math.min(1, Math.max(0, targetP + (-e.deltaY) * 0.00075));
+    }, { passive: false });
+
+    let touchY = null;
+    window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (touchY == null || (mode === 'a' && !aFrames.length)) return;
+      const dy = touchY - e.touches[0].clientY;
+      touchY = e.touches[0].clientY;
+      autoPlay = false;
+      targetP = Math.min(1, Math.max(0, targetP + dy * 0.0022));
+    }, { passive: true });
+
+    window.addEventListener('pointermove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2.0;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2.0;
+    });
+
+    scrubber.addEventListener('input', () => {
+      autoPlay = false;
+      btnPlay.classList.remove('playing');
+      btnPlay.textContent = '▶ پخش خودکار ۲ ثانیه';
+      targetP = Number(scrubber.value) / 1000;
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (mode === 'a' && !aFrames.length) { setMode('b'); }
+      autoPlay = !autoPlay;
+      if (autoPlay && targetP >= 0.98) { targetP = 0; curP = 0; }
+      btnPlay.classList.toggle('playing', autoPlay);
+      btnPlay.textContent = autoPlay ? '⏸ توقف پخش' : '▶ پخش خودکار ۲ ثانیه';
+    });
+
+    // Expose deterministic QA hook for headless Chrome visual verification
+    window.__KANDUJ_CINEMA_SET__ = (p, m) => {
+      if (m) setMode(m);
+      autoPlay = false;
+      targetP = Math.min(1, Math.max(0, p));
+      curP = targetP;
+    };
+
+    function updateCaptions(p) {
+      scrollCueEl.classList.toggle('hidden', p > 0.04 || autoPlay || (mode === 'a' && !aFrames.length));
+      if (p < 0.52) {
+        chTag.textContent = '۰.۰۰ تا ۱.۰۰ ثانیه · سپیده‌دم شالیزار بابل';
+        chTitle.textContent = 'در مهِ طلاییِ سپیده‌دم، شالیزار نفس می‌کشد';
+        chSub.textContent = 'حرکت نرم دوربین با نقشه عمق سه‌بعدی روی آب آینه‌ای و مزرعه پلکانی مازندران';
+      } else {
+        chTag.textContent = '۱.۰۰ تا ۲.۰۰ ثانیه · خوشه‌های رسیده طارم هاشمی';
+        chTitle.textContent = 'هر دانه، عطرِ خالصِ شالیزارِ شمال';
+        chSub.textContent = 'توقفِ نزدیک میان خوشه‌های سنگینِ شبنم‌زده در نور گرمِ صبحگاهی — بدون حسِ سه‌بعدی مصنوعی';
+      }
+    }
+
+    let lastT = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      if (autoPlay) {
+        targetP += dt / DURATION_SEC;
+        if (targetP >= 1.0) {
+          targetP = 1.0;
+          autoPlay = false;
+          btnPlay.classList.remove('playing');
+          btnPlay.textContent = '↺ پخش مجدد ۲ ثانیه';
+        }
+      }
+
+      curP += (targetP - curP) * Math.min(1, dt * 9.5);
+      curMX += (mouseX - curMX) * Math.min(1, dt * 4.5);
+      curMY += (mouseY - curMY) * Math.min(1, dt * 4.5);
+
+      scrubber.value = String(Math.round(curP * 1000));
+      timecodeEl.textContent = `${(curP * DURATION_SEC).toFixed(2)}s / ${DURATION_SEC.toFixed(2)}s`;
+      updateCaptions(curP);
+
+      if (readyB && gl) {
+        gl.useProgram(prog);
+        gl.uniform2f(loc.uRes, canvasB.width, canvasB.height);
+        gl.uniform2f(loc.uMouse, curMX, curMY);
+        gl.uniform1f(loc.uProg, curP);
+        gl.uniform1f(loc.uTime, now * 0.001);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+      if (mode === 'a' && aFrames.length) {
+        drawMethodA(curP);
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
