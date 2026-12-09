@@ -256,7 +256,7 @@
     #a-status { font-size: 12px; color: var(--muted); }
   </style>
 </head>
-<body class="mode-b">
+<body class="mode-a has-a-video">
   <div id="stage">
     <canvas id="canvas-b" class="cinema-canvas"></canvas>
     <canvas id="canvas-a" class="cinema-canvas"></canvas>
@@ -267,21 +267,21 @@
     <div class="brand-pill">
       <i class="brand-dot"></i>
       <strong>کندوج · تست سینمایی ۲ ثانیه‌ای</strong>
-      <span id="mode-badge">روش B · Depth-Map GLSL</span>
+      <span id="mode-badge">روش A · رندر واقعی Cycles</span>
     </div>
 
     <div class="ab-switcher" role="tablist">
-      <button type="button" class="ab-btn active" id="btn-mode-b" data-mode="b">روش B · عمق سه‌بعدی (آماده تست)</button>
-      <button type="button" class="ab-btn" id="btn-mode-a" data-mode="a">روش A · ویدئو اسکرول (Kling / Veo)</button>
+      <button type="button" class="ab-btn active" id="btn-mode-a" data-mode="a">روش A · فیلم واقعی Cycles (۴۸ فریم)</button>
+      <button type="button" class="ab-btn" id="btn-mode-b" data-mode="b">روش B · عمق سه‌بعدی شالیزار</button>
     </div>
 
     <a class="back-link" href="./">مقایسه با طرح سه‌بعدی قبلی ←</a>
   </header>
 
   <section class="editorial-layer" aria-live="polite">
-    <div class="chapter-tag" id="ch-tag">۰.۰۰ تا ۱.۰۰ ثانیه · بامداد شالیزار بابل</div>
-    <h1 class="chapter-title" id="ch-title">در مهِ طلاییِ سپیده‌دم، شالیزار نفس می‌کشد</h1>
-    <p class="chapter-sub" id="ch-sub">اسکرول به جلو را بچرخانید تا دوربین از روی آب آینه‌ایِ شالیزارِ مازندران به دلِ خوشه‌های سنگینِ طارم هاشمی پرواز کند.</p>
+    <div class="chapter-tag" id="ch-tag">۰.۰۰ تا ۱.۰۰ ثانیه · حجره آجری کندوج (رندر واقعی Cycles)</div>
+    <h1 class="chapter-title" id="ch-title">نورِ واقعی، آجر قزاقی و اصالتِ حجره</h1>
+    <p class="chapter-sub" id="ch-sub">اسکرول به جلو یا «پخش خودکار ۲ ثانیه» را بزنید تا حرکت پیوسته دوربین روی ۴۸ فریم رندر سینمایی Blender Cycles را ببینید.</p>
   </section>
 
   <div class="scroll-cue" id="scroll-cue">
@@ -289,39 +289,8 @@
     <span>اسکرول کنید یا پخش ۲ ثانیه را بزنید</span>
   </div>
 
-  <!-- Method A Ready Dock + Instant Local MP4 Frame-Sequence Tester -->
-  <div id="panel-a">
-    <div class="panel-a-card">
-      <h2>روش A — پلان-سکانس ویدئوییِ پیوسته (Apple Frame-Sequence)</h2>
-      <p>
-        موتور پخش اسکرولی ۶۰ فریمِ روش A و هر دو فریمِ شروع و پایانِ سینمایی دقیقاً آماده‌اند.
-        برای تولید مستقیم کلیپ ۲ تا ۵ ثانیه‌ای از همین صفحه با <strong>Kling AI</strong>، فقط کافیست یک‌بار در Antigravity وارد
-        <code>Customizations → Installed → MCP Servers → Kling AI</code> شوید و Sign in کنید تا ویدئو را بسازم و به فریم‌های WebP تبدیل کنم.
-        همچنین اگر همین الان فایل <code>.mp4</code> تست دارید، می‌توانید مستقیم اینجا انتخاب کنید تا بلافاصله با اسکرول تست شود:
-      </p>
-
-      <div class="kf-grid">
-        <div class="kf-box">
-          <img src="./cinema/cinema_f1.webp" alt="فریم شروع — شالیزار مه‌آلود بابل" />
-          <div class="kf-cap"><span>فریم شروع (Start Frame · 0.00s)</span><span>1600×900</span></div>
-        </div>
-        <div class="kf-box">
-          <img src="./cinema/cinema_f2.webp" alt="فریم پایان — خوشه‌های طارم هاشمی" />
-          <div class="kf-cap"><span>فریم پایان (End Frame · 2.00s)</span><span>1600×900</span></div>
-        </div>
-      </div>
-
-      <div class="prompt-box" id="kling-prompt">Continuous single-take cinema dolly shot, ARRI Alexa 65 35mm anamorphic lens. Camera glides smoothly forward and lowers from hovering over mirror-still misty dawn rice paddies in Mazandaran directly into eye-level golden dew-glistened Tarom Hashemi rice panicles swaying softly in morning breeze. Warm backlit golden sunrise, drifting translucent morning mist, shallow f/2.0 focus transition, zero cuts, ultra-photorealistic documentary footage.</div>
-
-      <div class="panel-a-actions">
-        <label class="action-btn primary" for="mp4-input">تست فوری فایل .mp4 روی موتور اسکرول</label>
-        <input id="mp4-input" type="file" accept="video/mp4,video/webm,video/*" hidden />
-        <button type="button" class="action-btn" id="btn-copy-prompt">کپی پرامپت Kling / Veo</button>
-        <button type="button" class="action-btn" id="btn-back-b">بازگشت به تست زنده روش B</button>
-        <span id="a-status"></span>
-      </div>
-    </div>
-  </div>
+  <!-- Hidden optional custom MP4 tester input -->
+  <input id="mp4-input" type="file" accept="video/mp4,video/webm,video/*" hidden />
 
   <footer class="transport">
     <button type="button" class="play-btn" id="btn-play">▶ پخش خودکار ۲ ثانیه</button>
@@ -329,19 +298,25 @@
       <input type="range" class="scrubber" id="scrubber" min="0" max="1000" value="0" aria-label="خط زمان ۲ ثانیه‌ای" />
       <div class="timecode" id="timecode">0.00s / 2.00s</div>
     </div>
-    <div class="telemetry" id="telemetry">۵۷۵ کیلوبایت کل دارایی · ۶۰ FPS GLSL</div>
+    <a class="play-btn" href="./cinema/kanduj_hojreh_cycles_2s.mp4" download="kanduj_hojreh_cycles_2s.mp4" style="text-decoration:none;">⬇ دانلود فیلم MP4</a>
+    <label class="play-btn" for="mp4-input" title="اگر فیلم دیگری با Kling یا Veo ساختید اینجا تست کنید">تست MP4 دیگر</label>
+    <div class="telemetry" id="telemetry">در حال بارگذاری ۴۸ فریم Cycles...</div>
   </footer>
 
   <script>
   (() => {
     const DURATION_SEC = 2.0;
-    let mode = 'b';
+    const CYCLES_FRAME_COUNT = 48;
+    let mode = 'a';
     let targetP = 0.0;
     let curP = 0.0;
     let autoPlay = false;
     let mouseX = 0, mouseY = 0, curMX = 0, curMY = 0;
-    let aFrames = []; // ImageBitmap frames for Method A (if loaded from Kling/Veo sequence or local MP4!)
+    let aFrames = new Array(CYCLES_FRAME_COUNT).fill(null);
+    let aLoadedCount = 0;
+    let aCustomName = '';
     let readyB = false;
+    let readyA = false;
 
     const body = document.body;
     const canvasB = document.getElementById('canvas-b');
@@ -596,6 +571,7 @@
       canvasB.width = w; canvasB.height = h;
       canvasA.width = w; canvasA.height = h;
       if (gl) gl.viewport(0, 0, w, h);
+      if (typeof drawMethodA === 'function') drawMethodA(curP, true);
     }
     window.addEventListener('resize', resize);
     resize();
@@ -613,18 +589,28 @@
         gl.uniform1i(loc.uImg2, 2);
         gl.uniform1i(loc.uDep2, 3);
         readyB = true;
-        window.__KANDUJ_CINEMA_READY__ = true;
+        if (readyA) window.__KANDUJ_CINEMA_READY__ = true;
       }).catch((e) => console.error('Texture load failed:', e));
     }
 
     // =========================================================================
-    // 2) METHOD A — APPLE-STYLE CANVAS FRAME-SEQUENCE PLAYER (MP4 / WEBP FRAMES)
+    // 2) METHOD A — APPLE-STYLE CANVAS FRAME-SEQUENCE PLAYER (48 CYCLES WEBP + CUSTOM MP4!)
     // =========================================================================
-    function drawMethodA(p) {
+    let lastDrawnAIdx = -1;
+    function drawMethodA(p, force = false) {
       if (!aFrames.length) return;
       const idx = Math.min(aFrames.length - 1, Math.max(0, Math.round(p * (aFrames.length - 1))));
-      const bmp = aFrames[idx];
+      // Fallback to nearest loaded frame while progressive background decode finishes
+      let bmp = aFrames[idx];
+      if (!bmp) {
+        for (let off = 1; off < aFrames.length; off++) {
+          if (idx - off >= 0 && aFrames[idx - off]) { bmp = aFrames[idx - off]; break; }
+          if (idx + off < aFrames.length && aFrames[idx + off]) { bmp = aFrames[idx + off]; break; }
+        }
+      }
       if (!bmp) return;
+      if (!force && idx === lastDrawnAIdx && aFrames[idx]) return;
+      lastDrawnAIdx = idx;
       const cw = canvasA.width, ch = canvasA.height;
       const iw = bmp.width, ih = bmp.height;
       const scale = Math.max(cw / iw, ch / ih);
@@ -633,13 +619,50 @@
       ctxA.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
     }
 
-    // Instant browser MP4 -> 48-frame ImageBitmap sequence extractor for live Method A testing!
+    // Auto-load all 48 real Blender Cycles WebP frames progressively (Frame 1 + Frame 48 first for instant start!)
+    async function loadCyclesSequence() {
+      const order = [0, CYCLES_FRAME_COUNT - 1, 23];
+      for (let i = 1; i < CYCLES_FRAME_COUNT - 1; i++) {
+        if (i !== 23) order.push(i);
+      }
+      const concurrency = 6;
+      let cursor = 0;
+      async function worker() {
+        while (cursor < order.length) {
+          const i = order[cursor++];
+          const num = String(i + 1).padStart(2, '0');
+          try {
+            const resp = await fetch(`./cinema/cycles_a/f_${num}.webp`);
+            if (!resp.ok) continue;
+            const blob = await resp.blob();
+            const bmp = await createImageBitmap(blob);
+            aFrames[i] = bmp;
+            aLoadedCount++;
+            if (i === 0) {
+              drawMethodA(curP, true);
+            }
+            if (mode === 'a' && !aCustomName) {
+              telemetryEl.textContent = aLoadedCount < CYCLES_FRAME_COUNT
+                ? `بارگذاری فریم‌های Cycles: ${aLoadedCount} / ${CYCLES_FRAME_COUNT}`
+                : '۴۸ فریم رندر Cycles · 1280×720 · ۲۴ FPS';
+            }
+          } catch {}
+        }
+      }
+      await Promise.all(Array.from({ length: concurrency }, worker));
+      readyA = true;
+      drawMethodA(curP, true);
+      if (readyB || !gl) window.__KANDUJ_CINEMA_READY__ = true;
+    }
+    loadCyclesSequence();
+
+    // Instant browser MP4 -> 48-frame ImageBitmap sequence extractor for testing custom Kling/Veo clips!
     const mp4Input = document.getElementById('mp4-input');
-    const aStatus = document.getElementById('a-status');
     mp4Input.addEventListener('change', async (ev) => {
       const file = ev.target.files?.[0];
       if (!file) return;
-      aStatus.textContent = 'در حال استخراج فریم‌ها برای اسکرول نرم ۶۰ فریم...';
+      setMode('a');
+      telemetryEl.textContent = 'در حال استخراج فریم‌ها برای اسکرول نرم...';
       const url = URL.createObjectURL(file);
       const vid = document.createElement('video');
       vid.src = url;
@@ -652,7 +675,7 @@
       tmp.width = Math.min(vid.videoWidth || 1280, 1280);
       tmp.height = Math.round(tmp.width * ((vid.videoHeight || 720) / (vid.videoWidth || 1280)));
       const tctx = tmp.getContext('2d');
-      aFrames.forEach((b) => b.close?.());
+      aFrames.forEach((b) => b?.close?.());
       aFrames = [];
       for (let i = 0; i < totalFrames; i++) {
         vid.currentTime = (i / (totalFrames - 1)) * Math.max(0.05, dur - 0.04);
@@ -661,11 +684,10 @@
         aFrames.push(await createImageBitmap(tmp));
       }
       URL.revokeObjectURL(url);
-      body.classList.add('has-a-video');
-      telemetryEl.textContent = `روش A فعال · ${aFrames.length} فریم استخراج‌شده (${(file.size/1024/1024).toFixed(1)} MB)`;
-      aStatus.textContent = '';
+      aCustomName = file.name;
+      telemetryEl.textContent = `فیلم دلخواه فعال · ${aFrames.length} فریم (${(file.size/1024/1024).toFixed(1)} MB)`;
       targetP = 0; curP = 0;
-      drawMethodA(0);
+      drawMethodA(0, true);
     });
 
     // =========================================================================
@@ -681,17 +703,15 @@
         modeBadgeEl.textContent = 'روش B · Depth-Map GLSL';
         telemetryEl.textContent = '۵۷۵ کیلوبایت کل دارایی · ۶۰ FPS GLSL';
       } else {
-        modeBadgeEl.textContent = aFrames.length ? 'روش A · فریم‌سکانس فعال' : 'روش A · آماده اتصال Kling/Veo';
-        if (!aFrames.length) telemetryEl.textContent = 'آماده دریافت ویدئوی ۲ ثانیه‌ای Kling / Veo';
+        modeBadgeEl.textContent = aCustomName ? 'روش A · ویدئوی دلخواه' : 'روش A · رندر واقعی Cycles';
+        telemetryEl.textContent = aCustomName
+          ? `فیلم دلخواه · ${aFrames.length} فریم`
+          : (aLoadedCount < CYCLES_FRAME_COUNT ? `بارگذاری Cycles: ${aLoadedCount}/${CYCLES_FRAME_COUNT}` : '۴۸ فریم رندر Cycles · 1280×720 · ۲۴ FPS');
+        drawMethodA(curP, true);
       }
     }
     document.getElementById('btn-mode-b').addEventListener('click', () => setMode('b'));
     document.getElementById('btn-mode-a').addEventListener('click', () => setMode('a'));
-    document.getElementById('btn-back-b').addEventListener('click', () => setMode('b'));
-    document.getElementById('btn-copy-prompt').addEventListener('click', async () => {
-      const txt = document.getElementById('kling-prompt').textContent;
-      try { await navigator.clipboard.writeText(txt); aStatus.textContent = 'پرامپت کپی شد ✓'; } catch {}
-    });
 
     // Forward mouse wheel (deltaY < 0) advances forward cleanly 0 -> 1!
     window.addEventListener('wheel', (e) => {
@@ -739,18 +759,31 @@
       autoPlay = false;
       targetP = Math.min(1, Math.max(0, p));
       curP = targetP;
+      if (mode === 'a') drawMethodA(curP, true);
     };
 
     function updateCaptions(p) {
-      scrollCueEl.classList.toggle('hidden', p > 0.04 || autoPlay || (mode === 'a' && !aFrames.length));
-      if (p < 0.52) {
-        chTag.textContent = '۰.۰۰ تا ۱.۰۰ ثانیه · سپیده‌دم شالیزار بابل';
-        chTitle.textContent = 'در مهِ طلاییِ سپیده‌دم، شالیزار نفس می‌کشد';
-        chSub.textContent = 'حرکت نرم دوربین با نقشه عمق سه‌بعدی روی آب آینه‌ای و مزرعه پلکانی مازندران';
+      scrollCueEl.classList.toggle('hidden', p > 0.04 || autoPlay);
+      if (mode === 'a') {
+        if (p < 0.50) {
+          chTag.textContent = '۰.۰۰ تا ۱.۰۰ ثانیه · حجره آجری کندوج (رندر واقعی Blender Cycles)';
+          chTitle.textContent = 'نورِ واقعی، آجر قزاقی و اصالتِ حجره';
+          chSub.textContent = '۴۸ فریم رندر Ray-Traced با فانوس‌های برنجی، فرش دست‌باف، سماور و ۵ گونی برنج اصیل';
+        } else {
+          chTag.textContent = '۱.۰۰ تا ۲.۰۰ ثانیه · نمای نزدیک دانه‌های واقعی برنج ایرانی';
+          chTitle.textContent = 'طارم هاشمی، عنبر بو و صدری دم‌سیاه';
+          chSub.textContent = 'بیش از ۳۲٬۵۰۰ دانه برنج سه‌بعدی واقعی با سایه‌زنی ریز و پیمانه‌های چوبی';
+        }
       } else {
-        chTag.textContent = '۱.۰۰ تا ۲.۰۰ ثانیه · خوشه‌های رسیده طارم هاشمی';
-        chTitle.textContent = 'هر دانه، عطرِ خالصِ شالیزارِ شمال';
-        chSub.textContent = 'توقفِ نزدیک میان خوشه‌های سنگینِ شبنم‌زده در نور گرمِ صبحگاهی — بدون حسِ سه‌بعدی مصنوعی';
+        if (p < 0.52) {
+          chTag.textContent = '۰.۰۰ تا ۱.۰۰ ثانیه · سپیده‌دم شالیزار بابل';
+          chTitle.textContent = 'در مهِ طلاییِ سپیده‌دم، شالیزار نفس می‌کشد';
+          chSub.textContent = 'حرکت نرم دوربین با نقشه عمق سه‌بعدی روی آب آینه‌ای و مزرعه پلکانی مازندران';
+        } else {
+          chTag.textContent = '۱.۰۰ تا ۲.۰۰ ثانیه · خوشه‌های رسیده طارم هاشمی';
+          chTitle.textContent = 'هر دانه، عطرِ خالصِ شالیزارِ شمال';
+          chSub.textContent = 'توقفِ نزدیک میان خوشه‌های سنگینِ شبنم‌زده در نور گرمِ صبحگاهی — بدون حسِ سه‌بعدی مصنوعی';
+        }
       }
     }
 
