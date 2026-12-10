@@ -55,33 +55,16 @@ body.shop-locked {
   z-index: 0;
 }
 
-/* Sculptural Completing Kanduj Crest & Wordmark Preloader (Zero Box Card) */
+/* Pure Background-less Bilateral Line-Drawing Kanduj Preloader */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #160d07;
+  background: #130b06;
   display: grid;
   place-items: center;
   overflow: hidden;
   transition: opacity 0.85s ease, visibility 0.85s ease;
-}
-.loader-poster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.34;
-  filter: blur(4px) brightness(0.54) saturate(0.88);
-  transform: scale(1.03);
-  pointer-events: none;
-}
-.loader-veil {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 48%, rgba(44, 24, 11, 0.28) 0%, rgba(16, 9, 4, 0.84) 74%);
-  pointer-events: none;
 }
 .loader.is-done {
   opacity: 0;
@@ -98,82 +81,40 @@ body.shop-locked {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   transition: transform 0.85s var(--ease);
 }
-.loader-emblem {
-  position: relative;
-  width: 196px;
-  height: 196px;
-  display: grid;
-  place-items: center;
-}
-.loader-halo {
-  position: absolute;
-  inset: 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(235, 184, 82, 0.32) 0%, rgba(214, 148, 54, 0.08) 54%, transparent 74%);
-  filter: blur(10px);
-  animation: loaderHaloBreath 2.6s ease-in-out infinite;
-}
-@keyframes loaderHaloBreath {
-  0%, 100% { opacity: 0.45; transform: scale(0.96); }
-  50% { opacity: 0.92; transform: scale(1.04); }
-}
-.loader-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-.loader-ring-bg {
-  fill: none;
-  stroke: rgba(242, 198, 114, 0.14);
-  stroke-width: 1.5;
-}
-.loader-ring-arc {
-  fill: none;
-  stroke: url(#kandujRingGrad);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-dasharray: 641;
-  stroke-dashoffset: 602;
-  filter: drop-shadow(0 0 10px rgba(244, 210, 130, 0.55));
-}
-.loader-mark {
-  width: 164px;
-  height: 164px;
+.loader-crest-svg {
+  width: 210px;
+  height: 210px;
   display: block;
-  user-select: none;
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgba(235, 190, 96, 0.28));
 }
-.loader-mark-ghost {
-  opacity: 0.16;
-  filter: saturate(0.24) brightness(0.74);
+.loader-word-svg {
+  width: 184px;
+  height: 50px;
+  display: block;
+  overflow: visible;
 }
-.loader-mark-fill {
-  position: absolute;
-  clip-path: inset(calc(100% - var(--load-pct, 6%)) 0 0 0);
-  filter: drop-shadow(0 0 22px rgba(244, 206, 122, 0.56)) brightness(1.08);
-}
-.loader-wordmark {
-  position: relative;
-  font-size: 2.2rem;
+.loader-word-stroke {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 40px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 1.2;
-  user-select: none;
+  fill: none;
+  stroke: #ecc268;
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
 }
-.loader-word-ghost {
-  display: block;
-  color: rgba(255, 240, 206, 0.17);
-}
-.loader-word-fill {
-  position: absolute;
-  inset: 0;
-  color: #fff4d8;
-  text-shadow: 0 0 26px rgba(244, 206, 122, 0.45);
-  clip-path: inset(0 0 0 calc(100% - var(--load-pct, 6%)));
+.loader-word-solid {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  fill: #fff4d8;
+  filter: drop-shadow(0 0 14px rgba(244, 206, 122, 0.38));
 }
 .loader-error {
   margin-top: 6px;
@@ -1290,9 +1231,8 @@ body.guide-menu-open .brand-group {
   .pill-btn { padding: 6px 10px; font-size: 0.68rem; gap: 5px; white-space: nowrap; height: 32px; }
   .pill-btn b { min-width: 18px; height: 18px; font-size: 0.64rem; }
   .pill-classic, #btn-replay { display: none !important; }
-  .loader-emblem { width: 164px; height: 164px; }
-  .loader-mark { width: 138px; height: 138px; }
-  .loader-wordmark { font-size: 1.85rem; }
+  .loader-crest-svg { width: 174px; height: 174px; }
+  .loader-word-svg { width: 156px; height: 44px; }
   .scroll-prompt { bottom: 26px; padding: 11px 18px 10px; gap: 8px; }
   .mouse-icon { width: 26px; height: 42px; }
   .scroll-prompt-label { font-size: 0.84rem; }

@@ -56,20 +56,109 @@ const canvas = document.getElementById('world-canvas');
 const sackPinsLayer = document.getElementById('sack-pins-layer');
 const loaderEl = document.getElementById('loader');
 const loaderStage = document.querySelector('.loader-stage');
-const loaderRingArc = document.getElementById('loader-ring-arc');
+const loaderCrestPaths = document.getElementById('loader-crest-paths');
+const loaderRingPaths = [...document.querySelectorAll('.loader-ring-path')].map((el) => {
+  const len = el.getTotalLength ? el.getTotalLength() : 220;
+  el.style.strokeDasharray = `${len.toFixed(2)}`;
+  el.style.strokeDashoffset = `${len.toFixed(2)}`;
+  el.style.opacity = '0';
+  return { el, len };
+});
+const loaderWordStroke = document.getElementById('loader-word-stroke');
+const loaderWordClipL = document.getElementById('loader-word-clip-l');
+const loaderWordClipR = document.getElementById('loader-word-clip-r');
 const loaderStatus = document.getElementById('loader-status');
-const LOADER_RING_CIRC = 2 * Math.PI * 102;
-let loaderTargetPct = 8;
-let loaderVisualPct = 6;
+const loaderInteriorPaths = [];
+let loaderTargetPct = 10;
+let loaderVisualPct = 4;
 let loaderWorldReady = false;
 let loaderDismissed = false;
 
 function paintLoaderProgress(pct) {
   const clamped = Math.max(0, Math.min(100, pct));
-  if (loaderEl) loaderEl.style.setProperty('--load-pct', `${clamped.toFixed(2)}%`);
-  if (loaderRingArc) loaderRingArc.style.strokeDashoffset = (LOADER_RING_CIRC * (1 - clamped / 100)).toFixed(2);
+  const p = clamped / 100;
+  const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  // 1) Outer & Inner double ring: grow symmetrically from BOTH left (9 o'clock) & right (3 o'clock)
+  const eRing = smooth(p / 0.88);
+  for (const r of loaderRingPaths) {
+    r.el.style.strokeDashoffset = (r.len * (1 - eRing)).toFixed(2);
+    r.el.style.opacity = eRing > 0.005 ? '1' : '0';
+  }
+
+  // 2) All 74 interior crest lines: draw symmetrically from BOTH outer left & right sides inward toward center
+  for (const item of loaderInteriorPaths) {
+    const u = Math.max(0, Math.min(1, (p - item.t0) / (item.t1 - item.t0)));
+    const e = smooth(u);
+    item.el.style.strokeDashoffset = (item.len * (1 - e)).toFixed(2);
+    const fillOp = u <= 0.45 ? 0 : Math.min(1, (u - 0.45) / 0.55);
+    item.el.style.fillOpacity = fillOp.toFixed(3);
+    item.el.style.strokeOpacity = u <= 0.005 ? '0' : (1 - fillOp * 0.72).toFixed(3);
+  }
+
+  // 3) Wordmark "کندوج": calligraphic gold outline + symmetric fill from BOTH sides inward
+  const eWordStroke = smooth((p - 0.08) / 0.76);
+  const eWordFill = smooth((p - 0.30) / 0.68);
+  if (loaderWordStroke) {
+    loaderWordStroke.style.strokeDashoffset = (280 * (1 - eWordStroke)).toFixed(2);
+    loaderWordStroke.style.opacity = eWordStroke > 0.005 ? (1 - eWordFill * 0.65).toFixed(3) : '0';
+  }
+  const halfW = 120 * eWordFill;
+  if (loaderWordClipL) loaderWordClipL.setAttribute('width', halfW.toFixed(2));
+  if (loaderWordClipR) {
+    loaderWordClipR.setAttribute('x', (240 - halfW).toFixed(2));
+    loaderWordClipR.setAttribute('width', halfW.toFixed(2));
+  }
   if (loaderStage) loaderStage.setAttribute('aria-valuenow', String(Math.round(clamped)));
 }
+
+// Mount the exact Kanduj crest interior vector paths from SVG for bilateral line-by-line completion
+(async function mountLoaderCrestLines() {
+  if (!loaderCrestPaths) return;
+  try {
+    const res = await fetch('./tex/kanduj_crest.svg');
+    if (!res.ok) return;
+    const txt = await res.text();
+    const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const groups = [...doc.querySelectorAll('g')];
+    groups.forEach((grp, gIdx) => {
+      const fillCol = grp.getAttribute('fill') || '#d4ab55';
+      const paths = [...grp.querySelectorAll('path')];
+      paths.forEach((pNode, pIdx) => {
+        // Skip first 2 closed ring paths in group 0 (already drawn symmetrically by loaderRingPaths!)
+        if (gIdx === 0 && pIdx < 2) return;
+        const d = pNode.getAttribute('d');
+        if (!d) return;
+        const el = document.createElementNS(SVG_NS, 'path');
+        el.setAttribute('d', d);
+        el.setAttribute('fill', fillCol);
+        el.setAttribute('fill-rule', 'evenodd');
+        el.setAttribute('stroke', fillCol);
+        el.setAttribute('stroke-width', '1.6');
+        el.setAttribute('stroke-linecap', 'round');
+        el.setAttribute('stroke-linejoin', 'round');
+        loaderCrestPaths.appendChild(el);
+        let len = 60;
+        let cx = 150;
+        try {
+          len = Math.max(4, el.getTotalLength());
+          const bb = el.getBBox();
+          cx = bb.x + bb.width * 0.5;
+        } catch {}
+        el.style.strokeDasharray = `${len.toFixed(2)}`;
+        el.style.strokeDashoffset = `${len.toFixed(2)}`;
+        el.style.strokeOpacity = '0';
+        el.style.fillOpacity = '0';
+        const dist = Math.min(1, Math.abs(cx - 150) / 138);
+        const t0 = 0.04 + (1 - dist) * 0.42;
+        const t1 = Math.min(0.96, t0 + 0.44);
+        loaderInteriorPaths.push({ el, len, t0, t1 });
+      });
+    });
+    paintLoaderProgress(loaderVisualPct);
+  } catch {}
+})();
 paintLoaderProgress(loaderVisualPct);
 
 function setLoaderTarget(pct) {
