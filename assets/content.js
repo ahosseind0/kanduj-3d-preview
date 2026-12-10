@@ -309,6 +309,13 @@ export const content = {
     sendCode: 'دریافت کد تأیید',
     /** @param {string} phone */
     codeIntro: (phone) => `کد پنج‌رقمی فرستاده‌شده به ${phone} را وارد کنید.`,
+    /** @param {string} phone */
+    codeIntroBale: (phone) => `کد پنج‌رقمی به پیام‌رسان «بله» شماره‌ی ${phone} ارسال شد.`,
+    /** @param {string} phone */
+    codeIntroSms: (phone) => `کد پنج‌رقمی به شماره‌ی ${phone} پیامک شد.`,
+    codeIntroTelegram: 'کد پنج‌رقمی به ربات «تلگرام» شما ارسال شد.',
+    codeIntroTelegramBot: 'برای دریافت رایگان کد پنج‌رقمی، دکمه‌ی تلگرام پایین را بزنید و شماره‌ی خود را تأیید کنید.',
+    telegramFallback: 'دریافت کد در ربات تلگرام ←',
     code: 'کد تأیید',
     verify: 'تأیید و ادامه',
     changePhone: 'تغییر شماره',

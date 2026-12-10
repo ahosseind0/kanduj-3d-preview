@@ -384,7 +384,7 @@ function signIn(/** @type {() => void} */ done) {
             sendBtn.disabled = true;
             try {
               const info = await call('/customer/auth/code/request', { phone: number });
-              codeStep(number, info?.delivery ?? 'sms', info?.demo_code ?? null);
+              codeStep(number, info?.delivery ?? 'sms', info?.demo_code ?? null, info?.telegram_bot ?? null);
             } catch (e) {
               sendBtn.disabled = false;
               err.textContent = failure(e).message;
@@ -398,7 +398,7 @@ function signIn(/** @type {() => void} */ done) {
     );
     phone.focus();
   }
-  function codeStep(/** @type {string} */ phone, /** @type {string} */ delivery, /** @type {string | null} */ demoCode) {
+  function codeStep(/** @type {string} */ phone, /** @type {string} */ delivery, /** @type {string | null} */ demoCode, /** @type {string | null} */ telegramBot = null) {
     clearResend();
     const code = /** @type {HTMLInputElement} */ (h('input', { class: 'w-input', type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '5', dir: 'ltr', placeholder: '•••••', 'aria-label': T.code }));
     const err = error();
@@ -413,7 +413,7 @@ function signIn(/** @type {() => void} */ done) {
           err.textContent = '';
           try {
             const info = await call('/customer/auth/code/request', { phone });
-            codeStep(phone, info?.delivery ?? delivery, info?.demo_code ?? null);
+            codeStep(phone, info?.delivery ?? delivery, info?.demo_code ?? null, info?.telegram_bot ?? telegramBot);
           } catch (e) {
             err.textContent = failure(e).message;
             resendBtn.disabled = false;
@@ -432,14 +432,26 @@ function signIn(/** @type {() => void} */ done) {
         resendBtn.textContent = T.resendWait(faDigits(left));
       }
     }, 1000);
+    const introText = delivery === 'bale'
+      ? T.codeIntroBale(faDigits(phone))
+      : delivery === 'sms'
+        ? T.codeIntroSms(faDigits(phone))
+        : delivery === 'telegram'
+          ? T.codeIntroTelegram
+          : delivery === 'telegram_bot'
+            ? T.codeIntroTelegramBot
+            : T.codeIntro(faDigits(phone));
     const hint = demoCode
       ? h('p', { class: 'co-notice', role: 'status' }, `کد تأیید آزمایشی شما: `, h('strong', { class: 'num', dir: 'ltr' }, faDigits(demoCode)))
       : delivery === 'owner_issued'
         ? h('p', { class: 'co-notice' }, T.codeOwnerHint)
         : null;
+    const tgLink = telegramBot
+      ? h('a', { class: 'btn btn-pill btn-quiet-dark btn-small', href: `https://t.me/${encodeURIComponent(telegramBot)}?start=otp`, target: '_blank', rel: 'noopener noreferrer' }, T.telegramFallback)
+      : null;
     box.replaceChildren(
       h('h2', { class: 'co-title' }, T.signInTitle),
-      h('p', { class: 'muted' }, T.codeIntro(faDigits(phone))),
+      h('p', { class: 'muted' }, introText),
       hint ?? '',
       h(
         'form',
@@ -463,6 +475,7 @@ function signIn(/** @type {() => void} */ done) {
         h('label', { class: 'w-field' }, T.code, code),
         err,
         verifyBtn,
+        tgLink ?? '',
         h('div', { class: 'co-otp-bar' }, resendBtn, h('button', { class: 'btn btn-pill btn-quiet-dark btn-small', type: 'button', onclick: phoneStep }, T.changePhone)),
       ),
     );
