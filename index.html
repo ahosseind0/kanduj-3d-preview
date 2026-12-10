@@ -158,8 +158,13 @@
 
     <div id="drawer-region" class="drawer-kicker">فریدونکنار · کشت اول</div>
     <h2 id="drawer-name" class="drawer-title">برنج طارم هاشمی</h2>
-    <div class="drawer-gallery">
+    <div id="drawer-gallery" class="drawer-gallery">
       <img id="drawer-img" src="" alt="" />
+      <div id="drawer-loupe" class="grain-loupe" aria-hidden="true"></div>
+      <span class="loupe-hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        ذره‌بین دانه
+      </span>
     </div>
     <div id="drawer-dots" class="drawer-dots"></div>
     <p id="drawer-note" class="drawer-note"></p>
@@ -205,37 +210,54 @@
     </div>
   </aside>
 
-  <!-- Scalable Advanced Catalog Modal ("خرید پیشرفته و همهٔ برنج‌ها") — ready for 5 to 50+ products! -->
+  <!-- Harmonized Warm Walnut & Parchment Advanced Catalog Modal ("خرید پیشرفته") -->
   <section id="catalog-modal" class="catalog-modal is-hidden" aria-label="خرید پیشرفته و کاتالوگ کامل برنج‌های کندوج">
     <div class="catalog-shell">
       <div class="catalog-head">
-        <div>
-          <span class="drawer-kicker">فروشگاه جامع کندوج · آمادهٔ توسعه برای کلکسیون‌های بیشتر</span>
-          <h2>خرید پیشرفته و مقایسهٔ همهٔ برنج‌ها</h2>
+        <div class="catalog-brand">
+          <img class="catalog-crest" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="42" height="42" />
+          <div>
+            <span class="catalog-kicker">حجرهٔ کندوج · بابل، مازندران</span>
+            <h2>خرید پیشرفته و مقایسهٔ برنج‌ها</h2>
+          </div>
         </div>
-        <button id="catalog-close" class="drawer-x-inline" type="button" aria-label="بازگشت به حجره سه‌بعدی">×</button>
+        <div class="catalog-head-actions">
+          <button id="catalog-cart-pill" class="catalog-cart-pill" type="button">
+            <span>سبد حجره</span>
+            <b id="catalog-cart-count">۰</b>
+          </button>
+          <button id="catalog-close" class="catalog-x" type="button" aria-label="بازگشت به حجره سه‌بعدی">×</button>
+        </div>
       </div>
 
       <div class="catalog-controls">
-        <input id="catalog-search" class="catalog-search" type="search" placeholder="جستجوی نام برنج، شهر کشت یا ویژگی پخت..." />
+        <div class="catalog-search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input id="catalog-search" class="catalog-search" type="search" placeholder="جستجوی نام برنج، شهر کشت یا ویژگی پخت..." />
+        </div>
         <div id="catalog-filters" class="catalog-filters">
           <button class="cat-chip is-on" data-filter="all" type="button">همهٔ برنج‌ها</button>
-          <button class="cat-chip" data-filter="majlesi" type="button">مجلسی و عطر تند</button>
-          <button class="cat-chip" data-filter="daily" type="button">کته و مصرف روزانه</button>
-          <button class="cat-chip" data-filter="premium" type="button">ممتاز و الک‌شده</button>
+          <button class="cat-chip" data-filter="majlesi" type="button">مجلسی و معطر</button>
+          <button class="cat-chip" data-filter="daily" type="button">کته و روزانه</button>
+          <button class="cat-chip" data-filter="premium" type="button">ممتاز الک‌شده</button>
         </div>
         <select id="catalog-sort" class="catalog-sort" aria-label="مرتب‌سازی">
           <option value="default">پیشنهاد کندوج</option>
           <option value="price-asc">ارزان‌ترین</option>
           <option value="price-desc">گران‌ترین</option>
         </select>
+        <span id="catalog-result-count" class="catalog-count">۵ رقم برنج</span>
       </div>
 
       <div id="catalog-grid" class="catalog-grid"></div>
 
       <div class="catalog-foot">
-        <span>همهٔ انتخاب‌های شما به‌صورت زنده روی چرتکه و سبد خرید حجره ثبت می‌شوند.</span>
-        <button id="catalog-return-3d" class="pill-btn pill-gold" type="button">بازگشت به فضای سه‌بعدی حجره ←</button>
+        <div class="catalog-foot-summary">
+          <span>جمع کل سبد خرید:</span>
+          <strong id="catalog-foot-total">۰ ریال</strong>
+          <em>· هماهنگ با چرتکه و کیسه‌های سه‌بعدی حجره</em>
+        </div>
+        <button id="catalog-return-3d" class="pill-btn pill-gold" type="button">بازگشت به حجرهٔ سه‌بعدی ←</button>
       </div>
     </div>
   </section>

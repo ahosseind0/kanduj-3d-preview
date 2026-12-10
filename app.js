@@ -257,7 +257,10 @@ document.addEventListener('click', (e) => {
   }
 });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && guideMenuOpen) setGuideMenuOpen(false);
+  if (e.key === 'Escape') {
+    if (guideMenuOpen) setGuideMenuOpen(false);
+    if (catalogModal && !catalogModal.classList.contains('is-hidden')) closeCatalogModal();
+  }
 });
 const hoverTip = document.getElementById('hover-tip');
 
@@ -269,7 +272,9 @@ const drawerClose = document.getElementById('drawer-close');
 const drawerSwitcher = document.getElementById('drawer-switcher');
 const drawerRegion = document.getElementById('drawer-region');
 const drawerName = document.getElementById('drawer-name');
+const drawerGallery = document.getElementById('drawer-gallery');
 const drawerImg = document.getElementById('drawer-img');
+const drawerLoupe = document.getElementById('drawer-loupe');
 const drawerDots = document.getElementById('drawer-dots');
 const drawerNote = document.getElementById('drawer-note');
 const drawerSpecs = document.getElementById('drawer-specs');
@@ -299,6 +304,10 @@ const catalogModal = document.getElementById('catalog-modal');
 const catalogControlsEl = document.querySelector('.catalog-controls');
 const catalogClose = document.getElementById('catalog-close');
 const catalogReturn3d = document.getElementById('catalog-return-3d');
+const catalogCartPill = document.getElementById('catalog-cart-pill');
+const catalogCartCount = document.getElementById('catalog-cart-count');
+const catalogResultCount = document.getElementById('catalog-result-count');
+const catalogFootTotal = document.getElementById('catalog-foot-total');
 const catalogSearch = document.getElementById('catalog-search');
 const catalogFilters = [...document.querySelectorAll('#catalog-filters .cat-chip')];
 const catalogSort = document.getElementById('catalog-sort');
@@ -2013,10 +2022,82 @@ function getProductPhotos(idx) {
   ];
 }
 
+function attachGrainLoupe(boxEl, imgEl, loupeEl, zoom = 2.65) {
+  if (!boxEl || !imgEl || !loupeEl) return null;
+  let lastPt = null;
+  const paintAt = (clientX, clientY) => {
+    const rect = boxEl.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+      loupeEl.classList.remove('is-active');
+      boxEl.classList.remove('is-louping');
+      return;
+    }
+    lastPt = { clientX, clientY };
+    const nw = imgEl.naturalWidth || rect.width;
+    const nh = imgEl.naturalHeight || rect.height;
+    const boxAspect = rect.width / Math.max(1, rect.height);
+    const imgAspect = nw / Math.max(1, nh);
+    let dispW, dispH, offX, offY;
+    if (imgAspect > boxAspect) {
+      dispH = rect.height;
+      dispW = dispH * imgAspect;
+      offX = (rect.width - dispW) * 0.5;
+      offY = 0;
+    } else {
+      dispW = rect.width;
+      dispH = dispW / imgAspect;
+      offX = 0;
+      offY = (rect.height - dispH) * 0.5;
+    }
+    const bgW = dispW * zoom;
+    const bgH = dispH * zoom;
+    const lw = loupeEl.offsetWidth || 126;
+    const lh = loupeEl.offsetHeight || 126;
+    const bgX = lw * 0.5 - (x - offX) * zoom;
+    const bgY = lh * 0.5 - (y - offY) * zoom;
+    loupeEl.style.backgroundImage = `url("${imgEl.currentSrc || imgEl.src}")`;
+    loupeEl.style.backgroundSize = `${bgW.toFixed(1)}px ${bgH.toFixed(1)}px`;
+    loupeEl.style.backgroundPosition = `${bgX.toFixed(1)}px ${bgY.toFixed(1)}px`;
+    loupeEl.style.left = `${x.toFixed(1)}px`;
+    loupeEl.style.top = `${y.toFixed(1)}px`;
+    loupeEl.classList.add('is-active');
+    boxEl.classList.add('is-louping');
+  };
+  const hide = () => {
+    lastPt = null;
+    loupeEl.classList.remove('is-active');
+    boxEl.classList.remove('is-louping');
+  };
+  boxEl.addEventListener('pointermove', (e) => {
+    if (e.target && e.target.closest('button')) { hide(); return; }
+    paintAt(e.clientX, e.clientY);
+  });
+  boxEl.addEventListener('pointerleave', hide);
+  boxEl.addEventListener('pointercancel', hide);
+  return {
+    refresh: () => { if (lastPt) paintAt(lastPt.clientX, lastPt.clientY); },
+    previewAtFrac: (fx = 0.52, fy = 0.48) => {
+      const r = boxEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) paintAt(r.left + r.width * fx, r.top + r.height * fy);
+    },
+    hide,
+  };
+}
+const drawerLoupeCtrl = attachGrainLoupe(drawerGallery, drawerImg, drawerLoupe, 2.65);
+window.__KANDUJ_PREVIEW_LOUPE__ = (slideIdx = 1, fx = 0.52, fy = 0.48) => {
+  if (activeProductIdx < 0) return;
+  activeSlideIdx = slideIdx;
+  renderDrawerSlide();
+  setTimeout(() => drawerLoupeCtrl?.previewAtFrac(fx, fy), 260);
+};
+
 function renderDrawerSlide() {
   if (activeProductIdx < 0) return;
   const photos = getProductPhotos(activeProductIdx);
   drawerImg.src = photos[activeSlideIdx % photos.length];
+  drawerImg.onload = () => drawerLoupeCtrl?.refresh();
   drawerDots.innerHTML = '';
   photos.forEach((_, i) => {
     const b = document.createElement('button');
@@ -2253,6 +2334,8 @@ function updateCartUI() {
   }
   cartBadge.textContent = faNum(totalBags);
   cartTotalEl.textContent = `${faNum(totalRials)} ریال`;
+  if (catalogCartCount) catalogCartCount.textContent = faNum(totalBags);
+  if (catalogFootTotal) catalogFootTotal.textContent = `${faNum(totalRials)} ریال`;
 
   syncOrderSacks3D();
 
@@ -2296,15 +2379,20 @@ function closeCatalogModal() {
   controls.enabled = inShopInteractive;
 }
 function renderCatalogGrid() {
-  const showControls = products.length > 6;
-  if (catalogControlsEl) catalogControlsEl.classList.toggle('is-hidden', !showControls);
+  if (catalogControlsEl) catalogControlsEl.classList.remove('is-hidden');
 
-  const q = showControls ? catalogQuery.trim() : '';
+  const q = catalogQuery.trim();
   let list = products.map((p, idx) => ({ p, idx }));
-  if (showControls && catalogFilter !== 'all') list = list.filter(({ p }) => p.category === catalogFilter);
+  if (catalogFilter === 'majlesi') {
+    list = list.filter(({ p }) => p.category === 'majlesi' || p.category === 'premium');
+  } else if (catalogFilter !== 'all') {
+    list = list.filter(({ p }) => p.category === catalogFilter);
+  }
   if (q) list = list.filter(({ p }) => `${p.name} ${p.region || ''} ${p.aroma || ''} ${p.texture || ''} ${p.note || ''}`.includes(q));
-  if (showControls && catalogOrder === 'price-asc') list.sort((a, b) => a.p.price_rials - b.p.price_rials);
-  else if (showControls && catalogOrder === 'price-desc') list.sort((a, b) => b.p.price_rials - a.p.price_rials);
+  if (catalogOrder === 'price-asc') list.sort((a, b) => a.p.price_rials - b.p.price_rials);
+  else if (catalogOrder === 'price-desc') list.sort((a, b) => b.p.price_rials - a.p.price_rials);
+
+  if (catalogResultCount) catalogResultCount.textContent = `${faNum(list.length)} رقم برنج`;
 
   catalogGrid.innerHTML = '';
   if (list.length === 0) {
@@ -2320,31 +2408,45 @@ function renderCatalogGrid() {
     card.innerHTML = `
       <div class="cat-card-media">
         <img src="${photos[0]}" alt="${cleanName(p)}" />
+        <div class="grain-loupe" aria-hidden="true"></div>
+        <span class="cat-region-pill">${p.region || 'برداشت مستقیم شمال'}</span>
         <button class="cat-toggle-grain" type="button">نمای نزدیک دانه</button>
       </div>
       <div class="cat-card-body">
-        <div class="cat-card-meta">${p.region || 'برداشت مستقیم شمال'}</div>
-        <h3>${cleanName(p)}</h3>
-        <div class="cat-card-tags">
-          <span>${p.aroma || 'عطر اصیل'}</span>
-          <span>${p.elongation || 'ری عالی'}</span>
-          <span>${p.texture || 'یکدست'}</span>
+        <div class="cat-card-head">
+          <h3>${cleanName(p)}</h3>
+        </div>
+        <p class="cat-card-note">${p.note || FALLBACK_PRODUCTS[idx % 5].note}</p>
+        <div class="cat-specs-row">
+          <div class="cat-spec"><span>عطر</span><strong>${p.aroma || 'اصیل'}</strong></div>
+          <div class="cat-spec"><span>قدکشیدن</span><strong>${p.elongation || 'ری عالی'}</strong></div>
+          <div class="cat-spec"><span>بافت پخت</span><strong>${p.texture || 'یکدست'}</strong></div>
         </div>
         <div class="cat-card-foot">
-          <strong>${faNum(p.price_rials)} ریال</strong>
+          <div class="cat-price-col">
+            <strong>${faNum(p.price_rials)} ریال</strong>
+            <span>${p.pack || 'کیسه ۱۰ کیلویی'}</span>
+          </div>
           <div class="cat-card-btns">
-            ${idx < 5 ? '<button class="cat-3d-btn" type="button">دیدن روی میز ۳D</button>' : ''}
-            <button class="cat-add-btn" type="button">${inBag > 0 ? `+ سبد (${faNum(inBag)})` : 'افزودن به سبد'}</button>
+            ${idx < 5 ? '<button class="cat-3d-btn" type="button">نمای ۳D</button>' : ''}
+            ${inBag > 0
+              ? `<div class="cat-card-step"><button type="button" data-d="-1" aria-label="کم کردن">−</button><b>${faNum(inBag)} کیسه</b><button type="button" data-d="1" aria-label="افزودن">+</button></div>`
+              : '<button class="cat-add-btn" type="button">افزودن به سبد</button>'}
           </div>
         </div>
       </div>
     `;
-    const imgEl = card.querySelector('img');
+    const mediaEl = card.querySelector('.cat-card-media');
+    const imgEl = mediaEl.querySelector('img');
+    const loupeEl = mediaEl.querySelector('.grain-loupe');
+    const cardLoupe = attachGrainLoupe(mediaEl, imgEl, loupeEl, 2.5);
     const toggleBtn = card.querySelector('.cat-toggle-grain');
     let showingGrain = false;
-    toggleBtn.addEventListener('click', () => {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       showingGrain = !showingGrain;
       imgEl.src = showingGrain ? photos[1] : photos[0];
+      imgEl.onload = () => cardLoupe?.refresh();
       imgEl.classList.toggle('is-grain', showingGrain);
       toggleBtn.textContent = showingGrain ? 'نمای کیسه کنفی' : 'نمای نزدیک دانه';
     });
@@ -2356,7 +2458,12 @@ function renderCatalogGrid() {
         openProductDrawer(idx);
       });
     }
-    card.querySelector('.cat-add-btn').addEventListener('click', () => adjustCart(idx, 1));
+    const addBtn = card.querySelector('.cat-add-btn');
+    if (addBtn) addBtn.addEventListener('click', () => adjustCart(idx, 1));
+    const stepMinus = card.querySelector('.cat-card-step [data-d="-1"]');
+    const stepPlus = card.querySelector('.cat-card-step [data-d="1"]');
+    if (stepMinus) stepMinus.addEventListener('click', () => adjustCart(idx, -1));
+    if (stepPlus) stepPlus.addEventListener('click', () => adjustCart(idx, 1));
     catalogGrid.appendChild(card);
   }
 }
@@ -2414,6 +2521,11 @@ btnCatalog.addEventListener('click', openCatalogModal);
 dockCatalog.addEventListener('click', openCatalogModal);
 catalogClose.addEventListener('click', closeCatalogModal);
 catalogReturn3d.addEventListener('click', closeCatalogModal);
+catalogCartPill?.addEventListener('click', () => {
+  closeCatalogModal();
+  if (!inShopInteractive) scrollToFraction(1.0);
+  setTimeout(openCartDrawer, inShopInteractive ? 0 : 400);
+});
 catalogSearch.addEventListener('input', (e) => { catalogQuery = e.target.value; renderCatalogGrid(); });
 catalogSort.addEventListener('change', (e) => { catalogOrder = e.target.value; renderCatalogGrid(); });
 catalogFilters.forEach((btn) => {
