@@ -106,12 +106,12 @@ body.shop-locked {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  transition: opacity 0.28s ease, transform 0.34s var(--ease);
+  transition: opacity 0.52s cubic-bezier(0.32, 0.08, 0.18, 1), transform 0.62s cubic-bezier(0.32, 0.08, 0.18, 1);
 }
 body.guide-menu-open .topbar-start {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(18px);
+  transform: translate3d(26px, 0, 0);
 }
 .brand-menu-btn {
   width: 38px;
@@ -148,11 +148,15 @@ body.guide-menu-open .topbar-start {
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   opacity: 1;
-  transition: opacity 0.35s ease;
+  visibility: visible;
+  transition: opacity 0.72s cubic-bezier(0.32, 0.08, 0.18, 1), visibility 0s linear 0s;
 }
 .guide-scrim.is-hidden {
+  display: block !important;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: opacity 0.60s cubic-bezier(0.38, 0.04, 0.20, 1), visibility 0s linear 0.60s;
 }
 .guide-menu {
   position: fixed;
@@ -168,13 +172,18 @@ body.guide-menu-open .topbar-start {
   background: linear-gradient(176deg, #fffbf2 0%, #f8ebd3 54%, #efd8b4 100%);
   border-left: 1px solid rgba(188, 124, 42, 0.36);
   box-shadow: -20px 0 60px rgba(38, 19, 8, 0.34);
-  transform: translateX(0);
-  transition: transform 0.44s var(--ease);
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  will-change: transform;
+  transition: transform 0.76s cubic-bezier(0.32, 0.08, 0.18, 1), visibility 0s linear 0s;
   overflow: hidden;
 }
 .guide-menu.is-hidden {
-  transform: translateX(102%);
+  display: flex !important;
+  transform: translate3d(104%, 0, 0);
+  visibility: hidden;
   pointer-events: none;
+  transition: transform 0.64s cubic-bezier(0.38, 0.04, 0.20, 1), visibility 0s linear 0.64s;
 }
 .guide-menu-head {
   flex: none;
@@ -243,7 +252,23 @@ body.guide-menu-open .topbar-start {
   color: #2e190c;
   background: transparent;
   border: 1px solid transparent;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.54s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.guide-menu .guide-link:nth-child(1) { transition-delay: 0s, 0s, 0s, 0.18s, 0.18s; }
+.guide-menu .guide-link:nth-child(2) { transition-delay: 0s, 0s, 0s, 0.27s, 0.27s; }
+.guide-menu .guide-link:nth-child(3) { transition-delay: 0s, 0s, 0s, 0.36s, 0.36s; }
+.guide-menu .guide-link:nth-child(4) { transition-delay: 0s, 0s, 0s, 0.45s, 0.45s; }
+.guide-menu.is-hidden .guide-link {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0);
+  transition-delay: 0s;
 }
 .guide-link i {
   font-style: normal;
@@ -256,7 +281,9 @@ body.guide-menu-open .topbar-start {
   background: rgba(255, 252, 244, 0.86);
   border-color: rgba(196, 130, 44, 0.36);
   color: #7c3d14;
-  transform: translateX(-3px);
+  transform: translate3d(-4px, 0, 0);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.22s ease;
+  transition-delay: 0s;
 }
 .guide-link:hover i {
   opacity: 1;
@@ -287,18 +314,9 @@ body.guide-menu-open .topbar-start {
   filter: brightness(1.06);
 }
 
-/* Desktop Smooth Page-Squeeze when Full-Height Warm Menu Opens */
-.topbar { transition: right 0.44s var(--ease); }
-#chapter-rail { transition: right 0.44s var(--ease), opacity 0.4s ease; }
+/* Desktop Smooth Page-Squeeze (frame-locked in app.js at 60 FPS with 0px seam!) */
 @media (min-width: 860px) {
-  .guide-scrim { display: none; }
-  body.guide-menu-open .topbar { right: var(--guide-w); }
-  body.guide-menu-open #chapter-rail { right: calc(var(--guide-w) + 18px); }
-  body.guide-menu-open #scroll-prompt,
-  body.guide-menu-open #shop-dock,
-  body.guide-menu-open #shop-guide {
-    left: calc((100vw - var(--guide-w)) * 0.5);
-  }
+  .guide-scrim { display: none !important; }
 }
 /* Accessible Dual-Layer Semantic HTML Catalog (Screen-Reader & Googlebot Crawlable) */
 .seo-sr-layer {
@@ -426,7 +444,7 @@ body.guide-menu-open .topbar-start {
   border: 1px solid rgba(238, 194, 108, 0.28);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: right 0.44s var(--ease), opacity 0.4s ease;
+  transition: right 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
 }
 .rail-dot {
   position: relative;
@@ -1217,6 +1235,11 @@ body.guide-menu-open .topbar-start {
 }
 
 .is-hidden { display: none !important; }
+.guide-menu.is-hidden { display: flex !important; }
+.guide-scrim.is-hidden { display: block !important; }
+@media (min-width: 860px) {
+  .guide-scrim, .guide-scrim.is-hidden { display: none !important; }
+}
 .scroll-prompt.is-hidden, .shop-dock.is-hidden, .drawer.is-hidden, .frame-modal.is-hidden, .shop-guide.is-hidden {
   display: flex !important;
   opacity: 0;
@@ -1377,6 +1400,6 @@ body.guide-menu-open .topbar-start {
   .brand-menu-btn { width: 32px; height: 32px; font-size: 0.95rem; }
   .brand-sep { height: 20px; }
   .guide-menu { width: min(74vw, 268px); top: 0; bottom: 0; right: 0; left: auto; }
-  body.guide-menu-open #world-canvas { transform: translateX(-12%); transition: transform 0.44s var(--ease); }
-  #world-canvas { transition: transform 0.44s var(--ease); }
+  body.guide-menu-open #world-canvas { transform: translate3d(-12%, 0, 0); transition: transform 0.76s cubic-bezier(0.32, 0.08, 0.18, 1); }
+  #world-canvas { transition: transform 0.64s cubic-bezier(0.38, 0.04, 0.20, 1); }
 }

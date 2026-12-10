@@ -74,24 +74,49 @@ const guideScrim = document.getElementById('guide-scrim');
 const guideMenuClose = document.getElementById('guide-menu-close');
 const cartBadge = document.getElementById('cart-badge');
 
-// Full-Height Warm Atelier Push-Sidebar Menu (proportionally squeezes 3D viewport on desktop!)
+// Full-Height Warm Atelier Push-Sidebar Menu (velvety 760ms frame-locked 3D squeeze!)
+const topbarEl = document.querySelector('.topbar');
 let guideMenuOpen = false;
 let menuPushTarget = 0;
 let menuPushCur = 0;
+let menuPushAnim = null;
+
+function getGuideMenuWidth() {
+  return Math.round(guideMenu?.offsetWidth || 266);
+}
 
 function computeMenuPushTarget() {
   if (!guideMenuOpen || window.innerWidth < 860 || !guideMenu) return 0;
-  return Math.round(guideMenu.getBoundingClientRect().width || 330);
+  return getGuideMenuWidth();
 }
 
 function setGuideMenuOpen(open) {
   if (!guideMenu || !btnGuideMenu) return;
-  guideMenuOpen = Boolean(open);
+  const nextOpen = Boolean(open);
+  if (nextOpen === guideMenuOpen && menuPushAnim === null) {
+    guideMenu.classList.toggle('is-hidden', !nextOpen);
+    guideScrim?.classList.toggle('is-hidden', !nextOpen);
+    document.body.classList.toggle('guide-menu-open', nextOpen);
+    return;
+  }
+  guideMenuOpen = nextOpen;
   guideMenu.classList.toggle('is-hidden', !guideMenuOpen);
   guideScrim?.classList.toggle('is-hidden', !guideMenuOpen);
   document.body.classList.toggle('guide-menu-open', guideMenuOpen);
   btnGuideMenu.setAttribute('aria-expanded', guideMenuOpen ? 'true' : 'false');
   menuPushTarget = computeMenuPushTarget();
+  if (window.innerWidth >= 860) {
+    menuPushAnim = {
+      from: menuPushCur,
+      to: menuPushTarget,
+      start: performance.now(),
+      duration: guideMenuOpen ? 760 : 640,
+    };
+  } else {
+    menuPushAnim = null;
+    menuPushCur = 0;
+    applyViewportLayout();
+  }
 }
 btnGuideMenu?.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -2302,15 +2327,49 @@ const camPosTmp = new THREE.Vector3();
 const camTgtTmp = new THREE.Vector3();
 
 function applyViewportLayout() {
-  const push = Math.round(menuPushCur);
-  const vw = Math.max(320, window.innerWidth - push);
+  const isDesktop = window.innerWidth >= 860;
+  const push = isDesktop ? menuPushCur : 0;
+  const pushInt = Math.round(push);
+  const vw = Math.max(320, window.innerWidth - pushInt);
   const vh = window.innerHeight;
   canvas.style.left = '0px';
-  canvas.style.right = push > 0 ? `${push}px` : '0px';
+  canvas.style.right = pushInt > 0 ? `${pushInt}px` : '0px';
   canvas.style.width = `${vw}px`;
   if (sackPinsLayer) {
-    sackPinsLayer.style.right = push > 0 ? `${push}px` : '0px';
+    sackPinsLayer.style.right = pushInt > 0 ? `${pushInt}px` : '0px';
     sackPinsLayer.style.width = `${vw}px`;
+  }
+  if (isDesktop && guideMenu) {
+    const w = getGuideMenuWidth();
+    guideMenu.style.transition = 'none';
+    if (push <= 0.3 && !guideMenuOpen) {
+      guideMenu.style.transform = `translate3d(${w + 12}px, 0, 0)`;
+      guideMenu.style.visibility = 'hidden';
+    } else {
+      guideMenu.style.transform = `translate3d(${Math.max(0, w - push).toFixed(2)}px, 0, 0)`;
+      guideMenu.style.visibility = 'visible';
+    }
+    if (topbarEl) {
+      topbarEl.style.transition = 'none';
+      topbarEl.style.right = `${push.toFixed(2)}px`;
+    }
+    if (chapterRail) {
+      chapterRail.style.transition = 'opacity 0.4s ease';
+      chapterRail.style.right = `${(push + 20).toFixed(2)}px`;
+    }
+    const centerPx = `${((window.innerWidth - push) * 0.5).toFixed(2)}px`;
+    if (scrollPrompt) scrollPrompt.style.left = centerPx;
+    if (shopDock) shopDock.style.left = centerPx;
+    if (shopGuide) shopGuide.style.left = centerPx;
+  } else if (guideMenu) {
+    guideMenu.style.transition = '';
+    guideMenu.style.transform = '';
+    guideMenu.style.visibility = '';
+    if (topbarEl) { topbarEl.style.transition = ''; topbarEl.style.right = ''; }
+    if (chapterRail) { chapterRail.style.transition = ''; chapterRail.style.right = ''; }
+    if (scrollPrompt) scrollPrompt.style.left = '';
+    if (shopDock) shopDock.style.left = '';
+    if (shopGuide) shopGuide.style.left = '';
   }
   camera.fov = getResponsiveFov();
   camera.aspect = vw / Math.max(1, vh);
@@ -2323,10 +2382,17 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta());
   const elapsed = clock.elapsedTime;
 
-  // Smoothly squeeze/expand the 3D WebGL viewport as the right push-sidebar slides open/closed
-  if (Math.abs(menuPushTarget - menuPushCur) > 0.35) {
-    menuPushCur += (menuPushTarget - menuPushCur) * Math.min(1, dt * 11.5);
-    if (Math.abs(menuPushTarget - menuPushCur) <= 0.5) menuPushCur = menuPushTarget;
+  // Frame-locked velvety ease-in-out glide for BOTH sidebar & 3D WebGL viewport (0px gap!)
+  if (menuPushAnim) {
+    const t = Math.min(1, (performance.now() - menuPushAnim.start) / menuPushAnim.duration);
+    const sine = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    const decel = 1 - Math.pow(1 - t, 2.5);
+    const eased = t >= 1 ? 1 : (0.55 * sine + 0.45 * decel);
+    menuPushCur = menuPushAnim.from + (menuPushAnim.to - menuPushAnim.from) * eased;
+    if (t >= 1) {
+      menuPushCur = menuPushAnim.to;
+      menuPushAnim = null;
+    }
     applyViewportLayout();
   }
 
@@ -2430,6 +2496,7 @@ function animate() {
 window.addEventListener('resize', () => {
   menuPushTarget = computeMenuPushTarget();
   menuPushCur = menuPushTarget;
+  menuPushAnim = null;
   applyViewportLayout();
 });
 
@@ -2437,4 +2504,5 @@ initWorld().catch((err) => {
   console.error(err);
   loaderStatus.textContent = 'خطا در بارگذاری صحنهٔ سه‌بعدی: ' + err.message;
 });
+applyViewportLayout();
 animate();
