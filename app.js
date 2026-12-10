@@ -74,15 +74,22 @@ const guideScrim = document.getElementById('guide-scrim');
 const guideMenuClose = document.getElementById('guide-menu-close');
 const cartBadge = document.getElementById('cart-badge');
 
-// Full-Height Warm Atelier Menu (Unrolls Smoothly Downward Under Always-Visible Brand Pill!)
+// Unified Expandable Brand Pill -> Full-Height Warm Menu Card (Extends Directly Downward From This Exact Pill!)
+const brandMenuCard = document.getElementById('brand-menu-card');
 const brandAnchor = document.getElementById('brand-anchor');
 let guideMenuOpen = false;
 let menuPushTarget = 0;
 let menuPushCur = 0;
 let menuPushAnim = null;
 
+function syncMenuCardHeightVar() {
+  const pad = window.innerWidth <= 820 ? 16 : 28;
+  document.documentElement.style.setProperty('--card-open-h', `${Math.max(320, window.innerHeight - pad)}px`);
+}
+syncMenuCardHeightVar();
+
 function getGuideMenuWidth() {
-  return Math.round(guideMenu?.offsetWidth || 274);
+  return Math.round((brandMenuCard?.offsetWidth || 256) + 14);
 }
 
 function computeMenuPushTarget() {
@@ -92,6 +99,7 @@ function computeMenuPushTarget() {
 
 function setGuideMenuOpen(open) {
   if (!guideMenu || !btnGuideMenu) return;
+  syncMenuCardHeightVar();
   const nextOpen = Boolean(open);
   if (nextOpen === guideMenuOpen && menuPushAnim === null) {
     guideMenu.classList.toggle('is-hidden', !nextOpen);
@@ -126,7 +134,9 @@ guideMenuClose?.addEventListener('click', () => setGuideMenuOpen(false));
 guideScrim?.addEventListener('click', () => setGuideMenuOpen(false));
 document.addEventListener('click', (e) => {
   if (!guideMenuOpen || !guideMenu) return;
-  if (!guideMenu.contains(e.target) && !brandAnchor?.contains(e.target)) setGuideMenuOpen(false);
+  if (!brandMenuCard?.contains(e.target) && !guideMenu.contains(e.target) && !brandAnchor?.contains(e.target)) {
+    setGuideMenuOpen(false);
+  }
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && guideMenuOpen) setGuideMenuOpen(false);
@@ -189,15 +199,35 @@ let catalogOrder = 'default';
 let userZoomedOutCooldown = 0;
 let focusedCamDist = 3.6;
 
+function getTehranSolarNow() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Tehran',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 12);
+    const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0);
+    const hr = h + m / 60;
+    const isDay = hr >= 6.2 && hr < 17.8;
+    const phase = !isDay ? 'night' : (hr < 7.1 ? 'dawn' : (hr >= 16.5 ? 'golden' : 'day'));
+    return { is_day: isDay, phase };
+  } catch {
+    return { is_day: true, phase: 'day' };
+  }
+}
+
+const initSolar = getTehranSolarNow();
 let liveWeather = {
   city_fa: 'بابل',
   live: false,
-  is_day: true,
-  phase: 'day',
-  condition: 'cloudy',
-  label_fa: 'ابری',
+  is_day: initSolar.is_day,
+  phase: initSolar.phase,
+  condition: 'clear',
+  label_fa: initSolar.is_day ? 'آفتابی' : 'شب صاف',
   temp_c: null,
-  cloud_cover: 60,
+  cloud_cover: 30,
   wind_kmh: 8,
   rain_intensity: 0,
   snow_intensity: 0,
@@ -698,7 +728,7 @@ function buildSackPinsAndSwitcher() {
 
 async function fetchLiveBabolWeather() {
   try {
-    const omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=36.5513&longitude=52.6790&current=temperature_2m,relative_humidity_2m,is_day,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m&timezone=Asia%2FTehran';
+    const omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=36.5513&longitude=52.6790&current=temperature_2m,relative_humidity_2m,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m&timezone=Asia%2FTehran';
     const ctrl = new AbortController();
     const tmr = setTimeout(() => ctrl.abort(), 3500);
     const omRes = await fetch(omUrl, { cache: 'no-store', signal: ctrl.signal }).finally(() => clearTimeout(tmr));
@@ -706,37 +736,53 @@ async function fetchLiveBabolWeather() {
       const om = await omRes.json();
       const cur = om.current || {};
       const code = Number(cur.weather_code || 0);
-      const rainMm = Number(cur.rain || 0) + Number(cur.showers || 0);
+      const rainMm = Math.max(Number(cur.rain || 0) + Number(cur.showers || 0), Number(cur.precipitation || 0));
       const snowCm = Number(cur.snowfall || 0);
-      const isSnow = snowCm > 0 || [71,73,75,77,85,86].includes(code);
-      const isRain = !isSnow && (rainMm > 0 || [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code));
-      const hStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(new Date());
-      const hr = Number(hStr) || 12;
-      const isDay = Boolean(cur.is_day);
-      const phase = !isDay ? 'night' : (hr < 7 ? 'dawn' : (hr >= 17 ? 'golden' : 'day'));
+      const cloudCover = Number(cur.cloud_cover ?? 50);
+      const hStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tehran', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
+      const hr = Number(hStr);
+      const isDay = cur.is_day != null ? Number(cur.is_day) === 1 : (hr >= 6 && hr < 18);
+      const phase = !isDay ? 'night' : (hr < 7 ? 'dawn' : (hr >= 16.5 ? 'golden' : 'day'));
+      let condition = 'clear';
+      let labelFa = isDay ? 'آفتابی' : 'شب صاف';
+      let rainIntensity = 0;
+      let snowIntensity = 0;
+      if (snowCm > 0.05 || [71, 73, 75, 77, 85, 86].includes(code)) {
+        condition = 'snow'; labelFa = 'برفی'; snowIntensity = Math.min(1, Math.max(0.55, 0.5 + snowCm * 0.25));
+      } else if (code >= 95) {
+        condition = 'storm'; labelFa = 'رگبار و رعدوبرق'; rainIntensity = 1;
+      } else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82) || rainMm >= 1.2) {
+        condition = 'rain'; labelFa = 'بارانی'; rainIntensity = Math.min(1, 0.65 + rainMm * 0.12);
+      } else if ((code >= 51 && code <= 57) || rainMm > 0.05) {
+        condition = 'drizzle'; labelFa = 'نم‌نم باران'; rainIntensity = Math.max(0.42, Math.min(0.75, 0.38 + rainMm * 0.45));
+      } else if (code === 45 || code === 48) {
+        condition = 'fog'; labelFa = 'مه‌آلود';
+      } else if (code === 3 || cloudCover >= 80) {
+        condition = 'cloudy'; labelFa = 'ابری';
+      } else if (code === 1 || code === 2 || cloudCover >= 35) {
+        condition = 'partly_cloudy'; labelFa = 'نیمه‌ابری';
+      }
       liveWeather = {
         ...liveWeather,
         live: true,
         is_day: isDay,
         phase,
-        condition: isSnow ? 'snow' : (isRain ? 'rain' : (Number(cur.cloud_cover || 0) >= 65 ? 'cloudy' : 'clear')),
-        label_fa: isSnow ? 'برفی' : (isRain ? 'بارانی' : (Number(cur.cloud_cover || 0) >= 65 ? 'ابری' : 'آفتابی')),
+        condition,
+        label_fa: labelFa,
         temp_c: cur.temperature_2m ?? null,
-        cloud_cover: Number(cur.cloud_cover ?? 50),
+        cloud_cover: cloudCover,
         wind_kmh: Number(cur.wind_speed_10m ?? 8),
-        rain_intensity: isRain ? Math.min(1, Math.max(0.45, rainMm / 3.0)) : 0,
-        snow_intensity: isSnow ? Math.min(1, Math.max(0.55, snowCm / 1.5)) : 0,
+        rain_intensity: rainIntensity,
+        snow_intensity: snowIntensity,
       };
       applyLiveWeatherSurfaceEffects();
       return;
     }
   } catch {}
-  try {
-    const hStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(new Date());
-    const hr = Number(hStr) || 12;
-    liveWeather.is_day = hr >= 6 && hr < 18;
-    liveWeather.phase = hr >= 5 && hr < 7 ? 'dawn' : (hr >= 7 && hr < 17 ? 'day' : (hr >= 17 && hr < 19 ? 'golden' : 'night'));
-  } catch {}
+  const solar = getTehranSolarNow();
+  liveWeather.is_day = solar.is_day;
+  liveWeather.phase = solar.phase;
+  liveWeather.label_fa = solar.is_day ? 'آفتابی' : 'شب صاف';
   applyLiveWeatherSurfaceEffects();
 }
 
@@ -773,8 +819,12 @@ function applyLiveWeatherSurfaceEffects() {
   }
 
   if (weatherMetaEl) {
+    const isNight = !liveWeather.is_day || liveWeather.phase === 'night';
+    let lbl = String(liveWeather.label_fa || '').trim();
+    if (isNight && lbl === 'آفتابی') lbl = 'شب صاف';
+    if (!isNight && lbl === 'شب صاف') lbl = 'آفتابی';
     const tPart = liveWeather.temp_c != null ? `${faNum(Math.round(liveWeather.temp_c))}°` : '';
-    const parts = [liveWeather.city_fa || 'بابل', tPart, liveWeather.label_fa || ''].filter(Boolean);
+    const parts = [liveWeather.city_fa || 'بابل', tPart, lbl].filter(Boolean);
     weatherMetaEl.textContent = parts.join(' · ');
   }
   window.__KANDUJ_WEATHER__ = liveWeather;
@@ -2482,6 +2532,7 @@ function animate() {
 }
 
 window.addEventListener('resize', () => {
+  syncMenuCardHeightVar();
   menuPushTarget = computeMenuPushTarget();
   menuPushCur = menuPushTarget;
   menuPushAnim = null;

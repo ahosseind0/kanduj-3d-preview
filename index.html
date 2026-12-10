@@ -59,37 +59,36 @@
     </div>
   </header>
 
-  <!-- Always-Visible Warm Walnut Brand & Menu Anchor Pill (Never Fades Out!) -->
-  <div id="brand-anchor" class="brand-group">
-    <button id="btn-guide-menu" class="brand-menu-btn" type="button" aria-expanded="false" aria-controls="guide-menu" aria-label="باز و بسته کردن منو" title="منو و مقاله‌ها">
-      <span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>
-    <span class="brand-sep" aria-hidden="true"></span>
-    <img class="brand-svg" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="44" height="44" />
-    <div class="brand-text">
-      <strong>کندوج</strong>
-      <span id="weather-meta">بابل · مازندران</span>
-    </div>
-  </div>
-
-  <!-- Warm Backdrop Scrim for Mobile Full-Height Menu -->
+  <!-- Warm Backdrop Scrim for Mobile Menu -->
   <div id="guide-scrim" class="guide-scrim is-hidden" aria-hidden="true"></div>
 
-  <!-- Full-Height Warm Atelier Menu (Unrolls Smoothly Downward Directly Beneath Brand Pill) -->
-  <nav id="guide-menu" class="guide-menu is-hidden" aria-label="منوی کندوج">
-    <div class="guide-menu-cap" aria-hidden="true"></div>
-
-    <div class="guide-menu-body">
-      <a class="guide-link" href="./theme1/articles.html"><span>مقاله‌ها</span><i>←</i></a>
-      <a class="guide-link" href="./theme1/articles.html?slug=tarom-vs-sadri-vs-anbarbu"><span>مقایسهٔ برنج‌ها</span><i>←</i></a>
-      <a class="guide-link" href="./theme1/info.html"><span>خریدار ویژه</span><i>←</i></a>
-      <a class="guide-link" href="./theme1/about.html"><span>قصهٔ کندوج</span><i>←</i></a>
+  <!-- Unified Expandable Brand Pill -> Full-Height Warm Menu (Extends Directly Downward From This Exact Pill!) -->
+  <div id="brand-menu-card" class="brand-menu-card">
+    <div id="brand-anchor" class="brand-group">
+      <button id="btn-guide-menu" class="brand-menu-btn" type="button" aria-expanded="false" aria-controls="guide-menu" aria-label="باز و بسته کردن منو" title="منو و مقاله‌ها">
+        <span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <span class="brand-sep" aria-hidden="true"></span>
+      <img class="brand-svg" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="44" height="44" />
+      <div class="brand-text">
+        <strong>کندوج</strong>
+        <span id="weather-meta">بابل · مازندران</span>
+      </div>
     </div>
 
-    <div class="guide-menu-foot">
-      <a class="guide-link-classic" href="./theme1/">طرح ۱ (کلاسیک) ←</a>
-    </div>
-  </nav>
+    <nav id="guide-menu" class="guide-menu is-hidden" aria-label="منوی کندوج">
+      <div class="guide-menu-body">
+        <a class="guide-link" href="./theme1/articles.html"><span>مقاله‌ها</span><i>←</i></a>
+        <a class="guide-link" href="./theme1/articles.html?slug=tarom-vs-sadri-vs-anbarbu"><span>مقایسهٔ برنج‌ها</span><i>←</i></a>
+        <a class="guide-link" href="./theme1/info.html"><span>خریدار ویژه</span><i>←</i></a>
+        <a class="guide-link" href="./theme1/about.html"><span>قصهٔ کندوج</span><i>←</i></a>
+      </div>
+
+      <div class="guide-menu-foot">
+        <a class="guide-link-classic" href="./theme1/">طرح ۱ (کلاسیک) ←</a>
+      </div>
+    </nav>
+  </div>
 
   <!-- Clear One-Line Shop Arrival Prompt -->
   <div id="shop-guide" class="shop-guide is-hidden" aria-live="polite">
