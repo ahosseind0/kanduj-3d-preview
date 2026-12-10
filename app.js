@@ -1513,13 +1513,16 @@ async function refreshLiveCatalogue() {
 async function initWorld() {
   const cyclesFirstReady = preloadOutdoorCyclesFrames();
   loaderFill.style.width = '20%';
-  loaderStatus.textContent = 'در حال دریافت کاتالوگ و آب‌وهوای زندهٔ بابل...';
+  loaderStatus.textContent = 'در حال آماده‌سازی شالیزار و حجرهٔ کندوج...';
+
+  // Fetch live Babol weather non-blocking in background so slow/blocked external weather API NEVER stalls startup!
+  fetchLiveBabolWeather().catch(() => {});
 
   try {
     const [mRes, cRes] = await Promise.all([
       fetch('./theme2_manifest.json'),
       Promise.resolve(null).catch(() => null),
-      fetchLiveBabolWeather(),
+      cyclesFirstReady,
       document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
     ]);
     manifest = await mRes.json();
@@ -1532,6 +1535,13 @@ async function initWorld() {
     }
   } catch (err) {
     console.warn('Catalogue fallback active:', err);
+  }
+
+  // Reveal Point Zero Cycles paddy IMMEDIATELY (< 0.5s!) while 3D interactive Hojreh finishes loading quietly behind the outdoor film!
+  if (cinemaReadyFirst) {
+    drawOutdoorCyclesFrame(scrollSmooth, true);
+    loaderFill.style.width = '100%';
+    setTimeout(() => loaderEl.classList.add('is-done'), 180);
   }
 
   loaderFill.style.width = '42%';
