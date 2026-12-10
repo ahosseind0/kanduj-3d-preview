@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>کندوج — تست سینمایی ۲ ثانیه‌ای (روش A و روش B)</title>
+  <title>کندوج — سفر سینمایی کامل از شالیزار تا داخل حجره (Cycles)</title>
   <link rel="icon" href="./tex/kanduj_crest.svg" type="image/svg+xml" />
   <style>
     @font-face {
@@ -266,12 +266,12 @@
   <header class="topbar">
     <div class="brand-pill">
       <i class="brand-dot"></i>
-      <strong>کندوج · تست سینمایی ۲ ثانیه‌ای</strong>
-      <span id="mode-badge">روش A · رندر واقعی Cycles</span>
+      <strong>کندوج · فیلم سینمایی کامل</strong>
+      <span id="mode-badge">روش A · نقطه‌صفر تا داخل حجره (Cycles)</span>
     </div>
 
     <div class="ab-switcher" role="tablist">
-      <button type="button" class="ab-btn active" id="btn-mode-a" data-mode="a">روش A · فیلم واقعی Cycles (۴۸ فریم)</button>
+      <button type="button" class="ab-btn active" id="btn-mode-a" data-mode="a">روش A · فیلم کامل Cycles (۸۰ فریم)</button>
       <button type="button" class="ab-btn" id="btn-mode-b" data-mode="b">روش B · عمق سه‌بعدی شالیزار</button>
     </div>
 
@@ -279,35 +279,38 @@
   </header>
 
   <section class="editorial-layer" aria-live="polite">
-    <div class="chapter-tag" id="ch-tag">۰.۰۰ تا ۱.۰۰ ثانیه · حجره آجری کندوج (رندر واقعی Cycles)</div>
-    <h1 class="chapter-title" id="ch-title">نورِ واقعی، آجر قزاقی و اصالتِ حجره</h1>
-    <p class="chapter-sub" id="ch-sub">اسکرول به جلو یا «پخش خودکار ۲ ثانیه» را بزنید تا حرکت پیوسته دوربین روی ۴۸ فریم رندر سینمایی Blender Cycles را ببینید.</p>
+    <div class="chapter-tag" id="ch-tag">۰.۰۰ تا ۱.۵۰ ثانیه · نقطه‌صفر شالیزار آینه‌ای مازندران</div>
+    <h1 class="chapter-title" id="ch-title">از آبِ آینه‌ای شالیزار تا درِ بازِ حجره کندوج</h1>
+    <p class="chapter-sub" id="ch-sub">اسکرول به جلو یا «پخش خودکار» را بزنید تا حرکت پیوسته از نقطه‌صفر شالیزار تا داخل حجره و گونی‌های برنج را ببینید.</p>
   </section>
 
   <div class="scroll-cue" id="scroll-cue">
     <div class="mouse-pill"><div class="mouse-wheel"></div></div>
-    <span>اسکرول کنید یا پخش ۲ ثانیه را بزنید</span>
+    <span>اسکرول کنید یا پخش خودکار را بزنید</span>
   </div>
 
   <!-- Hidden optional custom MP4 tester input -->
   <input id="mp4-input" type="file" accept="video/mp4,video/webm,video/*" hidden />
 
   <footer class="transport">
-    <button type="button" class="play-btn" id="btn-play">▶ پخش خودکار ۲ ثانیه</button>
+    <button type="button" class="play-btn" id="btn-play">▶ پخش خودکار کامل</button>
     <div class="scrubber-wrap">
-      <input type="range" class="scrubber" id="scrubber" min="0" max="1000" value="0" aria-label="خط زمان ۲ ثانیه‌ای" />
-      <div class="timecode" id="timecode">0.00s / 2.00s</div>
+      <input type="range" class="scrubber" id="scrubber" min="0" max="1000" value="0" aria-label="خط زمان فیلم کامل" />
+      <div class="timecode" id="timecode">0.00s / 6.50s</div>
     </div>
-    <a class="play-btn" href="./cinema/kanduj_hojreh_cycles_2s.mp4" download="kanduj_hojreh_cycles_2s.mp4" style="text-decoration:none;">⬇ دانلود فیلم MP4</a>
-    <label class="play-btn" for="mp4-input" title="اگر فیلم دیگری با Kling یا Veo ساختید اینجا تست کنید">تست MP4 دیگر</label>
-    <div class="telemetry" id="telemetry">در حال بارگذاری ۴۸ فریم Cycles...</div>
+    <a class="play-btn" href="./cinema/kanduj_zero_to_door_cycles.mp4" download="kanduj_zero_to_door_cycles.mp4" style="text-decoration:none;" title="فیلم ۵ ثانیه‌ای از نقطه‌صفر شالیزار تا در مغازه">⬇ MP4 بیرون تا در</a>
+    <a class="play-btn" href="./cinema/kanduj_complete_journey_cycles.mp4" download="kanduj_complete_journey_cycles.mp4" style="text-decoration:none;" title="فیلم ۶.۵ ثانیه‌ای کامل از شالیزار تا داخل حجره">⬇ MP4 کامل</a>
+    <label class="play-btn" for="mp4-input" title="اگر فیلم دیگری ساختید اینجا تست کنید">تست MP4 دیگر</label>
+    <div class="telemetry" id="telemetry">در حال بارگذاری ۸۰ فریم Cycles...</div>
   </footer>
 
   <script>
   (() => {
-    const DURATION_SEC = 2.0;
-    const CYCLES_FRAME_COUNT = 48;
+    const DURATION_SEC_A = 6.5;
+    const DURATION_SEC_B = 2.0;
+    const CYCLES_FRAME_COUNT = 80;
     let mode = 'a';
+    const curDuration = () => (mode === 'a' ? DURATION_SEC_A : DURATION_SEC_B);
     let targetP = 0.0;
     let curP = 0.0;
     let autoPlay = false;
@@ -619,11 +622,12 @@
       ctxA.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
     }
 
-    // Auto-load all 48 real Blender Cycles WebP frames progressively (Frame 1 + Frame 48 first for instant start!)
+    // Auto-load all 80 real Blender Cycles WebP frames progressively (hero anchor frames first for instant scrub!)
     async function loadCyclesSequence() {
-      const order = [0, CYCLES_FRAME_COUNT - 1, 23];
-      for (let i = 1; i < CYCLES_FRAME_COUNT - 1; i++) {
-        if (i !== 23) order.push(i);
+      const anchors = [0, 24, 48, 59, CYCLES_FRAME_COUNT - 1];
+      const order = [...anchors];
+      for (let i = 0; i < CYCLES_FRAME_COUNT; i++) {
+        if (!anchors.includes(i)) order.push(i);
       }
       const concurrency = 6;
       let cursor = 0;
@@ -632,7 +636,7 @@
           const i = order[cursor++];
           const num = String(i + 1).padStart(2, '0');
           try {
-            const resp = await fetch(`./cinema/cycles_a/f_${num}.webp`);
+            const resp = await fetch(`./cinema/journey_full/f_${num}.webp`);
             if (!resp.ok) continue;
             const blob = await resp.blob();
             const bmp = await createImageBitmap(blob);
@@ -643,8 +647,8 @@
             }
             if (mode === 'a' && !aCustomName) {
               telemetryEl.textContent = aLoadedCount < CYCLES_FRAME_COUNT
-                ? `بارگذاری فریم‌های Cycles: ${aLoadedCount} / ${CYCLES_FRAME_COUNT}`
-                : '۴۸ فریم رندر Cycles · 1280×720 · ۲۴ FPS';
+                ? `بارگذاری فیلم کامل Cycles: ${aLoadedCount} / ${CYCLES_FRAME_COUNT}`
+                : '۸۰ فریم سفر کامل Cycles · 1280×720 · ۲۴ FPS';
             }
           } catch {}
         }
@@ -703,10 +707,10 @@
         modeBadgeEl.textContent = 'روش B · Depth-Map GLSL';
         telemetryEl.textContent = '۵۷۵ کیلوبایت کل دارایی · ۶۰ FPS GLSL';
       } else {
-        modeBadgeEl.textContent = aCustomName ? 'روش A · ویدئوی دلخواه' : 'روش A · رندر واقعی Cycles';
+        modeBadgeEl.textContent = aCustomName ? 'روش A · ویدئوی دلخواه' : 'روش A · نقطه‌صفر تا داخل حجره (Cycles)';
         telemetryEl.textContent = aCustomName
           ? `فیلم دلخواه · ${aFrames.length} فریم`
-          : (aLoadedCount < CYCLES_FRAME_COUNT ? `بارگذاری Cycles: ${aLoadedCount}/${CYCLES_FRAME_COUNT}` : '۴۸ فریم رندر Cycles · 1280×720 · ۲۴ FPS');
+          : (aLoadedCount < CYCLES_FRAME_COUNT ? `بارگذاری Cycles: ${aLoadedCount}/${CYCLES_FRAME_COUNT}` : '۸۰ فریم سفر کامل Cycles · 1280×720 · ۲۴ FPS');
         drawMethodA(curP, true);
       }
     }
@@ -719,8 +723,9 @@
       e.preventDefault();
       autoPlay = false;
       btnPlay.classList.remove('playing');
-      btnPlay.textContent = '▶ پخش خودکار ۲ ثانیه';
-      targetP = Math.min(1, Math.max(0, targetP + (-e.deltaY) * 0.00075));
+      btnPlay.textContent = '▶ پخش خودکار کامل';
+      const step = mode === 'a' ? 0.00048 : 0.00075;
+      targetP = Math.min(1, Math.max(0, targetP + (-e.deltaY) * step));
     }, { passive: false });
 
     let touchY = null;
@@ -730,7 +735,7 @@
       const dy = touchY - e.touches[0].clientY;
       touchY = e.touches[0].clientY;
       autoPlay = false;
-      targetP = Math.min(1, Math.max(0, targetP + dy * 0.0022));
+      targetP = Math.min(1, Math.max(0, targetP + dy * 0.0018));
     }, { passive: true });
 
     window.addEventListener('pointermove', (e) => {
@@ -741,7 +746,7 @@
     scrubber.addEventListener('input', () => {
       autoPlay = false;
       btnPlay.classList.remove('playing');
-      btnPlay.textContent = '▶ پخش خودکار ۲ ثانیه';
+      btnPlay.textContent = '▶ پخش خودکار کامل';
       targetP = Number(scrubber.value) / 1000;
     });
 
@@ -750,7 +755,7 @@
       autoPlay = !autoPlay;
       if (autoPlay && targetP >= 0.98) { targetP = 0; curP = 0; }
       btnPlay.classList.toggle('playing', autoPlay);
-      btnPlay.textContent = autoPlay ? '⏸ توقف پخش' : '▶ پخش خودکار ۲ ثانیه';
+      btnPlay.textContent = autoPlay ? '⏸ توقف پخش' : '▶ پخش خودکار کامل';
     });
 
     // Expose deterministic QA hook for headless Chrome visual verification
@@ -765,14 +770,26 @@
     function updateCaptions(p) {
       scrollCueEl.classList.toggle('hidden', p > 0.04 || autoPlay);
       if (mode === 'a') {
-        if (p < 0.50) {
-          chTag.textContent = '۰.۰۰ تا ۱.۰۰ ثانیه · حجره آجری کندوج (رندر واقعی Blender Cycles)';
-          chTitle.textContent = 'نورِ واقعی، آجر قزاقی و اصالتِ حجره';
-          chSub.textContent = '۴۸ فریم رندر Ray-Traced با فانوس‌های برنجی، فرش دست‌باف، سماور و ۵ گونی برنج اصیل';
+        if (p < 0.24) {
+          chTag.textContent = 'پرده ۱ · نقطه‌صفر شالیزار آینه‌ای مازندران';
+          chTitle.textContent = 'شالیزارِ خزری، کندوج و مهِ البرز';
+          chSub.textContent = 'آغاز سفر از آب آینه‌ای شالیزار با انعکاس ابرهای خزری و انبار سنتی کندوج در افق';
+        } else if (p < 0.48) {
+          chTag.textContent = 'پرده ۲ · برداشت سنتی، کوپا و دسته‌های برنج';
+          chTitle.textContent = 'کوپاهای طلایی و دسته‌های برنج طارم';
+          chSub.textContent = 'عبور از کنار خرمن‌های کوپا، دسته‌های خشک‌شوندهٔ شلتوک و آلاچیق توزین مزرعه';
+        } else if (p < 0.72) {
+          chTag.textContent = 'پرده ۳ · جادهٔ روستایی تا حیاط سنگ‌فرش حجره';
+          chTitle.textContent = 'از جادهٔ خاکی مزرعه تا حجرهٔ آجری کندوج';
+          chSub.textContent = 'مسیر خاکیِ روستایی، حیاط سنگ‌فرش تمیز، وانت بارگیری و نمای آجر قزاقی حجره';
+        } else if (p < 0.85) {
+          chTag.textContent = 'پرده ۴ · ورود از درِ بازِ حجره کندوج';
+          chTitle.textContent = 'درِ چوبی باز می‌شود؛ عطرِ برنج تازه';
+          chSub.textContent = 'فانوس‌های برنجی روشن، فرش دست‌باف ایرانی و فضای گرم و اصیل حجرهٔ کندوج';
         } else {
-          chTag.textContent = '۱.۰۰ تا ۲.۰۰ ثانیه · نمای نزدیک دانه‌های واقعی برنج ایرانی';
+          chTag.textContent = 'پرده ۵ · نمای نزدیک دانه‌های واقعی برنج ایرانی';
           chTitle.textContent = 'طارم هاشمی، عنبر بو و صدری دم‌سیاه';
-          chSub.textContent = 'بیش از ۳۲٬۵۰۰ دانه برنج سه‌بعدی واقعی با سایه‌زنی ریز و پیمانه‌های چوبی';
+          chSub.textContent = 'بیش از ۳۲٬۵۰۰ دانه برنج سه‌بعدی واقعی داخل ۵ گونی کنفی با پیمانه‌های چوبی';
         }
       } else {
         if (p < 0.52) {
@@ -792,13 +809,14 @@
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
 
+      const dur = curDuration();
       if (autoPlay) {
-        targetP += dt / DURATION_SEC;
+        targetP += dt / dur;
         if (targetP >= 1.0) {
           targetP = 1.0;
           autoPlay = false;
           btnPlay.classList.remove('playing');
-          btnPlay.textContent = '↺ پخش مجدد ۲ ثانیه';
+          btnPlay.textContent = '↺ پخش مجدد کامل';
         }
       }
 
@@ -807,7 +825,7 @@
       curMY += (mouseY - curMY) * Math.min(1, dt * 4.5);
 
       scrubber.value = String(Math.round(curP * 1000));
-      timecodeEl.textContent = `${(curP * DURATION_SEC).toFixed(2)}s / ${DURATION_SEC.toFixed(2)}s`;
+      timecodeEl.textContent = `${(curP * dur).toFixed(2)}s / ${dur.toFixed(2)}s`;
       updateCaptions(curP);
 
       if (readyB && gl) {
