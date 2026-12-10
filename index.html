@@ -3,16 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>کندوج — سفر سه‌بعدی از شالیزار تا حجرهٔ اصیل برنج</title>
+  <title>کندوج — حجرهٔ سه‌بعدی اصیل برنج شمال</title>
   <link rel="icon" href="./assets/media/hero/00-1.webp" type="image/webp" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Fixed 100vw x 100dvh Living 3D World Canvas (Interactive Hojreh Shop) -->
-  <canvas id="world-canvas" aria-label="سفر سه‌بعدی کندوج از شالیزار تا حجره"></canvas>
-
-  <!-- Photorealistic 120-Frame Blender Cycles Outdoor Straight-Rail Layer (0% -> 90%, crossfades seamlessly at Shop Door!) -->
-  <canvas id="cinema-outdoor-canvas" aria-hidden="true"></canvas>
+  <!-- Fixed 100vw x 100dvh Unified Baked-Cycles 3D Storefront & Interactive Hojreh -->
+  <canvas id="world-canvas" aria-label="حجرهٔ سه‌بعدی کندوج — از سردر حیاط تا کیسه‌های برنج"></canvas>
 
   <!-- Live 3D-Projected Clickable Sack Pins -->
   <div id="sack-pins-layer" class="sack-pins-layer is-hidden" aria-label="انتخاب سریع کیسه‌های برنج"></div>
@@ -22,7 +19,7 @@
     <div class="loader-card">
       <img class="loader-mark" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="136" height="136" />
       <h1>کندوج · حجرهٔ سه‌بعدی برنج</h1>
-      <p id="loader-status">در حال آماده‌سازی شالیزار و حجرهٔ سنتی...</p>
+      <p id="loader-status">در حال آماده‌سازی سردر و حجرهٔ سنتی کندوج...</p>
       <div class="loader-track"><div id="loader-fill" class="loader-fill"></div></div>
     </div>
   </div>
@@ -33,7 +30,7 @@
       <img class="brand-svg" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="46" height="46" />
       <div class="brand-text">
         <strong>کندوج</strong>
-        <span id="weather-meta">بابل · در حال دریافت آب‌وهوا...</span>
+        <span id="weather-meta">بابل · مازندران</span>
       </div>
     </div>
 
@@ -41,7 +38,7 @@
       <a class="pill-btn pill-glass pill-classic" href="./theme1/" title="مشاهدهٔ طرح ۱ (فروشگاه شالیزار)">طرح ۱ (کلاسیک)</a>
       <button id="btn-skip-shop" class="pill-btn pill-gold" type="button">ورود مستقیم به حجره ←</button>
       <button id="btn-catalog" class="pill-btn pill-gold is-hidden" type="button">⊞ خرید پیشرفته</button>
-      <button id="btn-replay" class="pill-btn pill-glass is-hidden" type="button">↺ سفر شالیزار</button>
+      <button id="btn-replay" class="pill-btn pill-glass is-hidden" type="button">↺ نمای سردر</button>
       <button id="btn-cart" class="pill-btn pill-glass" type="button">
         <span>سبد خرید</span>
         <b id="cart-badge">۰</b>
@@ -55,15 +52,11 @@
     <span><b>روی هر کیسهٔ برنج</b> کلیک کنید تا مشخصات و خرید آن باز شود</span>
   </div>
 
-  <!-- Right Vertical 7-Chapter Progress Spine -->
-  <nav id="chapter-rail" class="chapter-rail" aria-label="مراحل سفر برنج">
-    <button class="rail-dot is-active" data-scroll="0.00" type="button"><span>۱</span><em>کاشت نشاء</em></button>
-    <button class="rail-dot" data-scroll="0.18" type="button"><span>۲</span><em>رشد خوشه‌ها</em></button>
-    <button class="rail-dot" data-scroll="0.36" type="button"><span>۳</span><em>درو در شمال</em></button>
-    <button class="rail-dot" data-scroll="0.48" type="button"><span>۴</span><em>آلاچیق خرید</em></button>
-    <button class="rail-dot" data-scroll="0.64" type="button"><span>۵</span><em>جادهٔ روستا</em></button>
-    <button class="rail-dot" data-scroll="0.80" type="button"><span>۶</span><em>سردر حجره</em></button>
-    <button class="rail-dot" data-scroll="1.00" type="button"><span>۷</span><em>داخل حجره</em></button>
+  <!-- Right Vertical 3-Stage Storefront Entry Spine -->
+  <nav id="chapter-rail" class="chapter-rail" aria-label="مراحل ورود به حجره">
+    <button class="rail-dot is-active" data-scroll="0.00" type="button"><span>۱</span><em>سردر و حیاط</em></button>
+    <button class="rail-dot" data-scroll="0.54" type="button"><span>۲</span><em>ورود به حجره</em></button>
+    <button class="rail-dot" data-scroll="1.00" type="button"><span>۳</span><em>کیسه‌های برنج</em></button>
   </nav>
 
   <!-- Initial-Only Blinking Mouse Scroll Prompt (fades out once scrolling begins) -->

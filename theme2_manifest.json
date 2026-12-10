@@ -1,12 +1,16 @@
 {
   "theme": "kanduj-3d-scroll-hojreh",
   "models": {
-    "paddy": "./models/kanduj_paddy_world.glb",
     "pickup": "./models/kanduj_pickup.glb",
     "sacks": "./models/kanduj_sacks.glb",
-    "hojreh": "./models/kanduj_hojreh.glb",
-    "trees": "./models/kanduj_trees.glb",
-    "sheaf": "./models/kanduj_sheaf.glb"
+    "hojreh": "./models/kanduj_hojreh_baked.glb",
+    "trees": "./models/kanduj_trees.glb"
+  },
+  "baked_textures": {
+    "hojreh_lightmap": "./tex/hojreh_lightmap.webp",
+    "rice_albedo": "./tex/rice_grains_albedo.webp",
+    "rice_normal": "./tex/rice_grains_normal.webp",
+    "rice_rough": "./tex/rice_grains_rough.webp"
   },
   "hero_sack_slots": [
     {
@@ -641,29 +645,25 @@
     ]
   },
   "pickup": {
-    "start_pos": [
-      1.65,
+    "parked_pos": [
+      2.85,
       0.0,
-      -19.8
+      -45.6
     ],
-    "end_pos": [
-      2.65,
-      0.0,
-      -46.8
-    ],
+    "parked_rotY": -0.28,
     "wheel_radius": 0.36
   },
   "cameras": {
     "CAM_STOREFRONT": {
       "pos": [
-        -0.85,
-        1.85,
-        -44.2
+        -3.45,
+        2.02,
+        -42.05
       ],
       "target": [
-        0.0,
-        2.05,
-        -51.0
+        0.48,
+        1.94,
+        -50.6
       ]
     },
     "CAM_OUTDOOR_STACK": {

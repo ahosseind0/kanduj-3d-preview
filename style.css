@@ -35,7 +35,7 @@ body.shop-locked {
   overflow: hidden;
 }
 
-/* Fixed Fullscreen 3D Canvas */
+/* Fixed Fullscreen Unified 3D Canvas */
 #world-canvas {
   position: fixed;
   inset: 0;
@@ -45,23 +45,10 @@ body.shop-locked {
   z-index: 1;
 }
 
-/* Photorealistic Blender Cycles Outdoor Journey Layer (0% -> 90%, silky doorway dissolve -> 3D Hojreh Shop!) */
-#cinema-outdoor-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  display: block;
-  z-index: 2;
-  pointer-events: none;
-  background: #141916;
-  will-change: opacity;
-}
-
-/* Virtual Scroll Track (7 cinematic chapters — calm, unhurried Steadicam pacing) */
+/* Virtual Scroll Track (3-Stage Smooth Courtyard-to-Hojreh Steadicam Entry) */
 .scroll-track {
   position: relative;
-  height: 1650vh;
+  height: 540vh;
   pointer-events: none;
   z-index: 0;
 }

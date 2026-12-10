@@ -4,51 +4,12 @@ import { OrbitControls } from './vendor/three/controls/OrbitControls.js';
 import { RoomEnvironment } from './vendor/three/environments/RoomEnvironment.js';
 
 // ============================================================================
-// 1. PERSIAN STORY CHAPTERS, LIVE PRODUCTS & STORY WALL DATA
+// 1. STOREFRONT ENTRY STAGES, LIVE PRODUCTS & STORY WALL DATA
 // ============================================================================
 const CHAPTERS = [
-  {
-    t0: 0.00, t1: 0.14,
-    kicker: 'پردهٔ ۱ از ۷ · بامدادِ شالیزار شمال',
-    title: 'کاشتِ نشاء در آبِ آینه‌ای',
-    desc: 'در سپیده‌دمِ گیلان و مازندران، نشاءهای جوان ردیف‌به‌ردیف درون شالیزار غرقاب کاشته می‌شوند.',
-  },
-  {
-    t0: 0.14, t1: 0.30,
-    kicker: 'پردهٔ ۲ از ۷ · بلوغ در آفتاب شمال',
-    title: 'رشدِ ساقه‌ها و طلایی شدنِ خوشه‌ها',
-    desc: 'ساقه‌ها زیر نسیم و آفتاب قد می‌کشند، آبِ زمین جمع می‌شود و دشتِ سبز به طلای رسیده بدل می‌گردد.',
-  },
-  {
-    t0: 0.30, t1: 0.45,
-    kicker: 'پردهٔ ۳ از ۷ · فصل برداشت',
-    title: 'درو به رسمِ اصیل و بستنِ بافه‌ها',
-    desc: 'خوشه‌های سنگینِ کشتِ اول درو شده و در کنار کلبهٔ چوبی کندوج به شکل بافه‌های طلایی چیده می‌شوند.',
-  },
-  {
-    t0: 0.45, t1: 0.60,
-    kicker: 'پردهٔ ۴ از ۷ · سرِ زمین و پیش از بارگیری',
-    title: 'کارشناسی و خرید مستقیم توسط کندوج',
-    desc: 'پیش از آن‌که بار روی وانت برود، تیم کندوج دانه را روی ترازو و سینی نمونه بررسی کرده و با مهر مستقیم تأیید می‌کند.',
-  },
-  {
-    t0: 0.60, t1: 0.77,
-    kicker: 'پردهٔ ۵ از ۷ · از مزرعه تا شهر',
-    title: 'بارگیری روی وانت محلی شمال و حرکت',
-    desc: 'کیسه‌های کنفیِ پلمپ‌شده داخل باربند چوبی وانت چیده می‌شوند و بی‌واسطه راهی حجرهٔ کندوج می‌گردند.',
-  },
-  {
-    t0: 0.77, t1: 0.89,
-    kicker: 'پردهٔ ۶ از ۷ · رسیدن به بازارچه',
-    title: 'سردرِ گرم و ویترینِ کیسه‌های بازِ کندوج',
-    desc: 'وانت جلوی حجرهٔ آجرقزاقی کندوج می‌ایستد؛ پشت ویترین شیشه‌ای، کیسه‌های کنفیِ تازه برای انتخاب آماده‌اند.',
-  },
-  {
-    t0: 0.89, t1: 1.01,
-    kicker: 'پردهٔ ۷ از ۷ · داخل حجرهٔ سنتی کندوج',
-    title: 'خوش آمدید — کیسهٔ برنج مورد نظرتان را انتخاب کنید',
-    desc: 'هر ۵ رقم برنجِ کشتِ اول روبه‌روی شماست؛ روی هر کیسه بزنید یا وارد خرید پیشرفته شوید.',
-  },
+  { t0: 0.00, t1: 0.42, title: 'سردر و حیاط' },
+  { t0: 0.42, t1: 0.84, title: 'ورود به حجره' },
+  { t0: 0.84, t1: 1.01, title: 'کیسه‌های برنج' },
 ];
 
 const STORY_WALL = [
@@ -67,6 +28,15 @@ const FALLBACK_PRODUCTS = [
   { id: 'p-rice-hashemi-ekstra', short: 'هاشمی درجه‌یک', name: 'هاشمی درجه‌یک', swatch: '#5e4335', region: 'رشت · سورتینگ الک‌شده', category: 'premium', price_rials: 20000000, unit_price: 2000000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'اصیل و عمیق', elongation: '۲٫۲× ری', texture: 'مجلسی و سبک', note: 'هاشمی درجه‌یک سورتینگ‌لیزری و الک‌شده؛ کاملاً یکدست بدون نیم‌دانه.' },
 ];
 
+// Authentic per-variety optical grain tint & scale for our 52,000-kernel Cycles-baked rice PBR maps
+const RICE_VARIETY_OPTICS = [
+  { tint: '#f7f0df', repeat: 1.00, normalScale: 1.45 }, // 0: Tarom Hashemi (slender aromatic ivory-pearl)
+  { tint: '#f2dfb8', repeat: 0.88, normalScale: 1.50 }, // 1: Anbarbo (warm creamy plump southern grain)
+  { tint: '#faf7ee', repeat: 1.12, normalScale: 1.40 }, // 2: Sadri Domsiah (royal ultra-slender ivory)
+  { tint: '#f5ebd4', repeat: 1.02, normalScale: 1.45 }, // 3: Khoshpokht (warm creamy long grain)
+  { tint: '#f8f4e8', repeat: 1.06, normalScale: 1.45 }, // 4: Hashemi Extra (clean luminous pearl)
+];
+
 const VS_CART_KEY = 'vs-cart';
 const INDOOR_STACK_CAP = 10;
 
@@ -83,98 +53,7 @@ const smoothstep = (e0, e1, x) => {
 // 2. DOM ELEMENTS & SHARED STATE
 // ============================================================================
 const canvas = document.getElementById('world-canvas');
-const cinemaCanvas = document.getElementById('cinema-outdoor-canvas');
-const cinemaCtx = cinemaCanvas ? cinemaCanvas.getContext('2d') : null;
 const sackPinsLayer = document.getElementById('sack-pins-layer');
-
-// Photorealistic 120-Frame Straight-Rail Blender Cycles Outdoor Sequence (0% -> 91%, smooth doorway handoff -> 3D Hojreh!)
-const CYCLES_COUNT = 120;
-const CYCLES_OUTDOOR_END = 0.91;
-const CYCLES_FADE_START = 0.90;
-const CYCLES_FADE_END = 0.955;
-const cinemaFrames = new Array(CYCLES_COUNT).fill(null);
-let cinemaLastIdx = -1;
-let cinemaReadyFirst = false;
-
-function resizeCinemaCanvas() {
-  if (!cinemaCanvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cinemaCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-  cinemaCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-  cinemaLastIdx = -1;
-}
-
-function drawOutdoorCyclesFrame(p, force = false) {
-  if (!cinemaCanvas || !cinemaCtx) return false;
-  if (p >= CYCLES_FADE_END) {
-    cinemaCanvas.style.opacity = '0';
-    cinemaCanvas.style.visibility = 'hidden';
-    return false;
-  }
-  const op = p <= CYCLES_FADE_START
-    ? 1
-    : Math.max(0, Math.min(1, 1 - (p - CYCLES_FADE_START) / (CYCLES_FADE_END - CYCLES_FADE_START)));
-  cinemaCanvas.style.visibility = 'visible';
-  cinemaCanvas.style.opacity = op.toFixed(3);
-
-  const norm = clamp01(p / CYCLES_OUTDOOR_END);
-  const idx = Math.min(CYCLES_COUNT - 1, Math.max(0, Math.round(norm * (CYCLES_COUNT - 1))));
-  let bmp = cinemaFrames[idx];
-  if (!bmp) {
-    for (let off = 1; off < CYCLES_COUNT; off++) {
-      if (idx - off >= 0 && cinemaFrames[idx - off]) { bmp = cinemaFrames[idx - off]; break; }
-      if (idx + off < CYCLES_COUNT && cinemaFrames[idx + off]) { bmp = cinemaFrames[idx + off]; break; }
-    }
-  }
-  if (!bmp) return false;
-  if (force || idx !== cinemaLastIdx || !cinemaFrames[idx]) {
-    cinemaLastIdx = idx;
-    const cw = cinemaCanvas.width;
-    const ch = cinemaCanvas.height;
-    const scale = Math.max(cw / bmp.width, ch / bmp.height);
-    const dw = bmp.width * scale;
-    const dh = bmp.height * scale;
-    cinemaCtx.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
-  }
-  return op >= 0.999;
-}
-
-function preloadOutdoorCyclesFrames() {
-  if (!cinemaCanvas) return Promise.resolve();
-  resizeCinemaCanvas();
-  const loadOne = async (i) => {
-    const num = String(i + 1).padStart(3, '0');
-    try {
-      const r = await fetch(`./cinema/journey_full/f_${num}.webp`);
-      if (!r.ok) return null;
-      const bmp = await createImageBitmap(await r.blob());
-      cinemaFrames[i] = bmp;
-      if (i === 0) {
-        cinemaReadyFirst = true;
-        drawOutdoorCyclesFrame(scrollSmooth, true);
-      }
-      return bmp;
-    } catch { return null; }
-  };
-  // Load anchor keyframes first (Point Zero + evenly spaced markers + Open Shop Doors) for instant smooth scrubbing!
-  const firstPromise = loadOne(0);
-  const priority = [119, 15, 30, 45, 60, 75, 90, 105];
-  const rest = [];
-  for (let i = 2; i < CYCLES_COUNT; i += 2) if (!priority.includes(i)) rest.push(i);
-  for (let i = 1; i < CYCLES_COUNT; i += 2) if (!priority.includes(i)) rest.push(i);
-  const queue = [...priority, ...rest];
-  let cursor = 0;
-  const worker = async () => {
-    while (cursor < queue.length) {
-      await loadOne(queue[cursor++]);
-    }
-  };
-  Promise.all(Array.from({ length: 6 }, worker)).then(() => {
-    window.__KANDUJ_CYCLES_ALL_LOADED__ = true;
-    drawOutdoorCyclesFrame(scrollSmooth, true);
-  });
-  return firstPromise;
-}
 const loaderEl = document.getElementById('loader');
 const loaderFill = document.getElementById('loader-fill');
 const loaderStatus = document.getElementById('loader-status');
@@ -248,7 +127,6 @@ let catalogOrder = 'default';
 let userZoomedOutCooldown = 0;
 let focusedCamDist = 3.6;
 
-// Live Babol, Mazandaran weather & true local solar state (refreshed from /api/v1/public/weather)
 let liveWeather = {
   city_fa: 'بابل',
   live: false,
@@ -257,43 +135,44 @@ let liveWeather = {
   condition: 'cloudy',
   label_fa: 'ابری',
   temp_c: null,
-  cloud_cover: 75,
+  cloud_cover: 60,
   wind_kmh: 8,
   rain_intensity: 0,
+  snow_intensity: 0,
 };
 
 // ============================================================================
-// 3. THREE.JS RENDERER, CINEMA-CALIBRATED LIGHTING & PMREM ENVIRONMENT
+// 3. THREE.JS r187 UNIFIED BAKED-CYCLES RENDERER & CALIBRATED HYBRID LIGHTING
 // ============================================================================
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.94; // Cinema exposure: prevents washed-out white rice mounds & deepens brick relief!
+renderer.toneMappingExposure = 0.96;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#c9d5c8');
-scene.fog = new THREE.FogExp2('#d8cbb9', 0.0115);
+scene.fog = new THREE.FogExp2('#d5ccb9', 0.0095);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = envTex;
-scene.environmentIntensity = 0.48;
+scene.environmentIntensity = 0.42;
 
 const isMobileView = () => window.innerWidth <= 820;
 const isTabletView = () => window.innerWidth > 820 && window.innerWidth <= 1024;
 const getResponsiveFov = () => {
   const asp = window.innerWidth / Math.max(1, window.innerHeight);
   if (asp < 0.72) return 58;
-  if (asp < 1.05) return 52;
-  return 46;
+  if (asp < 1.05) return 50;
+  return 44;
 };
 
-const camera = new THREE.PerspectiveCamera(getResponsiveFov(), window.innerWidth / window.innerHeight, 0.08, 220);
-camera.position.set(-1.8, 2.35, 11.8);
+const camera = new THREE.PerspectiveCamera(getResponsiveFov(), window.innerWidth / window.innerHeight, 0.08, 190);
+camera.position.set(-3.45, 2.02, -42.05);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -303,129 +182,123 @@ controls.zoomSpeed = 0.52;
 controls.enablePan = false;
 controls.enabled = false;
 controls.minDistance = 1.8;
-controls.maxDistance = 5.2;
+controls.maxDistance = 6.2;
 controls.minPolarAngle = Math.PI * 0.30;
 controls.maxPolarAngle = Math.PI * 0.52;
 controls.minAzimuthAngle = -Infinity;
 controls.maxAzimuthAngle = Infinity;
 
-const hemiLight = new THREE.HemisphereLight('#ffe9cc', '#2c3a23', 0.86);
+// Calibrated Hybrid Lighting: Cycles LightMap supplies ~75% of soft GI + corner AO + doorway glow on architecture;
+// real-time directional + specular accent lights add live metallic reflections, dynamic pickup/sack shadows, & normal-mapped rice gleam!
+const hemiLight = new THREE.HemisphereLight('#ffeed4', '#2e3a28', 0.52);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight('#ffe2b2', 2.25);
-sunLight.position.set(16, 18, 12);
+// Matches baked Nishita late-afternoon sun direction (front-left diagonal across courtyard, pickup & facade!)
+const sunLight = new THREE.DirectionalLight('#ffe4b8', 1.55);
+sunLight.position.set(-14, 15, -31);
+sunLight.target.position.set(0.5, 0.5, -50.5);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 2;
-sunLight.shadow.camera.far = 75;
-sunLight.shadow.camera.left = -22;
-sunLight.shadow.camera.right = 22;
-sunLight.shadow.camera.top = 22;
-sunLight.shadow.camera.bottom = -22;
+sunLight.shadow.camera.far = 52;
+sunLight.shadow.camera.left = -16;
+sunLight.shadow.camera.right = 16;
+sunLight.shadow.camera.top = 16;
+sunLight.shadow.camera.bottom = -16;
 sunLight.shadow.bias = -0.00045;
-sunLight.shadow.normalBias = 0.028;
+sunLight.shadow.normalBias = 0.024;
 scene.add(sunLight);
 scene.add(sunLight.target);
 
-// Warm interior shadow-casting directional key light inside the Hojreh (real crisp shadows under sacks, abacus & stacked order pallet!)
-const interiorShadowLight = new THREE.DirectionalLight('#ffd794', 0.85);
-interiorShadowLight.position.set(1.8, 3.45, -54.5);
-interiorShadowLight.target.position.set(-0.4, 0.4, -57.2);
+// Subtle shadow-casting interior key light for dynamic shadows under open burlap sacks, scoops, abacus & order stack
+const interiorShadowLight = new THREE.DirectionalLight('#ffd794', 0.58);
+interiorShadowLight.position.set(1.9, 3.35, -54.2);
+interiorShadowLight.target.position.set(-0.6, 0.45, -56.8);
 interiorShadowLight.castShadow = true;
 interiorShadowLight.shadow.mapSize.set(1024, 1024);
 interiorShadowLight.shadow.camera.near = 0.4;
 interiorShadowLight.shadow.camera.far = 14;
-interiorShadowLight.shadow.camera.left = -5.5;
-interiorShadowLight.shadow.camera.right = 5.5;
-interiorShadowLight.shadow.camera.top = 5.5;
-interiorShadowLight.shadow.camera.bottom = -5.5;
+interiorShadowLight.shadow.camera.left = -5.2;
+interiorShadowLight.shadow.camera.right = 5.2;
+interiorShadowLight.shadow.camera.top = 5.2;
+interiorShadowLight.shadow.camera.bottom = -5.2;
 interiorShadowLight.shadow.bias = -0.0006;
-interiorShadowLight.shadow.normalBias = 0.025;
+interiorShadowLight.shadow.normalBias = 0.022;
 scene.add(interiorShadowLight);
 scene.add(interiorShadowLight.target);
 
-const pavLight = new THREE.PointLight('#ffd28c', 4.2, 11, 2);
-pavLight.position.set(-2.4, 2.55, -19.5);
-scene.add(pavLight);
-
-const truckHeadlight = new THREE.PointLight('#ffe5a8', 0, 14, 2);
-scene.add(truckHeadlight);
-
-// Calibrated Warm Cinema Interior Hojreh Lighting (rich shadow depth + zero blown-out white grains!)
 const addWarmLight = (pos, intensity, dist, color = '#ffd38a') => {
   const l = new THREE.PointLight(color, intensity, dist, 2);
   l.position.set(...pos);
   scene.add(l);
   return l;
 };
-// Exterior facade lanterns & storefront gooseneck brass sign wash lamps (brightness adapts to live Babol day/rain/night!)
+
+// Restrained real-time warm accent lights (harmonized with Cycles LightMap so brick shadows NEVER wash out!)
 const extLanternLights = [
-  addWarmLight([-1.04, 2.22, -50.45], 2.2, 10, '#ffc76b'),
-  addWarmLight([ 1.04, 2.22, -50.45], 2.2, 10, '#ffc76b'),
-  addWarmLight([-2.42, 2.40, -48.60], 2.4, 8.5, '#ffcf82'),
+  addWarmLight([-1.04, 2.22, -50.45], 1.6, 8.5, '#ffc76b'),
+  addWarmLight([ 1.04, 2.22, -50.45], 1.6, 8.5, '#ffc76b'),
+  addWarmLight([-2.42, 2.40, -48.60], 1.5, 7.5, '#ffcf82'),
 ];
-// Architectural warm 2700K grazing lights from the 3 overhead brass gooseneck lamps onto the 3D brass storefront sign!
 const extSignLamps = [
-  addWarmLight([-1.64, 3.86, -49.95], 1.8, 5.5, '#ffd484'),
-  addWarmLight([ 0.00, 4.00, -49.90], 2.2, 6.2, '#ffd98c'),
-  addWarmLight([ 1.64, 3.86, -49.95], 1.8, 5.5, '#ffd484'),
+  addWarmLight([-1.64, 3.86, -49.95], 1.4, 5.0, '#ffd484'),
+  addWarmLight([ 0.00, 4.00, -49.90], 1.8, 5.5, '#ffd98c'),
+  addWarmLight([ 1.64, 3.86, -49.95], 1.4, 5.0, '#ffd484'),
 ];
-addWarmLight([-2.05, 2.25, -51.62], 4.2, 6.2, '#ffdfa4');
-addWarmLight([ 2.05, 2.25, -51.62], 4.2, 6.2, '#ffdfa4');
-// Warm hanging Persian brass lanterns inside Hojreh
-addWarmLight([ 0.00, 2.88, -53.20], 7.4, 10.5, '#ffd48c');
-addWarmLight([ 0.00, 2.88, -56.00], 7.8, 10.5, '#ffd48c');
-addWarmLight([ 0.00, 2.88, -58.60], 7.2, 10.5, '#ffd082');
-// Museum-grade soft warm grazing gallery lights for the 3D arched brass interior statement sign on rear wall!
-addWarmLight([ 0.00, 2.75, -59.75], 2.2, 5.4, '#ffd68c');
-addWarmLight([ 0.00, 1.85, -59.80], 1.5, 4.2, '#ffd082');
-// Raking warm accent along the 5 open burlap sacks so burlap weave & rice grains have crisp 3D depth!
-addWarmLight([-0.95, 2.15, -54.10], 3.2, 7.0, '#ffe4b4');
-addWarmLight([-0.95, 2.15, -56.90], 3.2, 7.0, '#ffe4b4');
-// Gallery frames, rear counter abacus/scale & indoor flat-sack order pallet accent lighting!
-addWarmLight([ 2.15, 2.15, -55.50], 4.6, 8.5, '#ffe3ae');
-addWarmLight([-0.95, 1.58, -59.05], 4.2, 5.5, '#ffc86e');
-addWarmLight([ 0.48, 1.66, -58.75], 3.2, 4.5, '#ffe0a4');
-addWarmLight([-1.10, 2.15, -57.76], 4.4, 6.2, '#ffdba0');
+// Window bay warm glow illuminating window rice sacks
+addWarmLight([-2.05, 2.22, -51.62], 2.6, 5.5, '#ffdfa4');
+addWarmLight([ 2.05, 2.22, -51.62], 2.6, 5.5, '#ffdfa4');
+// Interior hanging lanterns (balanced to add live brass specular & sack shading atop Cycles GI)
+addWarmLight([ 0.00, 2.86, -53.20], 3.4, 9.5, '#ffd48c');
+addWarmLight([ 0.00, 2.86, -56.00], 3.8, 9.5, '#ffd48c');
+addWarmLight([ 0.00, 2.86, -58.60], 3.4, 9.5, '#ffd082');
+// Grazing warm light across the 5 open burlap sacks so 52k baked normal-map rice grains sparkle with crisp 3D depth!
+addWarmLight([-0.75, 2.05, -53.85], 2.6, 6.2, '#ffe6ba');
+addWarmLight([-0.75, 2.05, -56.55], 2.6, 6.2, '#ffe6ba');
+// Gallery frames, counter samovar/abacus & rear 3D brass emblem accents
+addWarmLight([ 2.05, 2.15, -55.50], 2.4, 7.2, '#ffe3ae');
+addWarmLight([ 0.00, 2.68, -59.75], 1.8, 5.0, '#ffd68c');
+addWarmLight([-0.90, 1.62, -58.95], 2.2, 5.0, '#ffc86e');
+addWarmLight([ 0.45, 1.68, -58.75], 2.0, 4.4, '#ffe0a4');
 
 // ============================================================================
-// 4. SEAMLESS 360 ALBORZ HORIZON + PHOTOREALISTIC ARCHVIZ NORTHERN TREES
+// 4. SEAMLESS 360 ALBORZ HORIZON + FRAMING 3D NORTHERN TREES
 // ============================================================================
 const texLoader = new THREE.TextureLoader();
+const loadTex = (url) => new Promise((resolve, reject) => texLoader.load(url, resolve, undefined, reject));
+
 const panoTex = texLoader.load('./tex/alborz_360.webp');
 panoTex.colorSpace = THREE.SRGBColorSpace;
 panoTex.wrapS = THREE.RepeatWrapping;
 panoTex.wrapT = THREE.ClampToEdgeWrapping;
 
 const skyCylMat = new THREE.MeshBasicMaterial({ map: panoTex, side: THREE.BackSide, fog: false, color: '#ffffff' });
-const skyCyl = new THREE.Mesh(new THREE.CylinderGeometry(86, 86, 44, 64, 1, true), skyCylMat);
-skyCyl.position.set(0, 13.5, -24);
+const skyCyl = new THREE.Mesh(new THREE.CylinderGeometry(78, 78, 42, 64, 1, true), skyCylMat);
+skyCyl.position.set(0, 13.5, -48);
 scene.add(skyCyl);
 
-const skyCapMat = new THREE.MeshBasicMaterial({ color: '#e9cfb3', side: THREE.BackSide, fog: false });
-const skyCap = new THREE.Mesh(new THREE.CircleGeometry(86.5, 48), skyCapMat);
+const skyCapMat = new THREE.MeshBasicMaterial({ color: '#e5d5bf', side: THREE.BackSide, fog: false });
+const skyCap = new THREE.Mesh(new THREE.CircleGeometry(78.5, 48), skyCapMat);
 skyCap.rotation.x = Math.PI / 2;
-skyCap.position.set(0, 35.4, -24);
+skyCap.position.set(0, 34.4, -48);
 scene.add(skyCap);
 
-// Soft radial shadow disc texture (grounds trees, Kanduj stilts & pickup truck naturally!)
 function createSoftShadowTex() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
-  g.addColorStop(0, 'rgba(10, 14, 10, 0.62)');
-  g.addColorStop(0.55, 'rgba(10, 14, 10, 0.28)');
+  g.addColorStop(0, 'rgba(10, 14, 10, 0.56)');
+  g.addColorStop(0.55, 'rgba(10, 14, 10, 0.24)');
   g.addColorStop(1, 'rgba(10, 14, 10, 0.0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  return t;
+  return new THREE.CanvasTexture(c);
 }
 const shadowDiscTex = createSoftShadowTex();
 const shadowDiscMat = new THREE.MeshBasicMaterial({ map: shadowDiscTex, transparent: true, depthWrite: false });
 
-function addGroundShadow(x, y, z, rx, rz, opacity = 0.72) {
+function addGroundShadow(x, y, z, rx, rz, opacity = 0.62) {
   const m = shadowDiscMat.clone();
   m.opacity = opacity;
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(rx * 2, rz * 2), m);
@@ -435,29 +308,27 @@ function addGroundShadow(x, y, z, rx, rz, opacity = 0.72) {
   return disc;
 }
 
-// True 3D Botanical Northern Iranian Trees (Hyrcanian Alder & Northern Poplar — ZERO 2D cutout cards, ZERO white halo!)
-// Blender (x, y) -> Three.js (x, -y) — lush Gilan alder & slender northern poplar groves!
+// Lush Botanical 3D Hyrcanian Alder & Poplar trees strictly OUTSIDE the courtyard garden walls
+// framing the brick Hojreh parapet & 3/4 side silhouette against the Mazandaran sky (ZERO obstruction!)
 const TREE_SPECS = [
-  // Flanking paddy edges
-  { kind: 'alder',  x: -12.8, z:   5.5, h: 9.2,  rot: 0.3 },
-  { kind: 'poplar', x: -14.2, z:  -1.5, h: 11.5, rot: 0.7 },
-  { kind: 'alder',  x: -12.6, z:  -8.2, h: 8.8,  rot: 1.1 },
-  { kind: 'poplar', x: -11.5, z: -13.2, h: 10.6, rot: 0.2 },
-  { kind: 'alder',  x:  12.8, z:   4.2, h: 9.4,  rot: 0.8 },
-  { kind: 'poplar', x:  13.8, z:  -3.5, h: 12.0, rot: 0.4 },
-  { kind: 'alder',  x:  12.2, z: -10.5, h: 8.6,  rot: 1.4 },
-  // Behind harvest pavilion & lining the northern country road
-  { kind: 'alder',  x:  -7.8, z: -17.5, h: 9.0,  rot: 0.5 },
-  { kind: 'poplar', x:  -9.2, z: -22.8, h: 11.4, rot: 1.0 },
-  { kind: 'alder',  x:  -6.8, z: -26.5, h: 8.8,  rot: 0.2 },
-  { kind: 'poplar', x:  -7.5, z: -33.2, h: 10.8, rot: 0.9 },
-  { kind: 'alder',  x:  -7.2, z: -39.5, h: 8.5,  rot: 1.3 },
-  { kind: 'poplar', x:  -9.0, z: -45.5, h: 10.2, rot: 0.4 },
-  { kind: 'alder',  x:   7.4, z: -19.8, h: 9.2,  rot: 0.6 },
-  { kind: 'poplar', x:   8.6, z: -24.5, h: 11.6, rot: 1.2 },
-  { kind: 'alder',  x:   6.8, z: -29.5, h: 9.0,  rot: 0.3 },
-  { kind: 'poplar', x:   7.6, z: -36.0, h: 11.0, rot: 0.8 },
-  { kind: 'alder',  x:   7.4, z: -42.5, h: 8.4,  rot: 1.5 },
+  // Left garden flank outside wooden fence & left brick wall
+  { kind: 'alder',  x:  -9.6, z: -38.5, h:  8.8, rot: 0.4 },
+  { kind: 'poplar', x: -11.4, z: -44.2, h: 11.4, rot: 1.1 },
+  { kind: 'alder',  x:  -9.8, z: -48.6, h:  8.4, rot: 2.1 },
+  { kind: 'poplar', x: -11.2, z: -55.4, h: 11.8, rot: 0.6 },
+  // Right garden flank behind the low brick courtyard wall & pickup
+  { kind: 'alder',  x:   8.4, z: -39.5, h:  8.8, rot: 0.9 },
+  { kind: 'poplar', x:   9.8, z: -45.2, h: 11.6, rot: 1.7 },
+  { kind: 'alder',  x:   9.4, z: -50.2, h:  8.6, rot: 0.3 },
+  { kind: 'poplar', x:  10.8, z: -56.0, h: 12.2, rot: 2.4 },
+  // Backdrop Hyrcanian treeline rising gracefully behind the Hojreh brick parapet
+  { kind: 'poplar', x:  -6.8, z: -63.5, h: 12.6, rot: 0.5 },
+  { kind: 'alder',  x:  -1.8, z: -64.5, h: 10.2, rot: 1.3 },
+  { kind: 'poplar', x:   3.2, z: -64.0, h: 12.4, rot: 2.0 },
+  { kind: 'alder',  x:   7.6, z: -62.8, h:  9.8, rot: 0.8 },
+  // Soft far-courtyard entry framing behind camera-left/right
+  { kind: 'alder',  x:  -8.2, z: -32.2, h:  9.0, rot: 1.5 },
+  { kind: 'poplar', x:   8.8, z: -33.0, h: 11.2, rot: 0.2 },
 ];
 
 const instancedTreeGroups = [];
@@ -474,14 +345,13 @@ function mountPhotorealistic3DTrees(treesScene) {
     m.alphaTest = 0.44;
     m.transparent = false;
     m.side = THREE.DoubleSide;
-    m.roughness = 0.64;
+    m.roughness = 0.66;
     m.metalness = 0.0;
-    m.envMapIntensity = 0.72;
+    m.envMapIntensity = 0.65;
     if (m.map) {
       m.map.anisotropy = 8;
       m.map.colorSpace = THREE.SRGBColorSpace;
     }
-    // Preserve baked spherical canopy normals on BOTH faces so foliage shades as one velvety 3D volume (zero dark backface flips!)
     m.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         'normal = normal * faceDirection;',
@@ -496,7 +366,7 @@ function mountPhotorealistic3DTrees(treesScene) {
     const m = mat.clone();
     m.roughness = 0.88;
     m.metalness = 0.0;
-    m.envMapIntensity = 0.55;
+    m.envMapIntensity = 0.5;
     if (m.map) {
       m.map.anisotropy = 8;
       m.map.colorSpace = THREE.SRGBColorSpace;
@@ -525,7 +395,6 @@ function mountPhotorealistic3DTrees(treesScene) {
     barkInst.frustumCulled = false;
     leafInst.frustumCulled = false;
 
-    // Alpha-cutout depth material so sunlight casts crisp dappled leaf shadows onto ground & road!
     if (leafMat.map) {
       leafInst.customDepthMaterial = new THREE.MeshDepthMaterial({
         depthPacking: THREE.RGBADepthPacking,
@@ -539,29 +408,20 @@ function mountPhotorealistic3DTrees(treesScene) {
       const sc = sp.h / spec.baseH;
       const sxz = sc * (0.94 + ((idx * 37) % 13) * 0.01);
       const entry = {
-        x: sp.x,
-        y: -0.10,
-        z: sp.z,
-        rotY: sp.rot,
-        sx: sxz,
-        sy: sc,
-        sz: sxz,
+        x: sp.x, y: -0.09, z: sp.z,
+        rotY: sp.rot, sx: sxz, sy: sc, sz: sxz,
         phase: idx * 1.31 + (spec.kind === 'poplar' ? 2.4 : 0.0),
       };
       entries.push(entry);
-
       _treeDummy.position.set(entry.x, entry.y, entry.z);
       _treeDummy.rotation.set(0, entry.rotY, 0);
       _treeDummy.scale.set(entry.sx, entry.sy, entry.sz);
       _treeDummy.updateMatrix();
       barkInst.setMatrixAt(idx, _treeDummy.matrix);
       leafInst.setMatrixAt(idx, _treeDummy.matrix);
-
-      const tint = new THREE.Color(spec.tints[idx % spec.tints.length]);
-      leafInst.setColorAt(idx, tint);
-
-      const sr = spec.kind === 'alder' ? sp.h * 0.34 : sp.h * 0.17;
-      addGroundShadow(sp.x, -0.09, sp.z, sr, sr, 0.46);
+      leafInst.setColorAt(idx, new THREE.Color(spec.tints[idx % spec.tints.length]));
+      const sr = spec.kind === 'alder' ? sp.h * 0.32 : sp.h * 0.16;
+      addGroundShadow(sp.x, -0.07, sp.z, sr, sr, 0.44);
     });
 
     barkInst.instanceMatrix.needsUpdate = true;
@@ -572,518 +432,41 @@ function mountPhotorealistic3DTrees(treesScene) {
   }
 }
 
-// Ground shadows beneath Kanduj granary island & pavilion!
-addGroundShadow(4.8, 0.22, -8.5, 2.3, 2.3, 0.45);
-
-// Dynamic contact shadow disc traveling beneath the pickup truck!
-const pickupShadow = addGroundShadow(1.65, 0.04, -19.8, 1.55, 2.75, 0.68);
-
-// ============================================================================
-// 5. PHOTOREALISTIC FLOODED PADDY WATER SHADER (CHAPTER 1 -> 2)
-// ============================================================================
-const waterUniforms = {
-  uTime: { value: 0 },
-  uWaterAlpha: { value: 0.94 },
-  uPlantProg: { value: 0.0 },
-  uRain: { value: 0.0 },
-  uSkyColor: { value: new THREE.Color('#c8d4dc') },
-  uDeepColor: { value: new THREE.Color('#1d3326') },
-};
-
-const waterMat = new THREE.ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  uniforms: waterUniforms,
-  vertexShader: `
-    varying vec3 vWorldPos;
-    void main() {
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vWorldPos = wp.xyz;
-      gl_Position = projectionMatrix * viewMatrix * wp;
-    }
-  `,
-  fragmentShader: `
-    uniform float uTime;
-    uniform float uWaterAlpha;
-    uniform float uPlantProg;
-    uniform float uRain;
-    uniform vec3 uSkyColor;
-    uniform vec3 uDeepColor;
-    varying vec3 vWorldPos;
-
-    void main() {
-      if (uWaterAlpha < 0.01) discard;
-      vec2 p = vWorldPos.xz;
-      float w1 = sin(p.x * 3.8 + uTime * 1.45 + cos(p.y * 2.4 - uTime * 0.9)) * 0.5;
-      float w2 = cos(p.y * 4.6 - uTime * 1.15 + sin(p.x * 3.1)) * 0.5;
-      // Subtle organic raindrop splash rings on flooded paddy when raining in Babol!
-      vec2 cell = floor(p * 1.35);
-      vec2 f = fract(p * 1.35) - 0.5;
-      float hsh = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-      float rt = fract(uTime * 0.85 + hsh);
-      float ring = sin((length(f) - rt * 0.48) * 38.0) * exp(-length(f) * 6.5) * (1.0 - rt) * uRain;
-      float rowZ = mix(11.0, -11.5, clamp(uPlantProg, 0.0, 1.0));
-      float dRow = abs(p.y - rowZ);
-      float plantRing = sin(dRow * 14.0 - uTime * 5.2) * exp(-dRow * 1.1) * (1.0 - smoothstep(0.85, 1.0, uPlantProg));
-
-      vec3 N = normalize(vec3((w1 + plantRing) * 0.05 + ring * 0.14, 1.0, (w2 + plantRing) * 0.05 + ring * 0.14));
-      vec3 V = normalize(cameraPosition - vWorldPos);
-      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.1);
-      vec3 reflSky = mix(vec3(0.46, 0.56, 0.52), uSkyColor, smoothstep(-10.0, 10.0, p.y * 0.6 + w1 * 1.5));
-      vec3 sunDir = normalize(vec3(0.35, 0.28, -0.88));
-      vec3 H = normalize(sunDir + V);
-      float spec = pow(max(dot(N, H), 0.0), 54.0) * (0.72 - uRain * 0.35);
-
-      vec3 col = mix(uDeepColor, reflSky, clamp(0.42 + fresnel * 0.55, 0.0, 0.96));
-      col += vec3(1.0, 0.96, 0.88) * (spec + max(0.0, plantRing) * 0.16 + max(0.0, ring) * 0.22);
-      gl_FragColor = vec4(col, uWaterAlpha * (0.82 + fresnel * 0.16));
-    }
-  `,
-});
-
-const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(23.4, 28.4, 1, 1), waterMat);
-waterMesh.rotation.x = -Math.PI / 2;
-waterMesh.position.set(0, 0.025, 0.5);
-scene.add(waterMesh);
-
-// ============================================================================
-// 6. BOTANICALLY ACCURATE MAZANDARAN TAROM HASHEMI RICE FIELD (2 DRAW CALLS!)
-//    Layer A: Slender arching linear rice leaves + hollow jointed culm stalks
-//    Layer B: 16,000+ true drooping golden rice panicles (Oryza sativa) with
-//             individual ribbed paddy grains (شلتوک) emerging, filling & bowing!
-// ============================================================================
-function createRiceStalksGeometry() {
-  const positions = [];
-  const normals = [];
-  const meta = []; // (t_along, is_culm, blade_seed)
-  const indices = [];
-  let vBase = 0;
-
-  // Slender linear rice leaf (real Oryza sativa width ~1.0-1.3cm — NOT chunky wide grass!)
-  const addSlenderLeaf = (angle, baseR, lean, height, halfW, archPow, seed) => {
-    const segs = 6;
-    const ca = Math.cos(angle), sa = Math.sin(angle);
-    const px = -sa, pz = ca;
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs;
-      // Graceful arching fountain curve: rises erect from basal sheath, curves out & gently droops at tip
-      const y = height * (Math.sin(t * Math.PI * 0.56) - 0.08 * Math.pow(t, 2.8));
-      const arch = baseR + lean * Math.pow(t, archPow);
-      const cx = ca * arch, cz = sa * arch;
-      // Narrow slender blade tapering smoothly to a fine pointed tip
-      const w = halfW * Math.sin(Math.min(1, 0.14 + t * 0.86) * Math.PI) * (1.0 - t * 0.42);
-      // Slight V-fold midrib relief (3 vertices per row? Keep crisp 2-vert with subtle upward-tilted normal!)
-      const nx = ca * 0.35, ny = 0.86, nz = sa * 0.35;
-      positions.push(cx - px * w, y, cz - pz * w, cx + px * w, y, cz + pz * w);
-      normals.push(nx - px * 0.25, ny, nz - pz * 0.25, nx + px * 0.25, ny, nz + pz * 0.25);
-      meta.push(t, 0.0, seed, t, 0.0, seed);
-    }
-    for (let i = 0; i < segs; i++) {
-      const a = vBase + i * 2, b = a + 1, c = a + 2, d = a + 3;
-      indices.push(a, b, c, b, d, c);
-    }
-    vBase += (segs + 1) * 2;
-  };
-
-  // Slender erect productive rice culm (hollow jointed stem rising straight into panicle base)
-  const addCulm = (angle, baseR, lean, height, seed) => {
-    const segs = 4;
-    const ca = Math.cos(angle), sa = Math.sin(angle);
-    const px = -sa, pz = ca;
-    const halfW = 0.0046;
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs;
-      const y = height * t;
-      const arch = baseR + lean * (t * t);
-      const cx = ca * arch, cz = sa * arch;
-      const w = halfW * (1.0 - t * 0.32);
-      positions.push(cx - px * w, y, cz - pz * w, cx + px * w, y, cz + pz * w);
-      normals.push(ca * 0.2, 0.96, sa * 0.2, ca * 0.2, 0.96, sa * 0.2);
-      meta.push(t, 1.0, seed, t, 1.0, seed);
-    }
-    for (let i = 0; i < segs; i++) {
-      const a = vBase + i * 2, b = a + 1, c = a + 2, d = a + 3;
-      indices.push(a, b, c, b, d, c);
-    }
-    vBase += (segs + 1) * 2;
-  };
-
-  // 13 slender arching leaves per hill (outer lower arch + inner taller flag leaves)
-  for (let bi = 0; bi < 13; bi++) {
-    const ang = bi * 2.39996 + 0.18; // golden angle natural rosette
-    const isOuter = bi < 8;
-    const baseR = isOuter ? 0.024 : 0.012;
-    const lean = isOuter ? (0.24 + (bi % 3) * 0.055) : (0.12 + (bi % 2) * 0.045);
-    const h = isOuter ? (0.64 + (bi % 3) * 0.08) : (0.76 + (bi % 3) * 0.07);
-    const hw = isOuter ? 0.0068 : 0.0056;
-    addSlenderLeaf(ang, baseR, lean, h, hw, isOuter ? 1.75 : 2.05, (bi * 0.17) % 1.0);
-  }
-  // 5 slender productive culm stems supporting the 5 heavy drooping panicles
-  const culmDefs = [
-    { ang: 0.35, baseR: 0.018, lean: 0.09, h: 0.68 },
-    { ang: 1.62, baseR: 0.020, lean: 0.10, h: 0.64 },
-    { ang: 2.88, baseR: 0.017, lean: 0.08, h: 0.71 },
-    { ang: 4.14, baseR: 0.021, lean: 0.11, h: 0.62 },
-    { ang: 5.40, baseR: 0.018, lean: 0.09, h: 0.67 },
-  ];
-  culmDefs.forEach((c, idx) => addCulm(c.ang, c.baseR, c.lean, c.h, 0.2 * idx));
-
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  g.setAttribute('aMeta', new THREE.Float32BufferAttribute(meta, 3));
-  g.setIndex(indices);
-  return { geom: g, culmDefs };
-}
-
-function createRicePaniclesGeometry(culmDefs) {
-  // Exact stem pivot measured from rice_panicle.webp (u_stem=0.354, v_bot=0.048, v_top=0.927)
-  const U_STEM = 0.354;
-  const V_BOT = 0.048;
-  const V_TOP = 0.927;
-
-  const positions = [];
-  const uvs = [];
-  const meta = []; // (v_norm_along_panicle, outDirX, outDirZ)
-  const indices = [];
-  let vBase = 0;
-
-  const addPanicleCard = (baseX, baseY, baseZ, yaw, cardW, cardH, flipU, tiltOut) => {
-    // 3x3 curved 3D card anchored cleanly at stem bottom (u = U_STEM, v = V_BOT)
-    const cols = 3, rows = 4;
-    const ca = Math.cos(yaw), sa = Math.sin(yaw);
-    // Outward panicle droop direction (along +cardX when unflipped, -cardX when flipped)
-    const dirSign = flipU ? -1.0 : 1.0;
-    const outX = ca * dirSign;
-    const outZ = sa * dirSign;
-
-    for (let r = 0; r <= rows; r++) {
-      const vt = r / rows; // 0 at stem base -> 1 at heavy grain tip
-      const vUV = V_BOT + vt * (V_TOP - V_BOT);
-      // Graceful forward pitch + gentle natural cup across the panicle width
-      const liftY = vt * cardH;
-      const forwardBow = (vt * vt) * cardH * tiltOut;
-      for (let c = 0; c <= cols; c++) {
-        const ut = c / cols; // 0..1 across card
-        const uUV = flipU ? (1.0 - ut) : ut;
-        // Local horizontal offset relative to stem pivot
-        const localX = (ut - (flipU ? (1.0 - U_STEM) : U_STEM)) * cardW;
-        // Subtle 3D transverse cup so the panicle catches light volumetrically
-        const cup = -Math.abs(ut - 0.5) * cardW * 0.14;
-        const wx = baseX + ca * (localX + dirSign * forwardBow) - sa * cup;
-        const wz = baseZ + sa * (localX + dirSign * forwardBow) + ca * cup;
-        const wy = baseY + liftY - (vt * vt) * cardH * 0.10;
-        positions.push(wx, wy, wz);
-        uvs.push(uUV, vUV);
-        meta.push(vt, outX, outZ);
-      }
-    }
-    const stride = cols + 1;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const a = vBase + r * stride + c;
-        const b = a + 1;
-        const d = a + stride;
-        const e = d + 1;
-        indices.push(a, b, d, b, e, d);
-      }
-    }
-    vBase += (rows + 1) * (cols + 1);
-  };
-
-  // Mount 5 plump 3D crossed-arch golden rice panicles directly atop the 5 culms per hill!
-  culmDefs.forEach((c, idx) => {
-    const ca = Math.cos(c.ang), sa = Math.sin(c.ang);
-    const tipR = c.baseR + c.lean;
-    const bx = ca * tipR;
-    const bz = sa * tipR;
-    const by = c.h - 0.05; // slightly overlap stem inside culm sheath!
-    const cardW = 0.44 + (idx % 3) * 0.045;
-    const cardH = 0.48 + (idx % 2) * 0.055;
-    // Primary botanical panicle card radiating outward along culm angle
-    addPanicleCard(bx, by, bz, c.ang, cardW, cardH, false, 0.17);
-    // Secondary angled crossing panicle card (±52°) so every head reads full 3D from ALL angles!
-    addPanicleCard(bx, by - 0.02, bz, c.ang + 0.88, cardW * 0.90, cardH * 0.92, true, 0.14);
-  });
-
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.setAttribute('aMeta', new THREE.Float32BufferAttribute(meta, 3));
-  g.setIndex(indices);
-  return g;
-}
-
-const riceUniforms = {
-  uTime: { value: 0 },
-  uPlant: { value: 0.0 },
-  uGrow: { value: 0.0 },
-  uHarvest: { value: 0.0 },
-  uSunCol: { value: new THREE.Color('#ffe8b8') },
-  uAmbCol: { value: new THREE.Color('#6b7b86') },
-  uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.52).normalize() },
-  uPanicleMap: { value: null },
-};
-
-function createInstancedRiceField() {
-  const { geom: stalkGeom, culmDefs } = createRiceStalksGeometry();
-  const panicleGeom = createRicePaniclesGeometry(culmDefs);
-
-  const panicleTex = texLoader.load('./tex/rice_panicle.webp');
-  panicleTex.colorSpace = THREE.SRGBColorSpace;
-  panicleTex.anisotropy = 8;
-  riceUniforms.uPanicleMap.value = panicleTex;
-
-  const spots = [];
-  let seed = 1337;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-  for (let gz = 12.6; gz >= -12.6; gz -= 0.42) {
-    for (let gx = -10.4; gx <= 10.4; gx += 0.38) {
-      if (Math.abs(gz - (-1.2)) < 0.72) continue;
-      if (gz > -0.5 && Math.abs(gx - (-4.2)) < 0.65) continue;
-      const dxHut = gx - 4.8, dzHut = gz - (-8.5);
-      if (dxHut * dxHut + dzHut * dzHut < 9.6) continue;
-
-      const jx = gx + (rnd() - 0.5) * 0.14;
-      const jz = gz + (rnd() - 0.5) * 0.14;
-      const rowOrder = clamp01((12.6 - jz) / 25.2);
-      spots.push({ x: jx, z: jz, rowOrder, rot: rnd() * Math.PI * 2, sc: 0.86 + rnd() * 0.30, ph: rnd() * 6.28 });
-    }
-  }
-
-  const count = spots.length;
-  const rowOrders = new Float32Array(count);
-  const phases = new Float32Array(count);
-  const dummy = new THREE.Object3D();
-
-  // --- LAYER A: SLENDER RICE LEAVES & JOINTED CULM STALKS ---
-  const stalkMat = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    uniforms: riceUniforms,
-    vertexShader: `
-      attribute vec3 aMeta;
-      attribute float aRowOrder;
-      attribute float aPhase;
-      uniform float uTime;
-      uniform float uPlant;
-      uniform float uGrow;
-      uniform float uHarvest;
-      varying float vHeight;
-      varying float vCulm;
-      varying float vRipen;
-      varying float vShade;
-      varying vec3 vNorm;
-
-      void main() {
-        float planted = smoothstep(aRowOrder - 0.10, aRowOrder + 0.04, uPlant * 1.12);
-        float stalkH = mix(0.28, 1.06, uGrow) * planted;
-        float harvWave = smoothstep(1.0 - aRowOrder - 0.18, 1.0 - aRowOrder + 0.08, uHarvest * 1.18);
-        float finalH = mix(stalkH, 0.18 * planted, harvWave);
-
-        vec3 pos = position;
-        pos.y *= finalH;
-        // Young seedlings stand compact & narrow; mature tillering opens out into a lush rice fountain!
-        pos.xz *= mix(0.45, 1.02, smoothstep(0.0, 0.65, uGrow)) * planted;
-
-        vec4 worldBase = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        float sway = sin(uTime * 1.55 + worldBase.x * 0.42 + worldBase.z * 0.36 + aPhase) * 0.095 * aMeta.x * aMeta.x * finalH;
-        pos.x += sway;
-        pos.z += sway * 0.42;
-        // Mature stalks gently bend under ripening canopy weight
-        pos.y -= 0.06 * uGrow * aMeta.x * aMeta.x * (1.0 - harvWave);
-
-        vHeight = aMeta.x;
-        vCulm = aMeta.y;
-        vRipen = clamp(uGrow * 1.12 - (1.0 - aRowOrder) * 0.10 + harvWave * 0.35, 0.0, 1.0);
-        vShade = 0.78 + 0.22 * sin(aPhase + worldBase.x * 0.85 + aMeta.z * 6.28);
-        vNorm = normalize(mat3(instanceMatrix) * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(pos, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uSunCol;
-      uniform vec3 uAmbCol;
-      uniform vec3 uSunDir;
-      varying float vHeight;
-      varying float vCulm;
-      varying float vRipen;
-      varying float vShade;
-      varying vec3 vNorm;
-      void main() {
-        // Linear-space botanical albedo (matches MeshStandardMaterial + ACES tone mapping + sRGB encoding!)
-        vec3 baseGreen = mix(vec3(0.03, 0.14, 0.02), vec3(0.11, 0.34, 0.045), vHeight);
-        // Realistic senescing paddy leaves (olive-green basal sheaths -> warm golden straw flag leaves!)
-        vec3 ripeLeaf  = mix(vec3(0.11, 0.17, 0.035), vec3(0.46, 0.33, 0.075), smoothstep(0.15, 0.95, vHeight));
-        vec3 ripeCulm  = mix(vec3(0.18, 0.21, 0.05), vec3(0.58, 0.42, 0.10), vHeight);
-        vec3 ripeCol   = mix(ripeLeaf, ripeCulm, vCulm);
-        vec3 albedo = mix(baseGreen, ripeCol, smoothstep(0.32, 0.96, vRipen));
-
-        float ndl = max(0.0, dot(normalize(vNorm), uSunDir)) * 0.58 + 0.42;
-        vec3 light = uAmbCol * 0.95 + uSunCol * ndl * 1.05;
-        vec3 col = albedo * light * (0.58 + 0.50 * vHeight) * vShade;
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-  });
-
-  // --- LAYER B: TRUE 3D ARCHED & DROOPING GOLDEN TAROM HASHEMI RICE PANICLES ---
-  const panicleMat = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    uniforms: riceUniforms,
-    vertexShader: `
-      attribute vec3 aMeta; // (vt_along_panicle, outX, outZ)
-      attribute float aRowOrder;
-      attribute float aPhase;
-      uniform float uTime;
-      uniform float uPlant;
-      uniform float uGrow;
-      uniform float uHarvest;
-      varying vec2 vUv;
-      varying float vT;
-      varying float vRipen;
-      varying float vShade;
-
-      void main() {
-        float planted = smoothstep(aRowOrder - 0.10, aRowOrder + 0.04, uPlant * 1.12);
-        float harvWave = smoothstep(1.0 - aRowOrder - 0.18, 1.0 - aRowOrder + 0.08, uHarvest * 1.18);
-        // Panicles emerge during heading stage (uGrow 0.26 -> 0.88) and vanish cleanly when harvested!
-        float emerge = smoothstep(0.26, 0.78, uGrow) * planted * (1.0 - harvWave);
-        float stalkH = mix(0.28, 1.06, uGrow) * planted;
-
-        vec3 pos = position;
-        // Scale panicle size smoothly out of the culm sheath from 0 -> full heavy plumpness!
-        float baseH = 0.62;
-        vec3 rel = pos - vec3(0.0, baseH, 0.0);
-        rel *= mix(0.0, 1.08, emerge);
-
-        // PHYSICAL GRAVITY DROOP: light milky-green panicles stand taller; heavy ripe golden grains bow gracefully!
-        float ripen = clamp((uGrow - 0.30) / 0.68 - (1.0 - aRowOrder) * 0.08, 0.0, 1.0);
-        float droop = smoothstep(0.35, 1.0, ripen) * aMeta.x * aMeta.x;
-        rel.y -= droop * 0.16;
-        rel.x += aMeta.y * droop * 0.09;
-        rel.z += aMeta.z * droop * 0.09;
-
-        pos = vec3(0.0, baseH * stalkH, 0.0) + rel;
-        pos.xz *= mix(0.55, 1.02, smoothstep(0.0, 0.65, uGrow)) * planted;
-
-        // Heavy weighted breeze wave across the golden sea of panicles
-        vec4 worldBase = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        float sway = sin(uTime * 1.55 + worldBase.x * 0.42 + worldBase.z * 0.36 + aPhase) * (0.09 + 0.055 * aMeta.x) * stalkH;
-        pos.x += sway;
-        pos.z += sway * 0.42;
-
-        // Cull completely when hidden (before heading or after harvest)
-        if (emerge < 0.01) pos = vec3(0.0, -5.0, 0.0);
-
-        vUv = uv;
-        vT = aMeta.x;
-        vRipen = ripen;
-        vShade = 0.84 + 0.18 * sin(aPhase * 1.3 + worldBase.z * 0.9);
-        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(pos, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform sampler2D uPanicleMap;
-      uniform vec3 uSunCol;
-      uniform vec3 uAmbCol;
-      varying vec2 vUv;
-      varying float vT;
-      varying float vRipen;
-      varying float vShade;
-
-      void main() {
-        vec4 tex = texture2D(uPanicleMap, vUv);
-        if (tex.a < 0.42) discard;
-
-        // tex.rgb is already linear from WebGL2 SRGB8_ALPHA8! Preserve crisp ribbed grain shading!
-        vec3 ripeGoldTex = tex.rgb;
-        float lum = dot(ripeGoldTex, vec3(0.299, 0.587, 0.114));
-        // Milky heading stage: deep natural northern emerald-green grains preserving every ribbed husk highlight
-        vec3 milkyGreen = vec3(0.095, 0.27, 0.028) * (0.42 + 1.28 * lum);
-        // Dough stage: warm olive-straw transition
-        vec3 doughStraw = vec3(0.40, 0.36, 0.075) * (0.48 + 1.18 * lum);
-
-        vec3 albedo = mix(milkyGreen, doughStraw, smoothstep(0.05, 0.50, vRipen));
-        albedo = mix(albedo, ripeGoldTex * vec3(1.12, 0.96, 0.74), smoothstep(0.40, 0.90, vRipen));
-
-        // Rich top-to-bottom volumetric wave shading across the drooping golden panicles
-        vec3 light = uAmbCol * 0.92 + uSunCol * (0.58 + 0.62 * vT);
-        vec3 col = albedo * light * (0.56 + 0.56 * vT) * vShade;
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-  });
-
-  const stalkMesh = new THREE.InstancedMesh(stalkGeom, stalkMat, count);
-  const panicleMesh = new THREE.InstancedMesh(panicleGeom, panicleMat, count);
-  for (let i = 0; i < count; i++) {
-    const s = spots[i];
-    dummy.position.set(s.x, -0.02, s.z);
-    dummy.rotation.set(0, s.rot, 0);
-    dummy.scale.setScalar(s.sc);
-    dummy.updateMatrix();
-    stalkMesh.setMatrixAt(i, dummy.matrix);
-    panicleMesh.setMatrixAt(i, dummy.matrix);
-    rowOrders[i] = s.rowOrder;
-    phases[i] = s.ph;
-  }
-  const rowAttr = new THREE.InstancedBufferAttribute(rowOrders, 1);
-  const phAttr = new THREE.InstancedBufferAttribute(phases, 1);
-  stalkGeom.setAttribute('aRowOrder', rowAttr);
-  stalkGeom.setAttribute('aPhase', phAttr);
-  panicleGeom.setAttribute('aRowOrder', rowAttr);
-  panicleGeom.setAttribute('aPhase', phAttr);
-  stalkMesh.frustumCulled = false;
-  panicleMesh.frustumCulled = false;
-  scene.add(stalkMesh, panicleMesh);
-}
-createInstancedRiceField();
-
-// Floating Sunbeam Dew / Golden Harvest Chaff Motes
+// Warm golden dust motes drifting softly inside the sunlit Hojreh & courtyard
 function createAtmosphereMotes() {
-  const n = 340;
+  const n = 180;
   const pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
-    pos[i * 3 + 0] = (Math.random() - 0.5) * 18;
-    pos[i * 3 + 1] = 0.5 + Math.random() * 4.2;
-    pos[i * 3 + 2] = 10 - Math.random() * 72;
+    pos[i * 3 + 0] = (Math.random() - 0.5) * 12;
+    pos[i * 3 + 1] = 0.5 + Math.random() * 3.4;
+    pos[i * 3 + 2] = -39 - Math.random() * 21;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({ color: '#ffebb8', size: 0.048, transparent: true, opacity: 0.48, depthWrite: false });
+  const m = new THREE.PointsMaterial({ color: '#ffebb8', size: 0.036, transparent: true, opacity: 0.36, depthWrite: false });
   const pts = new THREE.Points(g, m);
   scene.add(pts);
   return pts;
 }
 const motes = createAtmosphereMotes();
 
-// Photorealistic Exterior Falling Rain Curtain (strictly OUTSIDE the Hojreh roof: Z >= -50.75!)
-const RAIN_MAX_DROPS = 1700;
+// Exterior Rain & Snow Systems (strictly outside Hojreh roof: Z >= -50.75!)
+const RAIN_MAX_DROPS = 900;
 const rainDrops = [];
 const rainPositions = new Float32Array(RAIN_MAX_DROPS * 6);
 function createBabolRainSystem() {
   for (let i = 0; i < RAIN_MAX_DROPS; i++) {
     rainDrops.push({
-      x: (Math.random() - 0.5) * 28,
-      y: Math.random() * 12,
-      z: 14 - Math.random() * 64.7, // Strictly exterior: +14 .. -50.7 (never rains inside Hojreh!)
+      x: (Math.random() - 0.5) * 20,
+      y: Math.random() * 11,
+      z: -34 - Math.random() * 16.7,
       speed: 11.5 + Math.random() * 5.0,
-      len: 0.34 + Math.random() * 0.28,
+      len: 0.32 + Math.random() * 0.25,
     });
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
-  const m = new THREE.LineBasicMaterial({
-    color: '#dce8f2',
-    transparent: true,
-    opacity: 0.36,
-    depthWrite: false,
-  });
+  const m = new THREE.LineBasicMaterial({ color: '#dce8f2', transparent: true, opacity: 0.34, depthWrite: false });
   const lines = new THREE.LineSegments(g, m);
   lines.frustumCulled = false;
   lines.visible = false;
@@ -1092,8 +475,7 @@ function createBabolRainSystem() {
 }
 const babolRain = createBabolRainSystem();
 
-// Photorealistic Exterior Falling Snowflakes (strictly OUTSIDE the Hojreh roof: Z >= -50.75!)
-const SNOW_MAX_FLAKES = 1200;
+const SNOW_MAX_FLAKES = 700;
 const snowFlakes = [];
 const snowPositions = new Float32Array(SNOW_MAX_FLAKES * 3);
 function createBabolSnowSystem() {
@@ -1110,23 +492,16 @@ function createBabolSnowSystem() {
   tex.colorSpace = THREE.SRGBColorSpace;
   for (let i = 0; i < SNOW_MAX_FLAKES; i++) {
     snowFlakes.push({
-      x: (Math.random() - 0.5) * 28,
-      y: Math.random() * 12,
-      z: 14 - Math.random() * 64.7,
+      x: (Math.random() - 0.5) * 20,
+      y: Math.random() * 11,
+      z: -34 - Math.random() * 16.7,
       speed: 1.05 + Math.random() * 0.95,
       sway: Math.random() * Math.PI * 2,
     });
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
-  const m = new THREE.PointsMaterial({
-    map: tex,
-    color: '#f4f9ff',
-    size: 0.16,
-    transparent: true,
-    opacity: 0.85,
-    depthWrite: false,
-  });
+  const m = new THREE.PointsMaterial({ map: tex, color: '#f4f9ff', size: 0.14, transparent: true, opacity: 0.84, depthWrite: false });
   const pts = new THREE.Points(g, m);
   pts.frustumCulled = false;
   pts.visible = false;
@@ -1135,58 +510,84 @@ function createBabolSnowSystem() {
 }
 const babolSnow = createBabolSnowSystem();
 const wetExteriorMats = [];
+const interiorLmMats = [];
+const exteriorLmMats = [];
+let lightmapInteriorBase = 2.25;
+let lightmapExteriorBase = 1.85;
 
 // ============================================================================
-// 7. LOAD BLENDER 4.5 PBR GLB ASSETS (ZERO WASM/DRACO!) & CART STACKING TEMPLATES
+// 5. LOAD UNIFIED BAKED-CYCLES GLB ASSETS & 52,000-GRAIN REAL RICE PBR MAPS
 // ============================================================================
 const gltfLoader = new GLTFLoader();
 const loadGLB = (url) => new Promise((resolve, reject) => gltfLoader.load(url, resolve, undefined, reject));
 
 let manifest = null;
 let pickupRoot = null;
-let pickupWheels = [];
-let pickupTailgate = null;
 let pickupTarpGroup = null;
-let pickupTarpRearFlap = null;
 let pickupTarpMats = [];
 let doorLeafL = null;
 let doorLeafR = null;
-let harvestSheaves = [];
-let loadingSacks = [];
-let qualitySeal = null;
 let heroSackGroups = [];
 let heroScoops = [];
 let closedVarTemplates = [];
-let orderSackPool = []; // Live stacked 3D cart sacks (1..10 indoor pallet, 11..34 outdoor pallet!)
+let orderSackPool = [];
 let orderSackGroup = new THREE.Group();
 scene.add(orderSackGroup);
 let abacusBeads = Array.from({ length: 5 }, () => new Array(5).fill(null));
 let clickableTargets = [];
 
-function upgradeGlassAndShadows(root) {
+function isExteriorArchMesh(name) {
+  return /^(BazaarLane|HojrehSidewalk|StreetCurb|BazaarWing|BazaarShutter|SideWing|Courtyard|Fac_|Facade_|Wall_.*Outer|Fence|LampPost|LampArm|LampCap|StreetPlanter|OrderPallet_Out|ExtSign_)/.test(name);
+}
+
+function upgradeGlassAndShadows(root, bakedLightMap = null) {
   const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  const lmMatCloneCache = new Map();
+
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.castShadow = true;
     obj.receiveShadow = true;
+
+    const wantsLM = Boolean(bakedLightMap && obj.userData?.kanduj_lightmapped === 1 && obj.geometry?.attributes?.uv1);
+    const isExt = isExteriorArchMesh(obj.name);
+
     if (obj.material) {
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      for (const m of mats) {
+      const upgraded = mats.map((origM) => {
+        let m = origM;
+        if (wantsLM) {
+          const cacheKey = `${origM.uuid}_${isExt ? 'ext' : 'int'}`;
+          if (lmMatCloneCache.has(cacheKey)) {
+            m = lmMatCloneCache.get(cacheKey);
+          } else {
+            m = origM.clone();
+            m.lightMap = bakedLightMap;
+            m.lightMapIntensity = isExt ? lightmapExteriorBase : lightmapInteriorBase;
+            m.envMapIntensity = Math.min(m.envMapIntensity ?? 1.0, isExt ? 0.22 : 0.28);
+            m.needsUpdate = true;
+            lmMatCloneCache.set(cacheKey, m);
+            if (isExt) exteriorLmMats.push(m);
+            else interiorLmMats.push(m);
+          }
+        }
         for (const k of ['map', 'emissiveMap', 'normalMap']) {
           if (m[k]) {
             m[k].anisotropy = maxAniso;
             m[k].needsUpdate = true;
           }
         }
-        // Keep deep velvet-matte emerald sign plates free of milky IBL specular glare so slogans stay razor-sharp!
         if (obj.name === 'EXT_SIGN_PANEL' || obj.name === 'INT_SIGN_SUB') {
           m.envMapIntensity = 0.12;
           m.roughness = 0.88;
           m.metalness = 0.0;
           m.needsUpdate = true;
         }
-      }
+        return m;
+      });
+      obj.material = Array.isArray(obj.material) ? upgraded : upgraded[0];
     }
+
     if (obj.name.startsWith('Glass_')) {
       obj.material = new THREE.MeshPhysicalMaterial({
         color: '#e3f1f7',
@@ -1211,7 +612,6 @@ function buildSackPinsAndSwitcher() {
 
   products.slice(0, 5).forEach((p, idx) => {
     const label = shortName(p, FALLBACK_PRODUCTS[idx]);
-    // 1) Floating 3D-projected clickable pin above each open burlap sack!
     const pin = document.createElement('button');
     pin.type = 'button';
     pin.className = 'sack-pin';
@@ -1222,7 +622,6 @@ function buildSackPinsAndSwitcher() {
     sackPinsLayer.appendChild(pin);
     sackPinEls.push(pin);
 
-    // 2) Mobile thumb quick-select chip right above bottom dock!
     if (mobileRiceBar) {
       const mchip = document.createElement('button');
       mchip.type = 'button';
@@ -1238,7 +637,9 @@ function buildSackPinsAndSwitcher() {
 async function fetchLiveBabolWeather() {
   try {
     const omUrl = 'https://api.open-meteo.com/v1/forecast?latitude=36.5513&longitude=52.6790&current=temperature_2m,relative_humidity_2m,is_day,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m&timezone=Asia%2FTehran';
-    const omRes = await fetch(omUrl, { cache: 'no-store' });
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 3500);
+    const omRes = await fetch(omUrl, { cache: 'no-store', signal: ctrl.signal }).finally(() => clearTimeout(tmr));
     if (omRes.ok) {
       const om = await omRes.json();
       const cur = om.current || {};
@@ -1268,7 +669,6 @@ async function fetchLiveBabolWeather() {
       return;
     }
   } catch {}
-  // Offline fallback: at minimum always honor true Asia/Tehran local hour (never show night at noon!)
   try {
     const hStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tehran', hour: 'numeric', hour12: false }).format(new Date());
     const hr = Number(hStr) || 12;
@@ -1284,13 +684,11 @@ function applyLiveWeatherSurfaceEffects() {
   const cond = String(liveWeather.condition || '');
   const needsTarp = rain > 0.05 || snow > 0.05 || ['rain', 'drizzle', 'storm', 'snow', 'sleet'].includes(cond);
 
-  waterUniforms.uRain.value = rain;
   babolRain.lines.visible = rain > 0.05 && snow <= 0.05;
   babolRain.mat.opacity = 0.22 + rain * 0.26;
   babolSnow.pts.visible = snow > 0.05;
   babolSnow.mat.opacity = 0.52 + snow * 0.38;
 
-  // Automatically equip waterproof canvas tarpaulin on pickup bed whenever Babol is rainy or snowy so rice stays dry!
   if (pickupTarpGroup) {
     pickupTarpGroup.visible = needsTarp;
   }
@@ -1308,12 +706,10 @@ function applyLiveWeatherSurfaceEffects() {
     rec.mat.needsUpdate = true;
   }
 
-  // Dampen outdoor brick plaza, country road & pickup paint roughness when Babol is rainy!
   for (const rec of wetExteriorMats) {
     rec.mat.roughness = Math.max(0.14, rec.baseRoughness - Math.max(rain, snow * 0.35) * 0.36);
   }
 
-  // Update tasteful minimal live Babol weather indicator in topbar brand subtitle
   if (weatherMetaEl) {
     const tPart = liveWeather.temp_c != null ? `${faNum(Math.round(liveWeather.temp_c))}°` : '';
     const parts = [liveWeather.city_fa || 'بابل', tPart, liveWeather.label_fa || ''].filter(Boolean);
@@ -1369,7 +765,7 @@ function drawDynamicPlaqueCanvas(idx) {
     c.height = 512;
     dynamicPlaqueCanvases[idx] = c;
     tex = new THREE.CanvasTexture(c);
-    tex.flipY = false; // glTF UV orientation: top-down matches Blender exported UV quad!
+    tex.flipY = false;
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
     dynamicPlaqueTextures[idx] = tex;
@@ -1378,7 +774,6 @@ function drawDynamicPlaqueCanvas(idx) {
   const ctx = c.getContext('2d');
   const W = c.width, H = c.height;
 
-  // Deep roasted walnut plaque background gradient
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, '#1f150d');
   bg.addColorStop(0.55, '#170f09');
@@ -1386,7 +781,6 @@ function drawDynamicPlaqueCanvas(idx) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Double aged-brass traditional bazaar border
   ctx.strokeStyle = '#d4aa54';
   ctx.lineWidth = 10;
   ctx.strokeRect(20, 20, W - 40, H - 40);
@@ -1394,18 +788,15 @@ function drawDynamicPlaqueCanvas(idx) {
   ctx.lineWidth = 3;
   ctx.strokeRect(36, 36, W - 72, H - 72);
 
-  // RTL Persian vector typography using live Vazirmatn font
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // 1) Dynamic Product Name
   const title = p.short || shortName(p, FALLBACK_PRODUCTS[idx % 5]);
   ctx.fillStyle = '#fff6e0';
   ctx.font = '700 92px Vazirmatn, Tahoma, sans-serif';
   ctx.fillText(title, W * 0.5, 148, W - 120);
 
-  // 2) Dynamic Subtitle / Festival / Out-of-Stock status
   let subText = p.region || p.pack || 'برداشت مستقیم شمال';
   let subColor = '#c8b288';
   if (!p.in_stock) {
@@ -1419,7 +810,6 @@ function drawDynamicPlaqueCanvas(idx) {
   ctx.font = '600 46px Vazirmatn, Tahoma, sans-serif';
   ctx.fillText(subText, W * 0.5, 250, W - 130);
 
-  // Subtle gold hairline divider
   ctx.strokeStyle = 'rgba(218, 176, 88, 0.35)';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -1427,7 +817,6 @@ function drawDynamicPlaqueCanvas(idx) {
   ctx.lineTo(W - 150, 304);
   ctx.stroke();
 
-  // 3) Dynamic Live Price (with festival strike-through support!)
   const priceText = `${faNum(p.price_rials)} ریال`;
   if (!p.in_stock) {
     ctx.fillStyle = '#d98c76';
@@ -1462,7 +851,6 @@ function syncDynamicProductDisplays() {
   for (let i = 0; i < Math.min(5, products.length); i++) {
     drawDynamicPlaqueCanvas(i);
     const p = products[i];
-    // Keep floating 3D sack pins in sync with live price & name!
     const pin = sackPinEls[i];
     if (pin && p) {
       const strong = pin.querySelector('strong');
@@ -1470,20 +858,17 @@ function syncDynamicProductDisplays() {
       if (strong) strong.textContent = p.short;
       if (span) span.textContent = p.in_stock ? `${faNum(p.price_rials)} ریال` : 'ناموجود';
     }
-    // Keep mobile quick-select chip names in sync!
     if (mobileRiceBar && mobileRiceBar.children[i] && p) {
       const sp = mobileRiceBar.children[i].querySelector('span');
       if (sp) sp.textContent = p.short;
     }
   }
-  // Keep raycast hover labels in sync!
   for (const t of clickableTargets) {
     if (t.kind === 'sack' && products[t.index]) {
       const p = products[t.index];
       t.label = `${cleanName(p)} — ${faNum(p.price_rials)} ریال`;
     }
   }
-  // Keep open drawer, cart totals & advanced catalog modal in sync!
   if (activeProductIdx >= 0 && products[activeProductIdx]) {
     const p = products[activeProductIdx];
     drawerName.textContent = cleanName(p);
@@ -1511,18 +896,16 @@ async function refreshLiveCatalogue() {
 }
 
 async function initWorld() {
-  const cyclesFirstReady = preloadOutdoorCyclesFrames();
-  loaderFill.style.width = '20%';
-  loaderStatus.textContent = 'در حال آماده‌سازی شالیزار و حجرهٔ کندوج...';
+  loaderFill.style.width = '18%';
+  loaderStatus.textContent = 'در حال آماده‌سازی سردر و حجرهٔ سنتی کندوج...';
 
-  // Fetch live Babol weather non-blocking in background so slow/blocked external weather API NEVER stalls startup!
+  // Fetch live Babol weather strictly non-blocking in background so external weather API NEVER stalls startup!
   fetchLiveBabolWeather().catch(() => {});
 
   try {
     const [mRes, cRes] = await Promise.all([
       fetch('./theme2_manifest.json'),
       Promise.resolve(null).catch(() => null),
-      cyclesFirstReady,
       document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
     ]);
     manifest = await mRes.json();
@@ -1537,62 +920,82 @@ async function initWorld() {
     console.warn('Catalogue fallback active:', err);
   }
 
-  // Reveal Point Zero Cycles paddy IMMEDIATELY (< 0.5s!) while 3D interactive Hojreh finishes loading quietly behind the outdoor film!
-  if (cinemaReadyFirst) {
-    drawOutdoorCyclesFrame(scrollSmooth, true);
-    loaderFill.style.width = '100%';
-    setTimeout(() => loaderEl.classList.add('is-done'), 180);
-  }
+  loaderFill.style.width = '40%';
+  loaderStatus.textContent = 'در حال بارگذاری نورپردازی Cycles، سردر حجره و کیسه‌های برنج...';
 
-  loaderFill.style.width = '42%';
-  loaderStatus.textContent = 'در حال بارگذاری شالیزار، کلبهٔ کندوج، درختان شمال و وانت...';
-  const [paddyGltf, pickupGltf, sacksGltf, hojrehGltf, treesGltf, sheafGltf] = await Promise.all([
-    loadGLB(manifest.models.paddy),
-    loadGLB(manifest.models.pickup),
-    loadGLB(manifest.models.sacks),
+  const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  const bt = manifest.baked_textures || {};
+
+  const [
+    hojrehGltf,
+    sacksGltf,
+    pickupGltf,
+    treesGltf,
+    hojrehLightMap,
+    riceAlbedoTex,
+    riceNormalTex,
+    riceRoughTex,
+  ] = await Promise.all([
     loadGLB(manifest.models.hojreh),
+    loadGLB(manifest.models.sacks),
+    loadGLB(manifest.models.pickup),
     manifest.models.trees ? loadGLB(manifest.models.trees) : Promise.resolve(null),
-    manifest.models.sheaf ? loadGLB(manifest.models.sheaf) : Promise.resolve(null),
+    loadTex(bt.hojreh_lightmap || './tex/hojreh_lightmap.webp').catch(() => null),
+    loadTex(bt.rice_albedo || './tex/rice_grains_albedo.webp').catch(() => null),
+    loadTex(bt.rice_normal || './tex/rice_grains_normal.webp').catch(() => null),
+    loadTex(bt.rice_rough || './tex/rice_grains_rough.webp').catch(() => null),
   ]);
 
-  loaderFill.style.width = '82%';
-  loaderStatus.textContent = 'در حال چیدمان کیسه‌های کنفی، گالری و چرتکهٔ حجره...';
+  loaderFill.style.width = '84%';
+  loaderStatus.textContent = 'در حال چیدمان کیسه‌های کنفی، دانه‌های برنج و چرتکهٔ حجره...';
+
+  if (hojrehLightMap) {
+    hojrehLightMap.flipY = false;
+    hojrehLightMap.channel = 1; // TEXCOORD_1 (UVMap_Light)
+    hojrehLightMap.colorSpace = THREE.SRGBColorSpace;
+    hojrehLightMap.anisotropy = maxAniso;
+    hojrehLightMap.needsUpdate = true;
+  }
+
+  if (riceAlbedoTex) {
+    riceAlbedoTex.flipY = false;
+    riceAlbedoTex.colorSpace = THREE.SRGBColorSpace;
+    riceAlbedoTex.wrapS = THREE.RepeatWrapping;
+    riceAlbedoTex.wrapT = THREE.RepeatWrapping;
+    riceAlbedoTex.anisotropy = maxAniso;
+  }
+  if (riceNormalTex) {
+    riceNormalTex.flipY = false;
+    riceNormalTex.wrapS = THREE.RepeatWrapping;
+    riceNormalTex.wrapT = THREE.RepeatWrapping;
+    riceNormalTex.anisotropy = maxAniso;
+  }
+  if (riceRoughTex) {
+    riceRoughTex.flipY = false;
+    riceRoughTex.wrapS = THREE.RepeatWrapping;
+    riceRoughTex.wrapT = THREE.RepeatWrapping;
+    riceRoughTex.anisotropy = maxAniso;
+  }
+
   if (treesGltf?.scene) mountPhotorealistic3DTrees(treesGltf.scene);
 
-  upgradeGlassAndShadows(paddyGltf.scene);
-  paddyGltf.scene.traverse((o) => {
-    if (!o.isMesh || !o.material) return;
-    if (/Sidewalk|BazaarLane|CountryRoad|StreetCurb|MeadowGround/.test(o.name)) {
-      const m = o.material;
+  // 1) Mount Baked-Cycles Hojreh + Courtyard + Side Brick Walls + Fence + Street Lamps
+  const hojreh = hojrehGltf.scene;
+  upgradeGlassAndShadows(hojreh, hojrehLightMap);
+  hojreh.traverse((o) => {
+    // Shift foreground left lamppost & fence end subtly outward so the 3/4 establishing view is 100% unobstructed!
+    if (/^Lamp(Post|Arm|Cap|Glass)_2$/.test(o.name)) {
+      o.position.x -= 2.05;
+    }
+    if (/^Fence(Post|RailA|RailB)_(7|8)$/.test(o.name)) {
+      o.visible = false;
+    }
+    if (o.isMesh && o.material && /Sidewalk|BazaarLane|StreetCurb|CourtyardGarden/.test(o.name)) {
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if (typeof m.roughness === 'number' && !wetExteriorMats.some((r) => r.mat === m)) {
         wetExteriorMats.push({ mat: m, baseRoughness: m.roughness });
       }
     }
-  });
-  scene.add(paddyGltf.scene);
-
-  pickupRoot = pickupGltf.scene;
-  upgradeGlassAndShadows(pickupRoot);
-  pickupRoot.position.set(...manifest.pickup.start_pos);
-  pickupRoot.traverse((o) => {
-    if (o.name.startsWith('WHEEL_')) pickupWheels.push(o);
-    if (o.name === 'TAILGATE') pickupTailgate = o;
-    if (o.name === 'PICKUP_TARP_GROUP') pickupTarpGroup = o;
-    if (o.name === 'PICKUP_TARP_REAR_FLAP') pickupTarpRearFlap = o;
-    if (o.isMesh && o.material && (o.name === 'Tarp_MainShell' || o.name === 'Tarp_RearFlap')) {
-      const m = o.material;
-      if (!pickupTarpMats.some((r) => r.mat === m)) {
-        pickupTarpMats.push({ mat: m, baseRoughness: m.roughness ?? 0.44, baseColor: m.color.clone() });
-      }
-    }
-  });
-  scene.add(pickupRoot);
-  applyLiveWeatherSurfaceEffects();
-  setInterval(fetchLiveBabolWeather, 900000);
-
-  const hojreh = hojrehGltf.scene;
-  upgradeGlassAndShadows(hojreh);
-  hojreh.traverse((o) => {
     if (o.name === 'DOOR_LEAF_L') doorLeafL = o;
     if (o.name === 'DOOR_LEAF_R') doorLeafR = o;
     const mBead = o.name.match(/^ABACUS_BEAD_(\d)_(\d)$/);
@@ -1628,8 +1031,29 @@ async function initWorld() {
   });
   scene.add(hojreh);
 
+  // 2) Mount Parked Blue Iranian Zamyad Pickup in the Courtyard (aligned 1:1 with baked Cycles ground shadow!)
+  pickupRoot = pickupGltf.scene;
+  upgradeGlassAndShadows(pickupRoot);
+  const pkPos = manifest.pickup?.parked_pos || [2.85, 0.0, -45.6];
+  const pkRot = manifest.pickup?.parked_rotY ?? -0.28;
+  pickupRoot.position.set(pkPos[0], pkPos[1], pkPos[2]);
+  pickupRoot.rotation.set(0, pkRot, 0);
+  pickupRoot.traverse((o) => {
+    if (o.name === 'PICKUP_TARP_GROUP') pickupTarpGroup = o;
+    if (o.isMesh && o.material && (o.name === 'Tarp_MainShell' || o.name === 'Tarp_RearFlap')) {
+      const m = o.material;
+      if (!pickupTarpMats.some((r) => r.mat === m)) {
+        pickupTarpMats.push({ mat: m, baseRoughness: m.roughness ?? 0.44, baseColor: m.color.clone() });
+      }
+    }
+  });
+  scene.add(pickupRoot);
+  applyLiveWeatherSurfaceEffects();
+  setInterval(fetchLiveBabolWeather, 900000);
+
+  // 3) Extract Sack Templates & Upgrade ALL 5 Open Rice Mounds with our 52,000-Kernel Cycles-Baked 3D Rice PBR!
   const openTemplates = [];
-  let closedTpl = null, sheafTpl = null, sealTpl = null;
+  let closedTpl = null;
   sacksGltf.scene.traverse((o) => {
     const mOpen = o.name.match(/^OPEN_SACK_(\d)$/);
     if (mOpen) openTemplates[Number(mOpen[1])] = o;
@@ -1642,9 +1066,33 @@ async function initWorld() {
       o.material.map = drawDynamicPlaqueCanvas(li);
       o.material.needsUpdate = true;
     }
+    const mRice = o.name.match(/^OpenSackRice_(\d)$/);
+    if (mRice && o.isMesh && riceAlbedoTex && riceNormalTex) {
+      const ri = Number(mRice[1]) % RICE_VARIETY_OPTICS.length;
+      const opt = RICE_VARIETY_OPTICS[ri];
+      const mapC = riceAlbedoTex.clone();
+      mapC.needsUpdate = true;
+      mapC.repeat.set(opt.repeat, opt.repeat);
+      const nrmC = riceNormalTex.clone();
+      nrmC.needsUpdate = true;
+      nrmC.repeat.set(opt.repeat, opt.repeat);
+      const rghC = riceRoughTex ? riceRoughTex.clone() : null;
+      if (rghC) {
+        rghC.needsUpdate = true;
+        rghC.repeat.set(opt.repeat, opt.repeat);
+      }
+      o.material = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(opt.tint),
+        map: mapC,
+        normalMap: nrmC,
+        normalScale: new THREE.Vector2(opt.normalScale, opt.normalScale),
+        roughnessMap: rghC || null,
+        roughness: rghC ? 0.92 : 0.48,
+        metalness: 0.0,
+        envMapIntensity: 0.36,
+      });
+    }
     if (o.name === 'CLOSED_SACK') closedTpl = o;
-    if (o.name === 'RICE_SHEAF') sheafTpl = o;
-    if (o.name === 'KANDUJ_SEAL') sealTpl = o;
   });
 
   const cloneClean = (tpl) => {
@@ -1656,193 +1104,21 @@ async function initWorld() {
     return c;
   };
 
-  // TRUE_PHOTOREAL_SHEAF_KOOPA_V5: Photo-accurate Mazandaran Koopa (Photo 1) + Peaked Field Stook (Photo 2) + Long Weeping Bundles (Photos 1-4)!
-  let sheafStalkMesh = null;
-  let sheafPanicleMesh = null;
-  let koopaTpl = null;
-  if (sheafGltf?.scene) {
-    sheafGltf.scene.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      const m = o.material.clone();
-      m.metalness = 0.0;
-      if (o.name.includes('Panicles')) {
-        m.alphaTest = 0.34;
-        m.transparent = false;
-        m.side = THREE.DoubleSide;
-        m.roughness = 0.74;
-        m.envMapIntensity = 0.94;
-        if (m.map) {
-          m.map.anisotropy = 8;
-          m.map.colorSpace = THREE.SRGBColorSpace;
-        }
-        if (m.normalMap) m.normalMap.anisotropy = 8;
-        // Preserve smooth outward spherical botanical normals on BOTH sides so shadowed backfaces never crush to dark brown!
-        m.onBeforeCompile = (shader) => {
-          shader.fragmentShader = shader.fragmentShader.replace(
-            'normal = normal * faceDirection;',
-            '// preserve spherical golden rice panicle crown normal on both sides',
-          );
-        };
-        m.customProgramCacheKey = () => 'kanduj_sheaf_panicles_v5';
-        o.material = m;
-        if (o.name === 'Sheaf_Panicles') sheafPanicleMesh = o;
-      } else {
-        m.roughness = o.name.includes('Wall') ? 0.92 : 0.86;
-        m.envMapIntensity = 0.74;
-        if (m.map) {
-          m.map.anisotropy = 8;
-          m.map.colorSpace = THREE.SRGBColorSpace;
-        }
-        if (m.normalMap) m.normalMap.anisotropy = 8;
-        o.material = m;
-        if (o.name === 'Sheaf_Stalks') sheafStalkMesh = o;
-      }
-    });
-    sheafTpl = sheafGltf.scene.getObjectByName('RICE_SHEAF') || sheafGltf.scene;
-    koopaTpl = sheafGltf.scene.getObjectByName('RICE_KOOPA') || null;
-  }
-
-  // A) Chapter 3: Authentic Mazandaran Harvest Scene (100% faithful to real northern Iran harvest photos!):
-  //    1) Left & Right framing: 2 authentic layered Mazandaran "کوپا" stacks (Photo 1 — horizontal cut-straw wall + 18 real draped crown sheaves!)
-  //    2) Propped bundles: 3 real hand-bound sheaves ("درز") leaning naturally beside the Koopa walls
-  //    3) Foreground harvested berm: 9 long weeping bundles ("درز / چینگاله", Photos 2-4) in 3 natural criss-crossed drying piles
-  if (koopaTpl) {
-    const koopaSpecs = [
-      { x: -3.48, y: 0.04, z: -15.42, ry: 0.42, sc: 0.96, order: 0.06 },
-      { x:  4.06, y: 0.04, z: -15.72, ry: 2.85, sc: 0.78, order: 0.76 },
+  // Load 6 stitched 10kg burlap sacks neatly seated inside the parked pickup's wooden slat bed
+  if (closedTpl && pickupRoot) {
+    const bedLocalSlots = [
+      [-0.42, 0.67, 0.55], [0.00, 0.67, 0.55], [0.42, 0.67, 0.55],
+      [-0.42, 0.67, 1.25], [0.00, 0.67, 1.25], [0.42, 0.67, 1.25],
     ];
-    for (const kp of koopaSpecs) {
-      const kObj = cloneClean(koopaTpl);
-      kObj.position.set(kp.x, kp.y, kp.z);
-      kObj.rotation.set(0, kp.ry, 0);
-      kObj.scale.setScalar(0.001);
-      scene.add(kObj);
-      harvestSheaves.push({ obj: kObj, order: kp.order, targetScale: kp.sc });
-    }
-  }
-
-  const sheafInstanceSpecs = [];
-  const _axisX = new THREE.Vector3(1, 0, 0);
-  const _axisY = new THREE.Vector3(0, 1, 0);
-  const _axisZ = new THREE.Vector3(0, 0, 1);
-
-  // 3 sheaves leaning cleanly OUTSIDE against the Koopa shoulders (full tied waist + weeping golden crown clearly visible!)
-  const proppedSpecs = [
-    { x: -2.28, y: 0.08, z: -15.02, yaw:  1.95, leanZ: -0.18, sc: 1.00, order: 0.14 },
-    { x: -2.44, y: 0.08, z: -14.62, yaw:  1.45, leanZ: -0.20, sc: 0.96, order: 0.18 },
-    { x:  3.16, y: 0.08, z: -15.22, yaw: -1.65, leanZ: -0.20, sc: 0.96, order: 0.72 },
-  ];
-  for (const pr of proppedSpecs) {
-    const q = new THREE.Quaternion().setFromAxisAngle(_axisY, pr.yaw)
-      .multiply(new THREE.Quaternion().setFromAxisAngle(_axisZ, pr.leanZ));
-    sheafInstanceSpecs.push({
-      pos: new THREE.Vector3(pr.x, pr.y, pr.z),
-      quat: q,
-      targetScale: pr.sc,
-      order: pr.order,
+    bedLocalSlots.forEach((bpos, idx) => {
+      const sack = cloneClean(closedTpl);
+      sack.position.set(bpos[0], bpos[1], bpos[2]);
+      sack.rotation.set(0, 0.12 * (idx % 2 === 0 ? 1 : -1), 0);
+      pickupRoot.add(sack);
     });
   }
 
-  // 9 long weeping horizontal bundles ("درز / چینگاله") laid naturally across the harvested edge (Photos 2, 3, 4)
-  // Composed via qYaw * qLay * qRoll with sin(roll) < 0 so plumes drape gently sideways-down by gravity (zero upward hooks, zero clipping!)
-  const lyingBundles = [
-    // Left foreground pair (slightly fanned so each tied waist & cascading golden ear reads crisply!)
-    { x: -1.98, y: 0.23, z: -14.80, pitch: 1.48, yaw:  1.25, roll: Math.PI + 0.16, sc: 1.02, order: 0.24 },
-    { x: -1.12, y: 0.23, z: -15.02, pitch: 1.47, yaw: -1.38, roll: -0.16,          sc: 1.00, order: 0.30 },
-    { x: -1.78, y: 0.36, z: -14.70, pitch: 1.43, yaw:  1.62, roll: Math.PI + 0.18, sc: 0.97, order: 0.36 },
-    // Center hero foreground drying pile (authentic criss-crossed windrow bundles)
-    { x: -0.34, y: 0.23, z: -14.62, pitch: 1.48, yaw:  1.18, roll: Math.PI + 0.16, sc: 1.03, order: 0.42 },
-    { x:  0.86, y: 0.23, z: -14.90, pitch: 1.47, yaw: -1.30, roll: -0.16,          sc: 1.02, order: 0.48 },
-    { x:  0.64, y: 0.36, z: -14.54, pitch: 1.42, yaw: -1.66, roll: -0.20,          sc: 0.98, order: 0.54 },
-    // Right foreground pair (beside peaked stook)
-    { x:  2.82, y: 0.23, z: -14.84, pitch: 1.48, yaw: -1.28, roll: -0.16,          sc: 1.02, order: 0.60 },
-    { x:  1.88, y: 0.23, z: -15.10, pitch: 1.47, yaw:  1.38, roll: Math.PI + 0.16, sc: 1.00, order: 0.64 },
-    { x:  2.68, y: 0.36, z: -14.80, pitch: 1.43, yaw: -1.58, roll: -0.20,          sc: 0.97, order: 0.68 },
-  ];
-  for (const b of lyingBundles) {
-    const qYaw = new THREE.Quaternion().setFromAxisAngle(_axisY, b.yaw);
-    const qLay = new THREE.Quaternion().setFromAxisAngle(_axisX, b.pitch);
-    const qRoll = new THREE.Quaternion().setFromAxisAngle(_axisY, b.roll);
-    const q = qYaw.multiply(qLay).multiply(qRoll);
-    sheafInstanceSpecs.push({
-      pos: new THREE.Vector3(b.x, b.y, b.z),
-      quat: q,
-      targetScale: b.sc,
-      order: b.order,
-    });
-  }
-
-  if (sheafStalkMesh && sheafPanicleMesh) {
-    const count = sheafInstanceSpecs.length;
-    const strawInst = new THREE.InstancedMesh(sheafStalkMesh.geometry, sheafStalkMesh.material, count);
-    const grainInst = new THREE.InstancedMesh(sheafPanicleMesh.geometry, sheafPanicleMesh.material, count);
-    strawInst.castShadow = true;
-    strawInst.receiveShadow = true;
-    strawInst.frustumCulled = false;
-    grainInst.castShadow = true;
-    grainInst.receiveShadow = true;
-    grainInst.frustumCulled = false;
-
-    const initM = new THREE.Matrix4();
-    const tinyScale = new THREE.Vector3(0.001, 0.001, 0.001);
-    sheafInstanceSpecs.forEach((sp, idx) => {
-      initM.compose(sp.pos, sp.quat, tinyScale);
-      strawInst.setMatrixAt(idx, initM);
-      grainInst.setMatrixAt(idx, initM);
-      harvestSheaves.push({
-        inst: { strawInst, grainInst },
-        idx,
-        pos: sp.pos,
-        quat: sp.quat,
-        order: sp.order,
-        targetScale: sp.targetScale,
-        lastScale: -1,
-      });
-    });
-    strawInst.instanceMatrix.needsUpdate = true;
-    grainInst.instanceMatrix.needsUpdate = true;
-    scene.add(strawInst, grainInst);
-  } else if (sheafTpl) {
-    sheafInstanceSpecs.forEach((sp) => {
-      const sh = cloneClean(sheafTpl);
-      sh.position.copy(sp.pos);
-      sh.quaternion.copy(sp.quat);
-      sh.scale.setScalar(0.001);
-      scene.add(sh);
-      harvestSheaves.push({ obj: sh, order: sp.order, targetScale: sp.targetScale });
-    });
-  }
-
-  // B) Chapter 4: Inspected Open Burlap Sack + Golden Direct-Purchase Seal
-  const scaleSack = cloneClean(openTemplates[0]);
-  scaleSack.position.set(...manifest.pavilion_purchase.scale_sack_pos);
-  scaleSack.scale.setScalar(1.12);
-  scene.add(scaleSack);
-
-  qualitySeal = cloneClean(sealTpl);
-  qualitySeal.position.set(...manifest.pavilion_purchase.seal_target);
-  qualitySeal.scale.setScalar(0.001);
-  scene.add(qualitySeal);
-
-  // C) Chapters 4 & 5: 6 Plump Stitched 10kg Sacks on dock -> Blue Pickup Bed
-  const bedLocalSlots = [
-    [-0.42, 0.67,  0.55], [0.00, 0.67,  0.55], [0.42, 0.67,  0.55],
-    [-0.42, 0.67,  1.25], [0.00, 0.67,  1.25], [0.42, 0.67,  1.25],
-  ];
-  manifest.pavilion_purchase.dock_sacks.forEach((dpos, idx) => {
-    const sack = cloneClean(closedTpl);
-    sack.position.set(...dpos);
-    sack.rotation.y = (idx % 2 === 0 ? 0.25 : -0.35);
-    scene.add(sack);
-    loadingSacks.push({
-      obj: sack,
-      dockPos: new THREE.Vector3(...dpos),
-      bedLocal: new THREE.Vector3(...bedLocalSlots[idx]),
-      attached: false,
-    });
-  });
-
-  // D) Chapter 6: 6 Open Burlap Sacks behind the Hojreh storefront windows
+  // 4) 6 Open Burlap Sacks behind the Hojreh storefront glass display windows
   for (const ws of manifest.window_open_sacks) {
     const s = cloneClean(openTemplates[ws.index % openTemplates.length]);
     s.position.set(...ws.pos);
@@ -1850,24 +1126,19 @@ async function initWorld() {
     s.scale.setScalar(1.06);
     scene.add(s);
   }
-  for (const px of [-2.68, 2.68]) {
-    const wsh = cloneClean(sheafTpl);
-    wsh.position.set(px, 0.96, -51.66);
-    wsh.rotation.y = px < 0 ? 0.38 : Math.PI - 0.38;
-    wsh.scale.setScalar(0.75);
-    scene.add(wsh);
+
+  // 5) 26 Stitched 10kg Warehouse Sacks on recessed Qazaqi brick shelves
+  if (closedTpl) {
+    manifest.warehouse_shelf_sacks.forEach((pos, idx) => {
+      const s = cloneClean(closedTpl);
+      s.position.set(...pos);
+      s.rotation.y = idx < 18 ? (Math.PI * 0.5 + (idx % 3 - 1) * 0.12) : ((idx % 2 - 0.5) * 0.16);
+      s.scale.setScalar(0.92);
+      scene.add(s);
+    });
   }
 
-  // E) Chapter 7: 26 Stitched 10kg Warehouse Sacks on recessed Qazaqi brick shelves
-  manifest.warehouse_shelf_sacks.forEach((pos, idx) => {
-    const s = cloneClean(closedTpl);
-    s.position.set(...pos);
-    s.rotation.y = idx < 18 ? (Math.PI * 0.5 + (idx % 3 - 1) * 0.12) : ((idx % 2 - 0.5) * 0.16);
-    s.scale.setScalar(0.92);
-    scene.add(s);
-  });
-
-  // F) Chapter 7: 5 HERO INTERACTIVE OPEN BURLAP RICE SACKS
+  // 6) 5 HERO INTERACTIVE OPEN BURLAP RICE SACKS on the Walnut Display Bench
   manifest.hero_sack_slots.forEach((slot, idx) => {
     const s = cloneClean(openTemplates[idx]);
     s.position.set(...slot.pos);
@@ -1876,8 +1147,7 @@ async function initWorld() {
     scene.add(s);
     heroSackGroups.push(s);
 
-    // Subtle grounding shadow pad under each burlap sack on the walnut bench!
-    addGroundShadow(slot.pos[0], slot.pos[1] + 0.008, slot.pos[2], 0.34, 0.34, 0.55);
+    addGroundShadow(slot.pos[0], slot.pos[1] + 0.008, slot.pos[2], 0.34, 0.34, 0.45);
 
     let scoop = null;
     s.traverse((child) => {
@@ -1902,33 +1172,35 @@ async function initWorld() {
   buildSackPinsAndSwitcher();
   readVsCartIntoState();
   syncDynamicProductDisplays();
-  // Auto-sync live prices/names/stock from vansales backend every 30s & on tab focus!
   setInterval(refreshLiveCatalogue, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshLiveCatalogue();
   });
-  await cyclesFirstReady;
-  drawOutdoorCyclesFrame(scrollSmooth, true);
+
+  // Render first 3/4 establishing frame immediately before fading curtain
+  updateAtmosphere(scrollSmooth);
+  updateStoryChoreography(scrollSmooth, 0);
+  sampleCameraSpline(scrollSmooth, camPosTmp, camTgtTmp);
+  camera.position.copy(camPosTmp);
+  controls.target.copy(camTgtTmp);
+  camera.lookAt(camTgtTmp);
+  renderer.render(scene, camera);
+
   loaderFill.style.width = '100%';
-  setTimeout(() => loaderEl.classList.add('is-done'), 320);
+  setTimeout(() => loaderEl.classList.add('is-done'), 240);
   window.__KANDUJ_THEME2_READY__ = true;
 }
 
 // ============================================================================
-// 8. 7-CHAPTER SMOOTH CATMULL-ROM SCROLL CAMERA (ENDS FRAMING ALL 5 SACKS!)
+// 6. SMOOTH 3/4 COURTYARD CORNER -> OPEN DOORS -> 5 RICE SACKS CAMERA SPLINE
 // ============================================================================
 const CAM_KEYS = [
-  { t: 0.00, pos: new THREE.Vector3(-1.80, 2.35,  11.80), tgt: new THREE.Vector3( 1.80, 0.85,  -3.50) }, // Ch1 Sunrise paddy
-  { t: 0.12, pos: new THREE.Vector3( 0.55, 1.50,   6.00), tgt: new THREE.Vector3( 2.20, 0.65,  -5.50) }, // Ch1 Planting ripples
-  { t: 0.24, pos: new THREE.Vector3(-2.10, 2.05,   1.20), tgt: new THREE.Vector3( 2.40, 1.10,  -8.50) }, // Ch2 Golden growth
-  { t: 0.37, pos: new THREE.Vector3(-0.65, 2.20,  -7.60), tgt: new THREE.Vector3( 0.60, 0.95, -14.80) }, // Ch3 Harvest sheaves
-  { t: 0.52, pos: new THREE.Vector3(-1.25, 1.62, -16.15), tgt: new THREE.Vector3(-2.15, 0.86, -19.45) }, // Ch4 Direct Purchase & Seal
-  { t: 0.63, pos: new THREE.Vector3( 0.25, 2.15, -15.55), tgt: new THREE.Vector3( 1.05, 1.08, -19.90) }, // Ch5a Sacks loading
-  { t: 0.74, pos: new THREE.Vector3(-2.55, 2.25, -30.20), tgt: new THREE.Vector3( 2.05, 1.10, -34.20) }, // Ch5b Pickup drive
-  { t: 0.84, pos: new THREE.Vector3(-1.35, 2.05, -42.40), tgt: new THREE.Vector3( 0.15, 2.02, -51.00) }, // Ch6 Storefront facade
-  { t: 0.91, pos: new THREE.Vector3( 0.00, 1.74, -48.30), tgt: new THREE.Vector3( 0.00, 1.48, -56.00) }, // Ch7a Opening doors
-  { t: 0.955,pos: new THREE.Vector3( 1.25, 1.80, -52.50), tgt: new THREE.Vector3(-0.90, 1.12, -56.20) }, // Ch7b Sweeping into Hojreh
-  { t: 1.00, pos: new THREE.Vector3( 2.68, 1.90, -55.65), tgt: new THREE.Vector3(-2.10, 0.78, -55.65) }, // Ch7c ALL 5 SACKS + FLAT ORDER PALLET BESIDE THEM!
+  { t: 0.00, pos: new THREE.Vector3(-3.45, 2.02, -42.05), tgt: new THREE.Vector3( 0.48, 1.94, -50.60) }, // Unobstructed 3/4 Side Courtyard + Pickup + Brick Wings + Open Doors
+  { t: 0.30, pos: new THREE.Vector3(-1.75, 1.94, -44.85), tgt: new THREE.Vector3( 0.16, 1.96, -51.40) }, // Diagonal sweep keeping full brass KANDUJ sign framed!
+  { t: 0.54, pos: new THREE.Vector3(-0.24, 1.80, -48.10), tgt: new THREE.Vector3( 0.00, 1.66, -55.00) }, // Aligning straight with wide-open glowing doorway
+  { t: 0.76, pos: new THREE.Vector3( 0.24, 1.76, -51.70), tgt: new THREE.Vector3(-0.48, 1.32, -56.40) }, // Gliding inside onto Persian carpet
+  { t: 0.90, pos: new THREE.Vector3( 1.68, 1.84, -54.20), tgt: new THREE.Vector3(-1.58, 0.94, -55.90) }, // Sweeping toward walnut rice bench
+  { t: 1.00, pos: new THREE.Vector3( 2.68, 1.90, -55.65), tgt: new THREE.Vector3(-2.10, 0.78, -55.65) }, // Exact CAM_SACKS interactive arrival!
 ];
 
 function sampleCameraSpline(t, outPos, outTgt) {
@@ -1956,7 +1228,7 @@ let inShopInteractive = false;
 let manualCamGoal = null;
 let lastChapterIdx = -1;
 
-// REAL-TIME BABOL, MAZANDARAN ATMOSPHERE ENGINE (honors true local time of day + live rain/cloud cover!)
+// REAL-TIME BABOL ATMOSPHERE HARMONIZED WITH BAKED CYCLES LIGHTMAP
 const ATMO_TMP = {
   bg: new THREE.Color(),
   fog: new THREE.Color(),
@@ -1969,114 +1241,31 @@ const ATMO_TMP = {
 function getLiveAtmosphereTarget() {
   const phase = liveWeather.phase || (liveWeather.is_day ? 'day' : 'night');
   const rain = clamp01(Number(liveWeather.rain_intensity || 0));
-  const clouds = clamp01(Number(liveWeather.cloud_cover ?? 50) / 100);
+  const clouds = clamp01(Number(liveWeather.cloud_cover ?? 55) / 100);
   const foggy = liveWeather.condition === 'fog';
+  const snow = clamp01(Number(liveWeather.snow_intensity || 0)) || (liveWeather.condition === 'snow' ? 0.8 : 0);
 
   if (phase === 'night') {
-    return {
-      bg: rain > 0.1 ? '#1e2430' : '#1b2130',
-      fog: rain > 0.1 ? '#222835' : '#1f2533',
-      fogD: 0.011 + rain * 0.004,
-      sun: '#9eb6db',
-      sunI: 0.45,
-      pano: '#444b5e',
-      hemiSky: '#3b4a68',
-      hemiGnd: '#1b221a',
-      hemiI: 0.58,
-      extLantern: 7.4,
-      headlight: 10.5,
-      waterSky: '#3a465c',
-    };
+    return { bg: '#1c2230', fog: '#202634', fogD: 0.011, sun: '#9eb6db', sunI: 0.30, pano: '#444b5e', hemiSky: '#3b4a68', hemiGnd: '#1b221a', hemiI: 0.34, extLantern: 4.8, intLmMul: 1.04, extLmMul: 0.38 };
   }
   if (phase === 'dawn' || phase === 'golden') {
-    return {
-      bg: rain > 0.1 ? '#a8a6aa' : '#ddb58e',
-      fog: rain > 0.1 ? '#b2b1b5' : '#d8b490',
-      fogD: 0.0115 + rain * 0.0035,
-      sun: rain > 0.1 ? '#dce0e6' : '#ffca80',
-      sunI: rain > 0.1 ? 1.35 : 2.05,
-      pano: rain > 0.1 ? '#bdc2ca' : '#ffe0bc',
-      hemiSky: rain > 0.1 ? '#c8ced6' : '#ffdcb2',
-      hemiGnd: '#36412d',
-      hemiI: 0.98,
-      extLantern: 3.8,
-      headlight: 4.5,
-      waterSky: rain > 0.1 ? '#b2bac2' : '#f5d0a8',
-    };
+    return { bg: '#ddb892', fog: '#d7b694', fogD: 0.010, sun: '#ffcf88', sunI: 1.50, pano: '#ffe4c4', hemiSky: '#ffdfb8', hemiGnd: '#36412d', hemiI: 0.52, extLantern: 2.6, intLmMul: 1.02, extLmMul: 0.88 };
   }
-  // TRUE DAYTIME IN BABOL (07:00..16:30): NEVER dark night!
-  const snow = clamp01(Number(liveWeather.snow_intensity || 0)) || (liveWeather.condition === 'snow' ? 0.8 : 0);
   if (snow > 0.05) {
-    // Crisp Luminous Winter Snowy Mazandaran Daytime
-    return {
-      bg: '#cad6df',
-      fog: '#d5e0e8',
-      fogD: 0.0155 + snow * 0.003,
-      sun: '#eef5fb',
-      sunI: 1.55,
-      pano: '#dde7ef',
-      hemiSky: '#e8f1f8',
-      hemiGnd: '#6b7578',
-      hemiI: 1.32,
-      extLantern: 3.0,
-      headlight: 4.2,
-      waterSky: '#cbd7e0',
-    };
+    return { bg: '#cad6df', fog: '#d5e0e8', fogD: 0.014, sun: '#eef5fb', sunI: 1.20, pano: '#dde7ef', hemiSky: '#e8f1f8', hemiGnd: '#6b7578', hemiI: 0.68, extLantern: 2.2, intLmMul: 1.00, extLmMul: 0.78 };
   }
   if (rain > 0.05) {
-    // Rainy / Drizzling Caspian Daytime (luminous cool silver overcast sky + crisp mountain mist!)
-    return {
-      bg: '#b6c3cc',
-      fog: '#c1cdd5',
-      fogD: 0.0135 + rain * 0.003,
-      sun: '#e6eff6',
-      sunI: 1.65 - rain * 0.22,
-      pano: '#cfdbe3',
-      hemiSky: '#dfeaf2',
-      hemiGnd: '#3c4b39',
-      hemiI: 1.24,
-      extLantern: 2.4,
-      headlight: 3.4,
-      waterSky: '#bcc9d2',
-    };
+    return { bg: '#b6c3cc', fog: '#c1cdd5', fogD: 0.0125, sun: '#e6eff6', sunI: 1.18, pano: '#cfdbe3', hemiSky: '#dfeaf2', hemiGnd: '#3c4b39', hemiI: 0.64, extLantern: 2.2, intLmMul: 1.02, extLmMul: 0.74 };
   }
   if (foggy || clouds >= 0.72) {
-    // Overcast / Misty Mazandaran Daytime
-    return {
-      bg: '#c7d3d9',
-      fog: '#d0dbe0',
-      fogD: foggy ? 0.018 : 0.0115,
-      sun: '#eef3f5',
-      sunI: 1.95,
-      pano: '#dde7eb',
-      hemiSky: '#e4eef4',
-      hemiGnd: '#3a4a34',
-      hemiI: 1.16,
-      extLantern: 1.2,
-      headlight: 0.0,
-      waterSky: '#cdd9df',
-    };
+    return { bg: '#c8d3d8', fog: '#d2dbd8', fogD: foggy ? 0.015 : 0.0095, sun: '#f5ead6', sunI: 1.40, pano: '#e3eae9', hemiSky: '#e4eef4', hemiGnd: '#3a4a34', hemiI: 0.58, extLantern: 1.6, intLmMul: 1.00, extLmMul: 0.88 };
   }
-  // Clear / Partly Cloudy Sunny Mazandaran Daytime
-  return {
-    bg: '#bdd5e5',
-    fog: '#cee0dc',
-    fogD: 0.0082,
-    sun: '#fff4d6',
-    sunI: 2.52,
-    pano: '#ffffff',
-    hemiSky: '#e6f2ff',
-    hemiGnd: '#3b4f2e',
-    hemiI: 1.05,
-    extLantern: 0.5,
-    headlight: 0.0,
-    waterSky: '#d4e8f5',
-  };
+  return { bg: '#c2d7e5', fog: '#d2e0dc', fogD: 0.0075, sun: '#fff1d2', sunI: 1.62, pano: '#ffffff', hemiSky: '#e6f2ff', hemiGnd: '#3b4f2e', hemiI: 0.54, extLantern: 1.3, intLmMul: 1.00, extLmMul: 0.96 };
 }
 
 function updateAtmosphere(p) {
   const t = getLiveAtmosphereTarget();
-  const indoorBlend = smoothstep(0.88, 0.98, p);
+  const indoorBlend = smoothstep(0.60, 0.88, p);
 
   ATMO_TMP.bg.set(t.bg);
   ATMO_TMP.fog.set(t.fog);
@@ -2085,26 +1274,22 @@ function updateAtmosphere(p) {
   ATMO_TMP.hemiSky.set(t.hemiSky);
   ATMO_TMP.hemiGnd.set(t.hemiGnd);
 
-  // Keep true Babol sky OUTSIDE (p <= 0.88) and ease fog density only once sheltered indoors!
   scene.background.copy(ATMO_TMP.bg);
   scene.fog.color.copy(ATMO_TMP.fog);
-  scene.fog.density = THREE.MathUtils.lerp(t.fogD, 0.0022, indoorBlend);
+  scene.fog.density = THREE.MathUtils.lerp(t.fogD, 0.0018, indoorBlend);
   sunLight.color.copy(ATMO_TMP.sun);
-  sunLight.intensity = THREE.MathUtils.lerp(t.sunI, Math.min(t.sunI, 0.55), indoorBlend);
+  sunLight.intensity = THREE.MathUtils.lerp(t.sunI, Math.min(t.sunI, 0.42), indoorBlend);
   hemiLight.color.copy(ATMO_TMP.hemiSky);
-  // Sync paddy stalks & drooping golden rice panicles with live Babol sky + PMREM-like night visibility floor!
-  const isNightPhase = t.sunI < 1.1;
-  const sunLum = isNightPhase ? 0.68 : Math.min(1.62, sunLight.intensity * 0.68);
-  const ambLum = isNightPhase ? 0.52 : Math.min(1.20, hemiLight.intensity * 0.88);
-  riceUniforms.uSunCol.value.copy(ATMO_TMP.sun).lerp(new THREE.Color('#ffeed0'), isNightPhase ? 0.50 : 0.12).multiplyScalar(sunLum);
-  riceUniforms.uAmbCol.value.copy(ATMO_TMP.hemiSky).lerp(new THREE.Color('#bfd0e0'), isNightPhase ? 0.40 : 0.10).multiplyScalar(ambLum);
   hemiLight.groundColor.copy(ATMO_TMP.hemiGnd);
-  hemiLight.intensity = THREE.MathUtils.lerp(t.hemiI, 0.72, indoorBlend);
+  hemiLight.intensity = THREE.MathUtils.lerp(t.hemiI, 0.34, indoorBlend);
   skyCylMat.color.copy(ATMO_TMP.pano);
   skyCapMat.color.copy(ATMO_TMP.bg);
-  waterUniforms.uSkyColor.value.set(t.waterSky);
   for (const el of extLanternLights) el.intensity = t.extLantern;
-  for (const sl of extSignLamps) sl.intensity = Math.max(1.5, Math.min(3.0, t.extLantern * 0.95));
+  for (const sl of extSignLamps) sl.intensity = Math.max(1.2, Math.min(2.6, t.extLantern * 0.9));
+  const intLm = lightmapInteriorBase * t.intLmMul;
+  const extLm = lightmapExteriorBase * t.extLmMul;
+  for (const m of interiorLmMats) m.lightMapIntensity = intLm;
+  for (const m of exteriorLmMats) m.lightMapIntensity = extLm;
 }
 
 function updateBabolRain(dt) {
@@ -2120,22 +1305,16 @@ function updateBabolRain(dt) {
     const nowT = performance.now() * 0.0014;
     for (let i = 0; i < SNOW_MAX_FLAKES; i++) {
       const idx = i * 3;
-      if (i >= activeFlakes) {
-        sarr[idx + 1] = -99;
-        continue;
-      }
+      if (i >= activeFlakes) { sarr[idx + 1] = -99; continue; }
       const f = snowFlakes[i];
       f.y -= f.speed * (0.75 + snow * 0.35) * dt;
       f.x += (windDrift + Math.sin(nowT + f.sway) * 0.45) * dt;
       if (f.y < 0.05) {
-        f.y = 10.2 + Math.random() * 2.5;
-        const camZ = Math.max(-44, Math.min(10, camera.position.z));
-        f.z = Math.min(14.5, Math.max(-50.75, camZ + (Math.random() - 0.65) * 32));
-        f.x = camera.position.x + (Math.random() - 0.5) * 24;
+        f.y = 9.5 + Math.random() * 2.5;
+        f.z = -34.0 - Math.random() * 16.75;
+        f.x = (Math.random() - 0.5) * 18;
       }
-      sarr[idx + 0] = f.x;
-      sarr[idx + 1] = f.y;
-      sarr[idx + 2] = f.z;
+      sarr[idx + 0] = f.x; sarr[idx + 1] = f.y; sarr[idx + 2] = f.z;
     }
     babolSnow.geom.attributes.position.needsUpdate = true;
     return;
@@ -2150,141 +1329,29 @@ function updateBabolRain(dt) {
   const activeDrops = Math.floor(RAIN_MAX_DROPS * (0.35 + rain * 0.65));
   const windDrift = ((liveWeather.wind_kmh || 8) / 18) * 0.16;
   const arr = babolRain.geom.attributes.position.array;
-
   for (let i = 0; i < RAIN_MAX_DROPS; i++) {
     const idx = i * 6;
-    if (i >= activeDrops) {
-      arr[idx + 1] = -99; arr[idx + 4] = -99;
-      continue;
-    }
+    if (i >= activeDrops) { arr[idx + 1] = -99; arr[idx + 4] = -99; continue; }
     const d = rainDrops[i];
     d.y -= d.speed * (0.78 + rain * 0.35) * dt;
     d.x += windDrift * d.speed * dt * 0.25;
     if (d.y < 0.05) {
-      d.y = 10.5 + Math.random() * 2.5;
-      // Keep raindrops concentrated around active exterior camera zone, strictly OUTSIDE Hojreh (Z >= -50.75)!
-      const camZ = Math.max(-44, Math.min(10, camera.position.z));
-      d.z = Math.min(14.5, Math.max(-50.75, camZ + (Math.random() - 0.65) * 32));
-      d.x = camera.position.x + (Math.random() - 0.5) * 24;
+      d.y = 9.8 + Math.random() * 2.5;
+      d.z = -34.0 - Math.random() * 16.75;
+      d.x = (Math.random() - 0.5) * 18;
     }
-    arr[idx + 0] = d.x;
-    arr[idx + 1] = d.y;
-    arr[idx + 2] = d.z;
-    arr[idx + 3] = d.x - windDrift * d.len;
-    arr[idx + 4] = d.y + d.len;
-    arr[idx + 5] = d.z;
+    arr[idx + 0] = d.x; arr[idx + 1] = d.y; arr[idx + 2] = d.z;
+    arr[idx + 3] = d.x - windDrift * d.len; arr[idx + 4] = d.y + d.len; arr[idx + 5] = d.z;
   }
   babolRain.geom.attributes.position.needsUpdate = true;
 }
 
-const _sheafMat = new THREE.Matrix4();
-const _sheafScaleVec = new THREE.Vector3();
-
-function updateStoryChoreography(p, time) {
-  const plantP = smoothstep(0.01, 0.14, p);
-  riceUniforms.uPlant.value = plantP;
-  waterUniforms.uPlantProg.value = plantP;
-  waterUniforms.uTime.value = time;
-  riceUniforms.uTime.value = time;
-
-  const growP = smoothstep(0.14, 0.30, p);
-  riceUniforms.uGrow.value = growP;
-  waterUniforms.uWaterAlpha.value = (1.0 - smoothstep(0.16, 0.28, p)) * 0.94;
-
-  const harvP = smoothstep(0.30, 0.43, p);
-  riceUniforms.uHarvest.value = harvP;
-  let sheavesDirty = false;
-  let sheafInstRef = null;
-  for (const sh of harvestSheaves) {
-    const s = Math.max(0.001, smoothstep(0.30 + sh.order * 0.05, 0.34 + sh.order * 0.05, p) * (sh.targetScale || 1.0));
-    if (sh.inst) {
-      if (Math.abs(s - sh.lastScale) > 0.0005) {
-        _sheafScaleVec.setScalar(s);
-        _sheafMat.compose(sh.pos, sh.quat, _sheafScaleVec);
-        sh.inst.strawInst.setMatrixAt(sh.idx, _sheafMat);
-        sh.inst.grainInst.setMatrixAt(sh.idx, _sheafMat);
-        sh.lastScale = s;
-        sheavesDirty = true;
-        sheafInstRef = sh.inst;
-      }
-    } else if (sh.obj) {
-      sh.obj.scale.setScalar(s);
-    }
-  }
-  if (sheavesDirty && sheafInstRef) {
-    sheafInstRef.strawInst.instanceMatrix.needsUpdate = true;
-    sheafInstRef.grainInst.instanceMatrix.needsUpdate = true;
-  }
-
-  if (qualitySeal && manifest) {
-    const sealAppear = smoothstep(0.47, 0.51, p);
-    const sealStamp = smoothstep(0.51, 0.56, p);
-    const target = manifest.pavilion_purchase.seal_target;
-    qualitySeal.scale.setScalar(Math.max(0.001, sealAppear * 1.15));
-    qualitySeal.position.set(target[0], target[1] + (1.0 - sealStamp) * 0.42, target[2] + (1.0 - sealStamp) * 0.55);
-    qualitySeal.rotation.y = (1.0 - sealStamp) * 0.55;
-  }
-
-  if (pickupRoot && manifest) {
-    const driveP = smoothstep(0.67, 0.81, p);
-    const startP = manifest.pickup.start_pos;
-    const endP = manifest.pickup.end_pos;
-    const curX = THREE.MathUtils.lerp(startP[0], endP[0], smoothstep(0.60, 1.0, driveP));
-    const curZ = THREE.MathUtils.lerp(startP[2], endP[2], driveP);
-    const bob = driveP > 0.01 && driveP < 0.99 ? Math.sin(time * 18) * 0.012 : 0;
-    pickupRoot.position.set(curX, bob, curZ);
-    const steerYaw = Math.sin(driveP * Math.PI) * -0.06 + smoothstep(0.82, 1.0, driveP) * -0.14;
-    pickupRoot.rotation.y = steerYaw;
-
-    // Ground contact shadow moves right beneath the pickup!
-    pickupShadow.position.set(curX, 0.04, curZ);
-    pickupShadow.rotation.z = -steerYaw;
-
-    const dist = Math.hypot(curX - startP[0], curZ - startP[2]);
-    const wheelRot = -dist / manifest.pickup.wheel_radius;
-    for (const w of pickupWheels) w.rotation.x = wheelRot;
-
-    const hlOn = smoothstep(0.65, 0.69, p) * (1.0 - smoothstep(0.88, 0.94, p));
-    const hlMax = getLiveAtmosphereTarget().headlight;
-    truckHeadlight.intensity = hlOn * hlMax;
-    truckHeadlight.position.set(curX, 1.15, curZ - 2.9);
-
-    if (pickupTailgate) {
-      const openFrac = smoothstep(0.57, 0.60, p) * (1.0 - smoothstep(0.655, 0.675, p));
-      pickupTailgate.rotation.x = openFrac * Math.PI * 0.48;
-      // Lift the rear waterproof canvas flap cleanly upward during loading, then lash shut during drive & parking!
-      if (pickupTarpRearFlap) {
-        pickupTarpRearFlap.rotation.x = -openFrac * 1.48;
-      }
-    }
-
-    loadingSacks.forEach((ls, idx) => {
-      const tStart = 0.595 + idx * 0.009;
-      const tEnd = tStart + 0.025;
-      const u = smoothstep(tStart, tEnd, p);
-      if (u >= 0.999) {
-        if (!ls.attached) {
-          pickupRoot.add(ls.obj);
-          ls.obj.position.copy(ls.bedLocal);
-          ls.obj.rotation.set(0, 0.12 * (idx % 2 === 0 ? 1 : -1), 0);
-          ls.attached = true;
-        }
-      } else {
-        if (ls.attached) {
-          scene.add(ls.obj);
-          ls.attached = false;
-        }
-        const worldBed = ls.bedLocal.clone().applyMatrix4(pickupRoot.matrixWorld);
-        const arcH = pickupTarpGroup && pickupTarpGroup.visible ? 0.36 : 1.15;
-        ls.obj.position.lerpVectors(ls.dockPos, worldBed, u);
-        ls.obj.position.y += Math.sin(u * Math.PI) * arcH;
-      }
-    });
-  }
-
-  const doorOpen = smoothstep(0.87, 0.94, p);
-  if (doorLeafL) doorLeafL.rotation.y =  doorOpen * 1.44;
-  if (doorLeafR) doorLeafR.rotation.y = -doorOpen * 1.44;
+function updateStoryChoreography(p) {
+  // Walnut double doors start wide-inviting (~80 deg) showing the Persian carpet & glowing Hojreh interior from Frame 0,
+  // and open smoothly all the way flush (~104 deg) as you walk up toward the doorway!
+  const doorAngle = THREE.MathUtils.lerp(1.40, 1.80, smoothstep(0.05, 0.46, p));
+  if (doorLeafL) doorLeafL.rotation.y =  doorAngle;
+  if (doorLeafR) doorLeafR.rotation.y = -doorAngle;
 
   let chIdx = 0;
   for (let i = 0; i < CHAPTERS.length; i++) {
@@ -2295,10 +1362,10 @@ function updateStoryChoreography(p, time) {
     railDots.forEach((d, idx) => d.classList.toggle('is-active', idx === chIdx));
   }
   if (scrollPrompt) {
-    scrollPrompt.classList.toggle('is-hidden', p >= 0.035);
+    scrollPrompt.classList.toggle('is-hidden', p >= 0.045);
   }
 
-  const shouldBeInteractive = p >= 0.97;
+  const shouldBeInteractive = p >= 0.94;
   if (shouldBeInteractive !== inShopInteractive) {
     inShopInteractive = shouldBeInteractive;
     controls.enabled = inShopInteractive;
@@ -2326,7 +1393,7 @@ function updateStoryChoreography(p, time) {
 }
 
 // ============================================================================
-// 9. SCROLL, STATION GLIDE, SMART ZOOM-OUT & QA HOOKS
+// 7. SCROLL, STATION GLIDE, SMART ZOOM-OUT & QA HOOKS
 // ============================================================================
 function getScrollFraction() {
   const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -2335,7 +1402,7 @@ function getScrollFraction() {
 
 window.addEventListener('scroll', () => {
   scrollTarget = getScrollFraction();
-  if (scrollTarget < 0.95) manualCamGoal = null;
+  if (scrollTarget < 0.92) manualCamGoal = null;
 }, { passive: true });
 
 function scrollToFraction(frac, instant = false) {
@@ -2354,12 +1421,14 @@ function getResponsiveCamPreset(camKey) {
   const tgt = new THREE.Vector3(...base.target);
   if (isMobileView()) {
     if (camKey === 'CAM_SACKS') {
-      // Balanced portrait framing: sacks & flat-sack pallet sit crisp in middle-upper golden zone (zero empty rug wasteland!)
       pos.set(2.95, 1.56, -55.85);
       tgt.set(-2.10, 0.92, -55.85);
     } else if (camKey === 'CAM_COUNTER') {
       pos.set(0.15, 1.66, -55.60);
       tgt.set(0.08, 1.05, -59.05);
+    } else if (camKey === 'CAM_STOREFRONT') {
+      pos.set(-4.35, 2.15, -39.60);
+      tgt.set(0.45, 1.85, -50.60);
     } else if (camKey === 'CAM_OUTDOOR_STACK') {
       pos.set(-0.65, 1.78, -43.40);
       tgt.set(-1.95, 0.96, -49.10);
@@ -2373,8 +1442,6 @@ function getResponsiveCamPreset(camKey) {
   return { pos, tgt };
 }
 
-// Per-station safe orbit angle & zoom bounds so interior rotation feels calm & effortless and NEVER hits walls or doors!
-// Arrow keys inside the shop cycle STRICTLY among the 4 INDOOR stations (never accidentally exiting outside to storefront!)
 const INDOOR_STATION_ORDER = ['CAM_INTERIOR', 'CAM_SACKS', 'CAM_GALLERY', 'CAM_COUNTER'];
 function applyStationOrbitLimits(camKey, focusDist = null) {
   if (focusDist !== null) {
@@ -2389,12 +1456,12 @@ function applyStationOrbitLimits(camKey, focusDist = null) {
   switch (camKey) {
     case 'CAM_STOREFRONT':
     case 'CAM_OUTDOOR_STACK':
-      controls.minAzimuthAngle = -Math.PI * 0.24;
-      controls.maxAzimuthAngle =  Math.PI * 0.24;
-      controls.minPolarAngle = Math.PI * 0.33;
+      controls.minAzimuthAngle = -Math.PI * 0.34;
+      controls.maxAzimuthAngle =  Math.PI * 0.30;
+      controls.minPolarAngle = Math.PI * 0.32;
       controls.maxPolarAngle = Math.PI * 0.52;
-      controls.minDistance = 3.8;
-      controls.maxDistance = 8.4;
+      controls.minDistance = 4.2;
+      controls.maxDistance = 12.5;
       break;
     case 'CAM_INTERIOR':
       controls.minAzimuthAngle = -Math.PI * 0.14;
@@ -2446,13 +1513,12 @@ function goToStation(camKey, openCart = false) {
   }
 }
 
-// Calibrated, Calm Wheel Pacing across the 7-Chapter Journey + Smart Zoom-Out inside Hojreh!
+// Smooth Wheel Navigation: scrolling wheel FORWARD (deltaY < 0) moves FORWARD into the Hojreh!
 let wheelTargetY = null;
 window.addEventListener('wheel', (e) => {
   if (!catalogModal.classList.contains('is-hidden')) return;
   if (e.target && e.target.closest && e.target.closest('.drawer, .frame-modal')) return;
   if (inShopInteractive) {
-    // Inside Hojreh: NEVER let stray wheel scrolls (e.g. over sack pins or dock) yank the user back outside!
     if (activeProductIdx >= 0 && e.deltaY > 24 && performance.now() > userZoomedOutCooldown) {
       e.preventDefault();
       userZoomedOutCooldown = performance.now() + 650;
@@ -2462,11 +1528,10 @@ window.addEventListener('wheel', (e) => {
     }
     return;
   }
-  // During 7-chapter journey: scrolling wheel FORWARD (deltaY < 0) moves FORWARD into the 3D scene!
   if (Math.abs(e.deltaY) > 0) {
     e.preventDefault();
     const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const step = Math.max(-125, Math.min(125, -e.deltaY * 0.48));
+    const step = Math.max(-115, Math.min(115, -e.deltaY * 0.44));
     if (wheelTargetY === null || Math.abs(wheelTargetY - window.scrollY) > 260) {
       wheelTargetY = window.scrollY;
     }
@@ -2476,7 +1541,6 @@ window.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
-// Complete Arrow-Key Navigation (Journey Forward/Backward + Hojreh Stations + Rice Varieties!)
 const heldKeys = new Set();
 function isTypingInField(target) {
   return Boolean(target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable));
@@ -2489,7 +1553,6 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
-  // 1) Inside Hojreh Interactive Mode
   if (inShopInteractive) {
     if (e.key === 'Escape') {
       if (activeProductIdx >= 0) goToStation('CAM_SACKS');
@@ -2497,60 +1560,44 @@ window.addEventListener('keydown', (e) => {
       return;
     }
     if (activeProductIdx >= 0) {
-      // Visual screen order of the 5 sacks from LEFT to RIGHT is 0 -> 1 -> 2 -> 3 -> 4!
-      // So ArrowRight moves visually RIGHT (+1) and ArrowLeft moves visually LEFT (-1)!
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        const dir = e.key === 'ArrowRight' ? 1 : -1;
-        openProductDrawer((activeProductIdx + dir + 5) % 5);
+        openProductDrawer((activeProductIdx + (e.key === 'ArrowRight' ? 1 : -1) + 5) % 5);
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault();
         goToStation('CAM_SACKS');
       }
       return;
     }
-    // Exploring inside Hojreh: ArrowRight moves visually RIGHT, ArrowLeft moves visually LEFT strictly among INDOOR stations!
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       const curIdx = INDOOR_STATION_ORDER.indexOf(activeCamStation);
-      const baseIdx = curIdx >= 0 ? curIdx : 1; // if user clicked CAM_STOREFRONT manually, bring cleanly inside to CAM_SACKS
-      const delta = e.key === 'ArrowLeft' ? 1 : -1; // RTL dock: index 0 (نمای کل) is rightmost indoor, index 3 (میز و چرتکه) is leftmost
-      const nextIdx = (baseIdx + delta + INDOOR_STATION_ORDER.length) % INDOOR_STATION_ORDER.length;
-      goToStation(INDOOR_STATION_ORDER[nextIdx]);
+      const baseIdx = curIdx >= 0 ? curIdx : 1;
+      const delta = e.key === 'ArrowLeft' ? 1 : -1;
+      goToStation(INDOOR_STATION_ORDER[(baseIdx + delta + INDOOR_STATION_ORDER.length) % INDOOR_STATION_ORDER.length]);
       return;
     }
-    // ArrowDown steps smoothly back toward the front interior overview (STAYS INSIDE the shop — NEVER exits outside!)
     if (e.key === 'ArrowDown' || e.key === 'PageDown') {
       e.preventDefault();
-      if (activeCamStation === 'CAM_COUNTER' || activeCamStation === 'CAM_GALLERY') {
-        goToStation('CAM_SACKS');
-      } else if (activeCamStation === 'CAM_SACKS') {
-        goToStation('CAM_INTERIOR');
-      }
+      if (activeCamStation === 'CAM_COUNTER' || activeCamStation === 'CAM_GALLERY') goToStation('CAM_SACKS');
+      else if (activeCamStation === 'CAM_SACKS') goToStation('CAM_INTERIOR');
       return;
     }
-    // ArrowUp steps smoothly deeper inside the shop (NEVER exits outside!)
     if (e.key === 'ArrowUp' || e.key === 'PageUp') {
       e.preventDefault();
-      if (activeCamStation === 'CAM_STOREFRONT' || activeCamStation === 'CAM_OUTDOOR_STACK' || activeCamStation === 'CAM_INTERIOR') {
-        goToStation('CAM_SACKS');
-      } else if (activeCamStation === 'CAM_SACKS' || activeCamStation === 'CAM_GALLERY') {
-        goToStation('CAM_COUNTER');
-      }
+      if (activeCamStation === 'CAM_STOREFRONT' || activeCamStation === 'CAM_OUTDOOR_STACK' || activeCamStation === 'CAM_INTERIOR') goToStation('CAM_SACKS');
+      else if (activeCamStation === 'CAM_SACKS' || activeCamStation === 'CAM_GALLERY') goToStation('CAM_COUNTER');
       return;
     }
     return;
   }
 
-  // 2) During the 7-Chapter 3D Walkthrough Journey:
-  //    ArrowUp / ArrowRight = WALK FORWARD (into paddy -> road -> Hojreh!)
-  //    ArrowDown / ArrowLeft = WALK BACKWARD (out of Hojreh -> road -> paddy!)
   if (['ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'PageUp', 'PageDown'].includes(e.key)) {
     e.preventDefault();
     heldKeys.add(e.key);
     if (!e.repeat) {
       const forward = (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'PageUp');
-      const tapStep = (e.key === 'PageUp' || e.key === 'PageDown') ? 0.14 : 0.032;
+      const tapStep = (e.key === 'PageUp' || e.key === 'PageDown') ? 0.22 : 0.055;
       const nextFrac = clamp01(scrollTarget + (forward ? tapStep : -tapStep));
       const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const nextTop = Math.round(nextFrac * maxY);
@@ -2561,17 +1608,21 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('keyup', (e) => {
-  heldKeys.delete(e.key);
-});
+window.addEventListener('keyup', (e) => heldKeys.delete(e.key));
 window.addEventListener('blur', () => heldKeys.clear());
 
-// Deterministic QA Verification Hooks
+// Deterministic QA Verification & Live Calibration Hooks
+window.__KANDUJ_TUNE_LIGHTMAP__ = (intVal, extVal = null) => {
+  lightmapInteriorBase = Number(intVal) || 2.25;
+  if (extVal !== null) lightmapExteriorBase = Number(extVal);
+  updateAtmosphere(scrollSmooth);
+  renderer.render(scene, camera);
+};
 window.__KANDUJ_SET_SCROLL__ = (frac) => {
   manualCamGoal = null;
   scrollToFraction(frac, true);
   updateAtmosphere(scrollSmooth);
-  updateStoryChoreography(scrollSmooth, 2.5);
+  updateStoryChoreography(scrollSmooth);
   const p = new THREE.Vector3(), t = new THREE.Vector3();
   sampleCameraSpline(scrollSmooth, p, t);
   camera.position.copy(p);
@@ -2580,8 +1631,7 @@ window.__KANDUJ_SET_SCROLL__ = (frac) => {
   controls.update();
   updateBabolRain(0.03);
   updateSackPinsProjection();
-  const opaqueCinema = drawOutdoorCyclesFrame(scrollSmooth, true);
-  if (!opaqueCinema) renderer.render(scene, camera);
+  renderer.render(scene, camera);
 };
 window.__KANDUJ_GO_CAM__ = (camName) => {
   window.__KANDUJ_SET_SCROLL__(1.0);
@@ -2599,6 +1649,7 @@ window.__KANDUJ_GO_CAM__ = (camName) => {
     dockBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === camName));
     updateBabolRain(0.03);
     updateSackPinsProjection();
+    renderer.render(scene, camera);
   }
 };
 window.__KANDUJ_SET_CAM__ = (pos, tgt) => {
@@ -2626,6 +1677,7 @@ window.__KANDUJ_OPEN_SACK__ = (idx) => {
     controls.update();
     manualCamGoal = null;
     updateSackPinsProjection();
+    renderer.render(scene, camera);
   }
 };
 window.__KANDUJ_ADD_BAG__ = (idx) => adjustCart(idx, 1);
@@ -2683,7 +1735,6 @@ btnReplay.addEventListener('click', () => {
   manualCamGoal = null;
   scrollToFraction(0.0);
 });
-
 dockBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const camKey = btn.dataset.cam;
@@ -2692,7 +1743,7 @@ dockBtns.forEach((btn) => {
 });
 
 // ============================================================================
-// 10. INTERACTIVE RAYCASTING, DRAWER, 3D PINS, ABACUS & ADVANCED CATALOG
+// 8. INTERACTIVE RAYCASTING, DRAWER, 3D PINS, ABACUS & ADVANCED CATALOG
 // ============================================================================
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -2772,13 +1823,9 @@ function openProductDrawer(idx) {
   renderDrawerQty();
   productDrawer.classList.remove('is-hidden');
 
-  // SMART SIMULTANEOUS RICE + LIVE FLAT-SACK CART STACK FRAMING!
-  // Keeps BOTH the selected open rice sack (with neighbors) AND the live flat-lying cart order pallet
-  // clearly visible at the exact same time while adding/removing bags!
   const slot = manifest.hero_sack_slots[idx % 5];
   const palletZ = manifest.indoor_pallet_center ? manifest.indoor_pallet_center[2] : -57.76;
   if (isMobileView()) {
-    // Center the SELECTED rice sack directly in the upper half above the compact bottom-sheet drawer!
     const focusZ = idx === 4 ? (slot.pos[2] * 0.72 + palletZ * 0.28) : slot.pos[2];
     focusedCamDist = 2.65;
     manualCamGoal = {
@@ -2792,7 +1839,6 @@ function openProductDrawer(idx) {
     const camDist = Math.max(3.35, Math.min(4.85, span * 1.02));
     focusedCamDist = camDist;
     const centerRight = (zMax + zMin) * 0.5;
-    // Offset target slightly left (+Z) to leave clean 27% space for the left frosted drawer!
     const tgtZ = centerRight + camDist * 0.20;
     manualCamGoal = {
       pos: new THREE.Vector3(-2.10 + camDist, 1.78, tgtZ),
@@ -2833,16 +1879,11 @@ function openCartDrawer() {
   }
 }
 
-// ---- REAL BIDIRECTIONAL LIVE CART SYNC WITH VANSALES (`localStorage['vs-cart']`) ----
 function readVsCartIntoState() {
   cartQty.clear();
   cartOrderQueue = [];
   let saved = {};
-  try {
-    saved = JSON.parse(localStorage.getItem(VS_CART_KEY) || '{}') || {};
-  } catch {
-    saved = {};
-  }
+  try { saved = JSON.parse(localStorage.getItem(VS_CART_KEY) || '{}') || {}; } catch { saved = {}; }
   products.forEach((p, idx) => {
     const line = saved[String(p.id)];
     const n = Math.max(0, Math.min(30, Number(line?.n || 0)));
@@ -2855,11 +1896,7 @@ function readVsCartIntoState() {
 
 function writeVsCart() {
   let lines = {};
-  try {
-    lines = JSON.parse(localStorage.getItem(VS_CART_KEY) || '{}') || {};
-  } catch {
-    lines = {};
-  }
+  try { lines = JSON.parse(localStorage.getItem(VS_CART_KEY) || '{}') || {}; } catch { lines = {}; }
   products.forEach((p, idx) => {
     const n = cartQty.get(idx) || 0;
     const id = String(p.id);
@@ -2877,9 +1914,7 @@ function writeVsCart() {
       };
     }
   });
-  try {
-    localStorage.setItem(VS_CART_KEY, JSON.stringify(lines));
-  } catch {}
+  try { localStorage.setItem(VS_CART_KEY, JSON.stringify(lines)); } catch {}
 }
 
 window.addEventListener('storage', (e) => {
@@ -2891,7 +1926,6 @@ window.addEventListener('storage', (e) => {
   }
 });
 
-// ---- LIVE 3D COLOR-CODED ORDER SACK STACKING (1..10 INDOOR PALLET, 11..34 OUTDOOR PALLET!) ----
 function syncOrderSacks3D() {
   if (!manifest || !closedVarTemplates.length) return;
   const inSlots = manifest.indoor_order_slots || [];
@@ -2899,17 +1933,14 @@ function syncOrderSacks3D() {
   const maxVisual = inSlots.length + outSlots.length;
   const desired = cartOrderQueue.slice(0, maxVisual);
 
-  // Check if existing pool already matches prefix to preserve settled sacks and animate ONLY newly added ones!
   let matchLen = 0;
   while (matchLen < orderSackPool.length && matchLen < desired.length && orderSackPool[matchLen].varIdx === desired[matchLen]) {
     matchLen++;
   }
-  // Remove divergent tail meshes cleanly
   while (orderSackPool.length > matchLen) {
     const popped = orderSackPool.pop();
     orderSackGroup.remove(popped.obj);
   }
-  // Spawn newly added sacks matching that exact rice variety's burlap color, ribbon & Persian label!
   for (let i = matchLen; i < desired.length; i++) {
     const varIdx = desired[i] % closedVarTemplates.length;
     const tpl = closedVarTemplates[varIdx] || closedVarTemplates[0];
@@ -2981,10 +2012,8 @@ function updateCartUI() {
   cartBadge.textContent = faNum(totalBags);
   cartTotalEl.textContent = `${faNum(totalRials)} ریال`;
 
-  // Silently sync physical 3D flat sacks (1..10 right beside rice varieties, 11+ organically outside — zero nagging UI!)
   syncOrderSacks3D();
 
-  // Sync live bag-count micro-badges onto 3D floating pins & mobile quick-select bar!
   sackPinEls.forEach((pin, idx) => {
     const existing = pin.querySelector('em');
     const q = cartQty.get(idx) || 0;
@@ -3015,7 +2044,6 @@ function updateCartUI() {
   }
 }
 
-// ---- SCALABLE ADVANCED CATALOG MODAL ("خرید پیشرفته و همهٔ برنج‌ها") ----
 function openCatalogModal() {
   renderCatalogGrid();
   catalogModal.classList.remove('is-hidden');
@@ -3026,18 +2054,13 @@ function closeCatalogModal() {
   controls.enabled = inShopInteractive;
 }
 function renderCatalogGrid() {
-  // Hide search/filter bar automatically when catalog has <= 6 varieties (re-enables cleanly if expanded later!)
   const showControls = products.length > 6;
   if (catalogControlsEl) catalogControlsEl.classList.toggle('is-hidden', !showControls);
 
   const q = showControls ? catalogQuery.trim() : '';
   let list = products.map((p, idx) => ({ p, idx }));
-  if (showControls && catalogFilter !== 'all') {
-    list = list.filter(({ p }) => p.category === catalogFilter);
-  }
-  if (q) {
-    list = list.filter(({ p }) => `${p.name} ${p.region || ''} ${p.aroma || ''} ${p.texture || ''} ${p.note || ''}`.includes(q));
-  }
+  if (showControls && catalogFilter !== 'all') list = list.filter(({ p }) => p.category === catalogFilter);
+  if (q) list = list.filter(({ p }) => `${p.name} ${p.region || ''} ${p.aroma || ''} ${p.texture || ''} ${p.note || ''}`.includes(q));
   if (showControls && catalogOrder === 'price-asc') list.sort((a, b) => a.p.price_rials - b.p.price_rials);
   else if (showControls && catalogOrder === 'price-desc') list.sort((a, b) => b.p.price_rials - a.p.price_rials);
 
@@ -3096,7 +2119,6 @@ function renderCatalogGrid() {
   }
 }
 
-// Project 3D sack tops to crisp clickable HTML pins (zero noisy pallet/overflow callouts!)
 const projVec = new THREE.Vector3();
 function updateSackPinsProjection() {
   if (!inShopInteractive || !manifest || !sackPinEls.length) {
@@ -3132,7 +2154,6 @@ function updateSackPinsProjection() {
   }
 }
 
-// Button listeners
 drawerBackOverview.addEventListener('click', () => goToStation('CAM_SACKS'));
 drawerClose.addEventListener('click', () => closeAllDrawers(true));
 drawerPrev.addEventListener('click', () => openProductDrawer((activeProductIdx + 4) % 5));
@@ -3161,7 +2182,6 @@ catalogFilters.forEach((btn) => {
   });
 });
 
-// Mobile & Tablet Touch Swipe Gestures (horizontal swipe switches rice varieties; swipe-down closes drawer!)
 let touchStartX = 0, touchStartY = 0;
 function bindSwipeNav(el, allowDownClose = false) {
   el.addEventListener('touchstart', (e) => {
@@ -3185,7 +2205,6 @@ function bindSwipeNav(el, allowDownClose = false) {
 bindSwipeNav(productDrawer, true);
 bindSwipeNav(canvas, false);
 
-// Pointer raycast hover & click inside the 3D Hojreh
 let pointerDownPos = { x: 0, y: 0 };
 canvas.addEventListener('pointerdown', (e) => {
   pointerDownPos = { x: e.clientX, y: e.clientY };
@@ -3205,7 +2224,6 @@ canvas.addEventListener('pointermove', (e) => {
     const target = clickableTargets.find((t) => t.mesh === hits[0].object);
     if (target) {
       canvas.style.cursor = 'pointer';
-      // Don't double-clutter with hover tooltip when floating sack pins are already visible
       if (target.kind !== 'sack' || sackPinsLayer.classList.contains('is-hidden')) {
         hoverTip.textContent = target.label;
         hoverTip.style.left = `${e.clientX}px`;
@@ -3235,13 +2253,12 @@ canvas.addEventListener('pointerup', (e) => {
     if (!target) return;
     if (target.kind === 'sack') openProductDrawer(target.index);
     else if (target.kind === 'frame') openStoryFrame(target.index);
-    else if (target.kind === 'counter') openCartDrawer();
-    else if (target.kind === 'outdoor_pallet') openCartDrawer();
+    else if (target.kind === 'counter' || target.kind === 'outdoor_pallet') openCartDrawer();
   }
 });
 
 // ============================================================================
-// 11. MAIN 60 FPS RENDER LOOP
+// 9. MAIN 60 FPS RENDER LOOP
 // ============================================================================
 const clock = new THREE.Clock();
 const camPosTmp = new THREE.Vector3();
@@ -3252,14 +2269,12 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta());
   const elapsed = clock.elapsedTime;
 
-  // Continuous smooth arrow-key gliding during the 7-chapter 3D journey:
-  // ArrowUp / ArrowRight = WALK FORWARD (+), ArrowDown / ArrowLeft = WALK BACKWARD (-)
   if (!inShopInteractive && heldKeys.size > 0 && catalogModal.classList.contains('is-hidden')) {
     const goFwd = heldKeys.has('ArrowUp') || heldKeys.has('ArrowRight') || heldKeys.has('PageUp');
     const goBack = heldKeys.has('ArrowDown') || heldKeys.has('ArrowLeft') || heldKeys.has('PageDown');
     const dir = (goFwd ? 1 : 0) - (goBack ? 1 : 0);
     if (dir !== 0) {
-      const nextFrac = clamp01(scrollTarget + dir * dt * 0.085);
+      const nextFrac = clamp01(scrollTarget + dir * dt * 0.20);
       const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const nextTop = Math.round(nextFrac * maxY);
       wheelTargetY = nextTop;
@@ -3268,24 +2283,17 @@ function animate() {
     }
   }
 
-  // Silky Steadicam scroll inertia (calm, controlled pacing — never jumpy!)
-  scrollSmooth = THREE.MathUtils.lerp(scrollSmooth, scrollTarget, Math.min(1, dt * 4.0));
+  scrollSmooth = THREE.MathUtils.lerp(scrollSmooth, scrollTarget, Math.min(1, dt * 4.4));
   updateAtmosphere(scrollSmooth);
-  updateStoryChoreography(scrollSmooth, elapsed);
+  updateStoryChoreography(scrollSmooth);
   updateBabolRain(dt);
 
-  // Follow camera along exterior world with razor-sharp real-time directional sun shadows!
-  const sunFocusZ = Math.max(-50, Math.min(8, camera.position.z - 6));
-  sunLight.target.position.set(0, 0, sunFocusZ);
-  sunLight.position.set(16, 18, sunFocusZ + 12);
-
-  // Subtle living breeze sway on true 3D instanced Northern Iranian trees (4 draw calls total!)
   for (const grp of instancedTreeGroups) {
     const { barkInst, leafInst, entries } = grp;
     for (let i = 0; i < entries.length; i++) {
       const e = entries[i];
-      const swayZ = Math.sin(elapsed * 0.72 + e.phase) * 0.011;
-      const swayX = Math.cos(elapsed * 0.56 + e.phase * 1.3) * 0.006;
+      const swayZ = Math.sin(elapsed * 0.72 + e.phase) * 0.010;
+      const swayX = Math.cos(elapsed * 0.56 + e.phase * 1.3) * 0.005;
       _treeDummy.position.set(e.x, e.y, e.z);
       _treeDummy.rotation.set(swayX, e.rotY, swayZ);
       _treeDummy.scale.set(e.sx, e.sy, e.sz);
@@ -3297,17 +2305,15 @@ function animate() {
     leafInst.instanceMatrix.needsUpdate = true;
   }
 
-  // Smooth organic drop-in settling animation for newly stacked 3D cart sacks!
   for (const item of orderSackPool) {
     if (Math.abs(item.obj.position.y - item.targetY) > 0.002) {
       item.obj.position.y = THREE.MathUtils.lerp(item.obj.position.y, item.targetY, Math.min(1, dt * 11));
     }
   }
 
-  motes.position.y = Math.sin(elapsed * 0.45) * 0.15;
-  motes.position.x = Math.cos(elapsed * 0.30) * 0.25;
+  motes.position.y = Math.sin(elapsed * 0.45) * 0.12;
+  motes.position.x = Math.cos(elapsed * 0.30) * 0.20;
 
-  // Gentle scoop lift on hovered or active burlap sack
   heroScoops.forEach((sc, idx) => {
     if (!sc) return;
     const lifted = (idx === hoveredSackIdx || idx === activeProductIdx) ? 1 : 0;
@@ -3315,22 +2321,20 @@ function animate() {
     sc.rotation.x = THREE.MathUtils.lerp(sc.rotation.x, sc.userData.baseRotX - lifted * 0.24, Math.min(1, dt * 8));
   });
 
-  // Live Interactive 25-Bead Abacus Sync (counts up to 5 beads per variety row)
   for (let r = 0; r < 5; r++) {
     const activeCount = Math.min(5, cartQty.get(r) || 0);
     for (let c = 0; c < 5; c++) {
       const bead = abacusBeads[r][c];
       if (!bead) continue;
-      const isCounted = c < activeCount;
-      const targetX = isCounted ? (-0.175 + c * 0.038) : bead.userData.baseX;
+      const targetX = c < activeCount ? (-0.175 + c * 0.038) : bead.userData.baseX;
       bead.position.x = THREE.MathUtils.lerp(bead.position.x, targetX, Math.min(1, dt * 7.5));
     }
   }
 
   if (!inShopInteractive) {
     sampleCameraSpline(scrollSmooth, camPosTmp, camTgtTmp);
-    camera.position.lerp(camPosTmp, Math.min(1, dt * 5.8));
-    controls.target.lerp(camTgtTmp, Math.min(1, dt * 5.8));
+    camera.position.lerp(camPosTmp, Math.min(1, dt * 6.0));
+    controls.target.lerp(camTgtTmp, Math.min(1, dt * 6.0));
     camera.lookAt(controls.target);
   } else {
     if (manualCamGoal) {
@@ -3342,34 +2346,27 @@ function animate() {
     }
     controls.update();
 
-    // Strict Architectural Collision Bounds so camera NEVER clips through walls, doors, windows, ceiling, or sacks!
     const isExteriorStation = (activeCamStation === 'CAM_STOREFRONT' || activeCamStation === 'CAM_OUTDOOR_STACK');
     if (isExteriorStation) {
-      camera.position.x = Math.max(-4.5, Math.min(4.5, camera.position.x));
-      camera.position.y = Math.max(1.05, Math.min(4.1, camera.position.y));
-      camera.position.z = Math.max(-49.2, Math.min(-40.8, camera.position.z));
+      camera.position.x = Math.max(-5.2, Math.min(5.2, camera.position.x));
+      camera.position.y = Math.max(1.05, Math.min(4.2, camera.position.y));
+      camera.position.z = Math.max(-49.2, Math.min(-38.0, camera.position.z));
     } else {
       camera.position.x = Math.max(-1.55, Math.min(2.82, camera.position.x));
       camera.position.y = Math.max(1.05, Math.min(3.02, camera.position.y));
       camera.position.z = Math.max(-58.35, Math.min(-52.10, camera.position.z));
     }
 
-    // Auto-return to full 5-sack overview if user zooms/pinches out significantly past the focused framing!
     if (activeProductIdx >= 0 && !manualCamGoal && camera.position.distanceTo(controls.target) > focusedCamDist + 1.25) {
       goToStation('CAM_SACKS');
     }
     updateSackPinsProjection();
   }
 
-  const opaqueCinema = drawOutdoorCyclesFrame(scrollSmooth);
-  if (!opaqueCinema) {
-    renderer.render(scene, camera);
-  }
+  renderer.render(scene, camera);
 }
 
 window.addEventListener('resize', () => {
-  resizeCinemaCanvas();
-  drawOutdoorCyclesFrame(scrollSmooth, true);
   camera.fov = getResponsiveFov();
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
