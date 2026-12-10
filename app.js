@@ -70,26 +70,41 @@ const btnReplay = document.getElementById('btn-replay');
 const btnCart = document.getElementById('btn-cart');
 const btnGuideMenu = document.getElementById('btn-guide-menu');
 const guideMenu = document.getElementById('guide-menu');
+const guideScrim = document.getElementById('guide-scrim');
 const guideMenuClose = document.getElementById('guide-menu-close');
 const cartBadge = document.getElementById('cart-badge');
 
-// Compact Frosted-Glass Guide Menu toggle (zero clutter on 3D canvas)
+// Full-Height Warm Atelier Push-Sidebar Menu (proportionally squeezes 3D viewport on desktop!)
+let guideMenuOpen = false;
+let menuPushTarget = 0;
+let menuPushCur = 0;
+
+function computeMenuPushTarget() {
+  if (!guideMenuOpen || window.innerWidth < 860 || !guideMenu) return 0;
+  return Math.round(guideMenu.getBoundingClientRect().width || 330);
+}
+
 function setGuideMenuOpen(open) {
   if (!guideMenu || !btnGuideMenu) return;
-  guideMenu.classList.toggle('is-hidden', !open);
-  btnGuideMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+  guideMenuOpen = Boolean(open);
+  guideMenu.classList.toggle('is-hidden', !guideMenuOpen);
+  guideScrim?.classList.toggle('is-hidden', !guideMenuOpen);
+  document.body.classList.toggle('guide-menu-open', guideMenuOpen);
+  btnGuideMenu.setAttribute('aria-expanded', guideMenuOpen ? 'true' : 'false');
+  menuPushTarget = computeMenuPushTarget();
 }
 btnGuideMenu?.addEventListener('click', (e) => {
   e.stopPropagation();
-  setGuideMenuOpen(guideMenu?.classList.contains('is-hidden'));
+  setGuideMenuOpen(!guideMenuOpen);
 });
 guideMenuClose?.addEventListener('click', () => setGuideMenuOpen(false));
+guideScrim?.addEventListener('click', () => setGuideMenuOpen(false));
 document.addEventListener('click', (e) => {
-  if (!guideMenu || guideMenu.classList.contains('is-hidden')) return;
-  if (!guideMenu.contains(e.target) && e.target !== btnGuideMenu) setGuideMenuOpen(false);
+  if (!guideMenuOpen || !guideMenu) return;
+  if (!guideMenu.contains(e.target) && !btnGuideMenu?.contains(e.target)) setGuideMenuOpen(false);
 });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') setGuideMenuOpen(false);
+  if (e.key === 'Escape' && guideMenuOpen) setGuideMenuOpen(false);
 });
 const hoverTip = document.getElementById('hover-tip');
 
@@ -2286,10 +2301,34 @@ const clock = new THREE.Clock();
 const camPosTmp = new THREE.Vector3();
 const camTgtTmp = new THREE.Vector3();
 
+function applyViewportLayout() {
+  const push = Math.round(menuPushCur);
+  const vw = Math.max(320, window.innerWidth - push);
+  const vh = window.innerHeight;
+  canvas.style.left = '0px';
+  canvas.style.right = push > 0 ? `${push}px` : '0px';
+  canvas.style.width = `${vw}px`;
+  if (sackPinsLayer) {
+    sackPinsLayer.style.right = push > 0 ? `${push}px` : '0px';
+    sackPinsLayer.style.width = `${vw}px`;
+  }
+  camera.fov = getResponsiveFov();
+  camera.aspect = vw / Math.max(1, vh);
+  camera.updateProjectionMatrix();
+  renderer.setSize(vw, vh, false);
+}
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
   const elapsed = clock.elapsedTime;
+
+  // Smoothly squeeze/expand the 3D WebGL viewport as the right push-sidebar slides open/closed
+  if (Math.abs(menuPushTarget - menuPushCur) > 0.35) {
+    menuPushCur += (menuPushTarget - menuPushCur) * Math.min(1, dt * 11.5);
+    if (Math.abs(menuPushTarget - menuPushCur) <= 0.5) menuPushCur = menuPushTarget;
+    applyViewportLayout();
+  }
 
   if (!inShopInteractive && heldKeys.size > 0 && catalogModal.classList.contains('is-hidden')) {
     const goFwd = heldKeys.has('ArrowUp') || heldKeys.has('ArrowRight') || heldKeys.has('PageUp');
@@ -2389,10 +2428,9 @@ function animate() {
 }
 
 window.addEventListener('resize', () => {
-  camera.fov = getResponsiveFov();
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  menuPushTarget = computeMenuPushTarget();
+  menuPushCur = menuPushTarget;
+  applyViewportLayout();
 });
 
 initWorld().catch((err) => {
