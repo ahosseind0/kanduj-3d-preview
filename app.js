@@ -74,15 +74,15 @@ const guideScrim = document.getElementById('guide-scrim');
 const guideMenuClose = document.getElementById('guide-menu-close');
 const cartBadge = document.getElementById('cart-badge');
 
-// Full-Height Warm Atelier Push-Sidebar Menu (velvety 760ms frame-locked 3D squeeze!)
-const topbarEl = document.querySelector('.topbar');
+// Full-Height Warm Atelier Menu (Unrolls Smoothly Downward Under Always-Visible Brand Pill!)
+const brandAnchor = document.getElementById('brand-anchor');
 let guideMenuOpen = false;
 let menuPushTarget = 0;
 let menuPushCur = 0;
 let menuPushAnim = null;
 
 function getGuideMenuWidth() {
-  return Math.round(guideMenu?.offsetWidth || 266);
+  return Math.round(guideMenu?.offsetWidth || 274);
 }
 
 function computeMenuPushTarget() {
@@ -110,7 +110,7 @@ function setGuideMenuOpen(open) {
       from: menuPushCur,
       to: menuPushTarget,
       start: performance.now(),
-      duration: guideMenuOpen ? 760 : 640,
+      duration: guideMenuOpen ? 840 : 660,
     };
   } else {
     menuPushAnim = null;
@@ -126,7 +126,7 @@ guideMenuClose?.addEventListener('click', () => setGuideMenuOpen(false));
 guideScrim?.addEventListener('click', () => setGuideMenuOpen(false));
 document.addEventListener('click', (e) => {
   if (!guideMenuOpen || !guideMenu) return;
-  if (!guideMenu.contains(e.target) && !btnGuideMenu?.contains(e.target)) setGuideMenuOpen(false);
+  if (!guideMenu.contains(e.target) && !brandAnchor?.contains(e.target)) setGuideMenuOpen(false);
 });
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && guideMenuOpen) setGuideMenuOpen(false);
@@ -2326,55 +2326,43 @@ const clock = new THREE.Clock();
 const camPosTmp = new THREE.Vector3();
 const camTgtTmp = new THREE.Vector3();
 
-function applyViewportLayout() {
+function applyViewportLayout(forceResize = false) {
   const isDesktop = window.innerWidth >= 860;
   const push = isDesktop ? menuPushCur : 0;
-  const pushInt = Math.round(push);
-  const vw = Math.max(320, window.innerWidth - pushInt);
+  const vw = window.innerWidth;
   const vh = window.innerHeight;
-  canvas.style.left = '0px';
-  canvas.style.right = pushInt > 0 ? `${pushInt}px` : '0px';
-  canvas.style.width = `${vw}px`;
-  if (sackPinsLayer) {
-    sackPinsLayer.style.right = pushInt > 0 ? `${pushInt}px` : '0px';
-    sackPinsLayer.style.width = `${vw}px`;
+  if (forceResize || renderer.domElement.width !== Math.round(vw * renderer.getPixelRatio())) {
+    canvas.style.left = '0px';
+    canvas.style.right = '0px';
+    canvas.style.width = '100vw';
+    renderer.setSize(vw, vh, false);
   }
-  if (isDesktop && guideMenu) {
-    const w = getGuideMenuWidth();
-    guideMenu.style.transition = 'none';
-    if (push <= 0.3 && !guideMenuOpen) {
-      guideMenu.style.transform = `translate3d(${w + 12}px, 0, 0)`;
-      guideMenu.style.visibility = 'hidden';
-    } else {
-      guideMenu.style.transform = `translate3d(${Math.max(0, w - push).toFixed(2)}px, 0, 0)`;
-      guideMenu.style.visibility = 'visible';
-    }
-    if (topbarEl) {
-      topbarEl.style.transition = 'none';
-      topbarEl.style.right = `${push.toFixed(2)}px`;
-    }
+  const pushRatio = push / Math.max(1, vw);
+  camera.fov = getResponsiveFov() + pushRatio * 4.5;
+  camera.aspect = vw / Math.max(1, vh);
+  if (push > 0.25) {
+    // Re-center 3D scene smoothly into the left (vw - push) visible zone while keeping full 100vw canvas behind the unrolling vertical scroll!
+    camera.setViewOffset(vw, vh, push * 0.5, 0, vw, vh);
+  } else {
+    camera.clearViewOffset();
+  }
+  camera.updateProjectionMatrix();
+
+  if (isDesktop) {
     if (chapterRail) {
       chapterRail.style.transition = 'opacity 0.4s ease';
       chapterRail.style.right = `${(push + 20).toFixed(2)}px`;
     }
-    const centerPx = `${((window.innerWidth - push) * 0.5).toFixed(2)}px`;
+    const centerPx = `${((vw - push) * 0.5).toFixed(2)}px`;
     if (scrollPrompt) scrollPrompt.style.left = centerPx;
     if (shopDock) shopDock.style.left = centerPx;
     if (shopGuide) shopGuide.style.left = centerPx;
-  } else if (guideMenu) {
-    guideMenu.style.transition = '';
-    guideMenu.style.transform = '';
-    guideMenu.style.visibility = '';
-    if (topbarEl) { topbarEl.style.transition = ''; topbarEl.style.right = ''; }
+  } else {
     if (chapterRail) { chapterRail.style.transition = ''; chapterRail.style.right = ''; }
     if (scrollPrompt) scrollPrompt.style.left = '';
     if (shopDock) shopDock.style.left = '';
     if (shopGuide) shopGuide.style.left = '';
   }
-  camera.fov = getResponsiveFov();
-  camera.aspect = vw / Math.max(1, vh);
-  camera.updateProjectionMatrix();
-  renderer.setSize(vw, vh, false);
 }
 
 function animate() {
@@ -2497,12 +2485,12 @@ window.addEventListener('resize', () => {
   menuPushTarget = computeMenuPushTarget();
   menuPushCur = menuPushTarget;
   menuPushAnim = null;
-  applyViewportLayout();
+  applyViewportLayout(true);
 });
 
 initWorld().catch((err) => {
   console.error(err);
   loaderStatus.textContent = 'خطا در بارگذاری صحنهٔ سه‌بعدی: ' + err.message;
 });
-applyViewportLayout();
+applyViewportLayout(true);
 animate();
