@@ -83,7 +83,98 @@ const smoothstep = (e0, e1, x) => {
 // 2. DOM ELEMENTS & SHARED STATE
 // ============================================================================
 const canvas = document.getElementById('world-canvas');
+const cinemaCanvas = document.getElementById('cinema-outdoor-canvas');
+const cinemaCtx = cinemaCanvas ? cinemaCanvas.getContext('2d') : null;
 const sackPinsLayer = document.getElementById('sack-pins-layer');
+
+// Photorealistic 120-Frame Straight-Rail Blender Cycles Outdoor Sequence (0% -> 91%, smooth doorway handoff -> 3D Hojreh!)
+const CYCLES_COUNT = 120;
+const CYCLES_OUTDOOR_END = 0.91;
+const CYCLES_FADE_START = 0.90;
+const CYCLES_FADE_END = 0.955;
+const cinemaFrames = new Array(CYCLES_COUNT).fill(null);
+let cinemaLastIdx = -1;
+let cinemaReadyFirst = false;
+
+function resizeCinemaCanvas() {
+  if (!cinemaCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cinemaCanvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+  cinemaCanvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+  cinemaLastIdx = -1;
+}
+
+function drawOutdoorCyclesFrame(p, force = false) {
+  if (!cinemaCanvas || !cinemaCtx) return false;
+  if (p >= CYCLES_FADE_END) {
+    cinemaCanvas.style.opacity = '0';
+    cinemaCanvas.style.visibility = 'hidden';
+    return false;
+  }
+  const op = p <= CYCLES_FADE_START
+    ? 1
+    : Math.max(0, Math.min(1, 1 - (p - CYCLES_FADE_START) / (CYCLES_FADE_END - CYCLES_FADE_START)));
+  cinemaCanvas.style.visibility = 'visible';
+  cinemaCanvas.style.opacity = op.toFixed(3);
+
+  const norm = clamp01(p / CYCLES_OUTDOOR_END);
+  const idx = Math.min(CYCLES_COUNT - 1, Math.max(0, Math.round(norm * (CYCLES_COUNT - 1))));
+  let bmp = cinemaFrames[idx];
+  if (!bmp) {
+    for (let off = 1; off < CYCLES_COUNT; off++) {
+      if (idx - off >= 0 && cinemaFrames[idx - off]) { bmp = cinemaFrames[idx - off]; break; }
+      if (idx + off < CYCLES_COUNT && cinemaFrames[idx + off]) { bmp = cinemaFrames[idx + off]; break; }
+    }
+  }
+  if (!bmp) return false;
+  if (force || idx !== cinemaLastIdx || !cinemaFrames[idx]) {
+    cinemaLastIdx = idx;
+    const cw = cinemaCanvas.width;
+    const ch = cinemaCanvas.height;
+    const scale = Math.max(cw / bmp.width, ch / bmp.height);
+    const dw = bmp.width * scale;
+    const dh = bmp.height * scale;
+    cinemaCtx.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+  }
+  return op >= 0.999;
+}
+
+function preloadOutdoorCyclesFrames() {
+  if (!cinemaCanvas) return Promise.resolve();
+  resizeCinemaCanvas();
+  const loadOne = async (i) => {
+    const num = String(i + 1).padStart(3, '0');
+    try {
+      const r = await fetch(`./cinema/journey_full/f_${num}.webp`);
+      if (!r.ok) return null;
+      const bmp = await createImageBitmap(await r.blob());
+      cinemaFrames[i] = bmp;
+      if (i === 0) {
+        cinemaReadyFirst = true;
+        drawOutdoorCyclesFrame(scrollSmooth, true);
+      }
+      return bmp;
+    } catch { return null; }
+  };
+  // Load anchor keyframes first (Point Zero + evenly spaced markers + Open Shop Doors) for instant smooth scrubbing!
+  const firstPromise = loadOne(0);
+  const priority = [119, 15, 30, 45, 60, 75, 90, 105];
+  const rest = [];
+  for (let i = 2; i < CYCLES_COUNT; i += 2) if (!priority.includes(i)) rest.push(i);
+  for (let i = 1; i < CYCLES_COUNT; i += 2) if (!priority.includes(i)) rest.push(i);
+  const queue = [...priority, ...rest];
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < queue.length) {
+      await loadOne(queue[cursor++]);
+    }
+  };
+  Promise.all(Array.from({ length: 6 }, worker)).then(() => {
+    window.__KANDUJ_CYCLES_ALL_LOADED__ = true;
+    drawOutdoorCyclesFrame(scrollSmooth, true);
+  });
+  return firstPromise;
+}
 const loaderEl = document.getElementById('loader');
 const loaderFill = document.getElementById('loader-fill');
 const loaderStatus = document.getElementById('loader-status');
@@ -1420,6 +1511,7 @@ async function refreshLiveCatalogue() {
 }
 
 async function initWorld() {
+  const cyclesFirstReady = preloadOutdoorCyclesFrames();
   loaderFill.style.width = '20%';
   loaderStatus.textContent = 'در حال دریافت کاتالوگ و آب‌وهوای زندهٔ بابل...';
 
@@ -1805,6 +1897,8 @@ async function initWorld() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshLiveCatalogue();
   });
+  await cyclesFirstReady;
+  drawOutdoorCyclesFrame(scrollSmooth, true);
   loaderFill.style.width = '100%';
   setTimeout(() => loaderEl.classList.add('is-done'), 320);
   window.__KANDUJ_THEME2_READY__ = true;
@@ -2476,6 +2570,8 @@ window.__KANDUJ_SET_SCROLL__ = (frac) => {
   controls.update();
   updateBabolRain(0.03);
   updateSackPinsProjection();
+  const opaqueCinema = drawOutdoorCyclesFrame(scrollSmooth, true);
+  if (!opaqueCinema) renderer.render(scene, camera);
 };
 window.__KANDUJ_GO_CAM__ = (camName) => {
   window.__KANDUJ_SET_SCROLL__(1.0);
@@ -3255,10 +3351,15 @@ function animate() {
     updateSackPinsProjection();
   }
 
-  renderer.render(scene, camera);
+  const opaqueCinema = drawOutdoorCyclesFrame(scrollSmooth);
+  if (!opaqueCinema) {
+    renderer.render(scene, camera);
+  }
 }
 
 window.addEventListener('resize', () => {
+  resizeCinemaCanvas();
+  drawOutdoorCyclesFrame(scrollSmooth, true);
   camera.fov = getResponsiveFov();
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
