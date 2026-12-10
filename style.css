@@ -55,16 +55,16 @@ body.shop-locked {
   z-index: 0;
 }
 
-/* Loading Curtain with Immediate LCP Storefront Poster */
+/* Sculptural Completing Kanduj Crest & Wordmark Preloader (Zero Box Card) */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #1a110a;
+  background: #160d07;
   display: grid;
   place-items: center;
   overflow: hidden;
-  transition: opacity 0.75s ease, visibility 0.75s ease;
+  transition: opacity 0.85s ease, visibility 0.85s ease;
 }
 .loader-poster {
   position: absolute;
@@ -72,9 +72,15 @@ body.shop-locked {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.48;
-  filter: blur(1.5px) brightness(0.76);
-  transform: scale(1.02);
+  opacity: 0.34;
+  filter: blur(4px) brightness(0.54) saturate(0.88);
+  transform: scale(1.03);
+  pointer-events: none;
+}
+.loader-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(44, 24, 11, 0.28) 0%, rgba(16, 9, 4, 0.84) 74%);
   pointer-events: none;
 }
 .loader.is-done {
@@ -82,25 +88,100 @@ body.shop-locked {
   visibility: hidden;
   pointer-events: none;
 }
-.loader-card {
+.loader.is-done .loader-stage {
+  transform: scale(1.04);
+}
+.loader-stage {
   position: relative;
   z-index: 2;
-  text-align: center;
-  padding: 28px 34px;
-  max-width: 420px;
-  border-radius: 26px;
-  background: rgba(48, 26, 13, 0.82);
-  border: 1px solid rgba(238, 194, 108, 0.42);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 24px 60px rgba(20, 9, 3, 0.50);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: transform 0.85s var(--ease);
+}
+.loader-emblem {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  display: grid;
+  place-items: center;
+}
+.loader-halo {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(235, 184, 82, 0.32) 0%, rgba(214, 148, 54, 0.08) 54%, transparent 74%);
+  filter: blur(10px);
+  animation: loaderHaloBreath 2.6s ease-in-out infinite;
+}
+@keyframes loaderHaloBreath {
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 0.92; transform: scale(1.04); }
+}
+.loader-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.loader-ring-bg {
+  fill: none;
+  stroke: rgba(242, 198, 114, 0.14);
+  stroke-width: 1.5;
+}
+.loader-ring-arc {
+  fill: none;
+  stroke: url(#kandujRingGrad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 641;
+  stroke-dashoffset: 602;
+  filter: drop-shadow(0 0 10px rgba(244, 210, 130, 0.55));
 }
 .loader-mark {
-  width: 120px; height: 120px; margin-bottom: 14px;
-  filter: drop-shadow(0 6px 18px rgba(232, 188, 96, 0.34));
+  width: 164px;
+  height: 164px;
+  display: block;
+  user-select: none;
 }
-.loader-title { font-size: 1.32rem; font-weight: 700; color: #fff5de; margin-bottom: 8px; }
-.loader-card p { font-size: 0.86rem; color: rgba(255, 245, 222, 0.78); margin-bottom: 18px; }
+.loader-mark-ghost {
+  opacity: 0.16;
+  filter: saturate(0.24) brightness(0.74);
+}
+.loader-mark-fill {
+  position: absolute;
+  clip-path: inset(calc(100% - var(--load-pct, 6%)) 0 0 0);
+  filter: drop-shadow(0 0 22px rgba(244, 206, 122, 0.56)) brightness(1.08);
+}
+.loader-wordmark {
+  position: relative;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  user-select: none;
+}
+.loader-word-ghost {
+  display: block;
+  color: rgba(255, 240, 206, 0.17);
+}
+.loader-word-fill {
+  position: absolute;
+  inset: 0;
+  color: #fff4d8;
+  text-shadow: 0 0 26px rgba(244, 206, 122, 0.45);
+  clip-path: inset(0 0 0 calc(100% - var(--load-pct, 6%)));
+}
+.loader-error {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  color: #f6b09a;
+  text-align: center;
+  max-width: 340px;
+}
 
 /* Full-Height Warm Atelier Menu (Unrolls Smoothly Downward Directly Under Always-Visible Brand Pill) */
 .brand-menu-btn {
@@ -344,15 +425,6 @@ body.guide-menu-open .brand-menu-card {
   text-align: center;
 }
 .noscript-banner a { color: var(--gold-bright); font-weight: 700; }
-.loader-track {
-  width: 240px; height: 4px; margin: 0 auto;
-  border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden;
-}
-.loader-fill {
-  width: 12%; height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-  transition: width 0.3s ease;
-}
 
 /* Minimal Translucent Top Header */
 .topbar {
@@ -430,67 +502,6 @@ body.guide-menu-open .brand-group {
   background: #c88332;
   color: #fffaf0;
   font-size: 0.74rem;
-}
-
-/* Right Vertical Progress Spine */
-.chapter-rail {
-  position: fixed;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px 8px;
-  border-radius: 999px;
-  background: rgba(46, 25, 12, 0.64);
-  border: 1px solid rgba(238, 194, 108, 0.28);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  transition: right 0.68s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-}
-.rail-dot {
-  position: relative;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  color: rgba(255, 245, 224, 0.72);
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 700;
-  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
-}
-.rail-dot em {
-  position: absolute;
-  right: 38px;
-  white-space: nowrap;
-  font-style: normal;
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(50, 27, 13, 0.90);
-  border: 1px solid rgba(238, 194, 108, 0.38);
-  color: #fff6e2;
-  opacity: 0;
-  transform: translateX(6px);
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.rail-dot:hover em {
-  opacity: 1;
-  transform: translateX(0);
-}
-.rail-dot.is-active {
-  background: linear-gradient(135deg, #c88332, #98521d);
-  color: #fff9ee;
-  transform: scale(1.08);
-  box-shadow: 0 0 16px rgba(214, 148, 64, 0.50);
 }
 
 /* Initial-Only Blinking Mouse Scroll Indicator (clean 3D canvas — zero story cards) */
@@ -1279,9 +1290,9 @@ body.guide-menu-open .brand-group {
   .pill-btn { padding: 6px 10px; font-size: 0.68rem; gap: 5px; white-space: nowrap; height: 32px; }
   .pill-btn b { min-width: 18px; height: 18px; font-size: 0.64rem; }
   .pill-classic, #btn-replay { display: none !important; }
-  .chapter-rail { right: 6px; padding: 5px 3px; gap: 5px; }
-  .rail-dot { width: 22px; height: 22px; font-size: 0.65rem; }
-  .rail-dot em { display: none; }
+  .loader-emblem { width: 164px; height: 164px; }
+  .loader-mark { width: 138px; height: 138px; }
+  .loader-wordmark { font-size: 1.85rem; }
   .scroll-prompt { bottom: 26px; padding: 11px 18px 10px; gap: 8px; }
   .mouse-icon { width: 26px; height: 42px; }
   .scroll-prompt-label { font-size: 0.84rem; }

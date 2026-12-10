@@ -55,8 +55,37 @@ const smoothstep = (e0, e1, x) => {
 const canvas = document.getElementById('world-canvas');
 const sackPinsLayer = document.getElementById('sack-pins-layer');
 const loaderEl = document.getElementById('loader');
-const loaderFill = document.getElementById('loader-fill');
+const loaderStage = document.querySelector('.loader-stage');
+const loaderRingArc = document.getElementById('loader-ring-arc');
 const loaderStatus = document.getElementById('loader-status');
+const LOADER_RING_CIRC = 2 * Math.PI * 102;
+let loaderTargetPct = 8;
+let loaderVisualPct = 6;
+let loaderWorldReady = false;
+let loaderDismissed = false;
+
+function paintLoaderProgress(pct) {
+  const clamped = Math.max(0, Math.min(100, pct));
+  if (loaderEl) loaderEl.style.setProperty('--load-pct', `${clamped.toFixed(2)}%`);
+  if (loaderRingArc) loaderRingArc.style.strokeDashoffset = (LOADER_RING_CIRC * (1 - clamped / 100)).toFixed(2);
+  if (loaderStage) loaderStage.setAttribute('aria-valuenow', String(Math.round(clamped)));
+}
+paintLoaderProgress(loaderVisualPct);
+
+function setLoaderTarget(pct) {
+  loaderTargetPct = Math.max(loaderTargetPct, Math.min(100, pct));
+}
+window.__KANDUJ_PREVIEW_LOADER__ = (pct) => {
+  if (!loaderEl) return;
+  if (pct == null) {
+    loaderEl.classList.add('is-done');
+    return;
+  }
+  loaderDismissed = true;
+  loaderEl.classList.remove('is-done');
+  paintLoaderProgress(Number(pct));
+};
+
 const scrollPrompt = document.getElementById('scroll-prompt');
 const shopGuide = document.getElementById('shop-guide');
 const shopDock = document.getElementById('shop-dock');
@@ -611,7 +640,7 @@ let lightmapExteriorBase = 1.85;
 // 5. LOAD UNIFIED BAKED-CYCLES GLB ASSETS & 52,000-GRAIN REAL RICE PBR MAPS
 // ============================================================================
 const gltfLoader = new GLTFLoader();
-const loadGLB = (url) => new Promise((resolve, reject) => gltfLoader.load(url, resolve, undefined, reject));
+const loadGLB = (url, onProg) => new Promise((resolve, reject) => gltfLoader.load(url, resolve, onProg, reject));
 
 let manifest = null;
 let pickupRoot = null;
@@ -1008,8 +1037,7 @@ async function refreshLiveCatalogue() {
 }
 
 async function initWorld() {
-  loaderFill.style.width = '18%';
-  loaderStatus.textContent = 'در حال آماده‌سازی سردر و حجرهٔ سنتی کندوج...';
+  setLoaderTarget(16);
 
   // Fetch live Babol weather strictly non-blocking in background so external weather API NEVER stalls startup!
   fetchLiveBabolWeather().catch(() => {});
@@ -1032,11 +1060,25 @@ async function initWorld() {
     console.warn('Catalogue fallback active:', err);
   }
 
-  loaderFill.style.width = '40%';
-  loaderStatus.textContent = 'در حال بارگذاری نورپردازی Cycles، سردر حجره و کیسه‌های برنج...';
+  setLoaderTarget(24);
 
   const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
   const bt = manifest.baked_textures || {};
+
+  // Weighted byte-level progress across all 3D models & Cycles textures (24% -> 88%)
+  const assetWeights = [0.36, 0.16, 0.14, 0.16, 0.06, 0.04, 0.04, 0.04];
+  const assetFracs = new Array(assetWeights.length).fill(0);
+  const bumpAsset = (idx, f) => {
+    assetFracs[idx] = Math.max(assetFracs[idx], Math.min(1, f));
+    let sum = 0;
+    for (let i = 0; i < assetWeights.length; i++) sum += assetWeights[i] * assetFracs[i];
+    setLoaderTarget(24 + sum * 64);
+  };
+  const glbProg = (idx) => (xhr) => {
+    if (xhr && xhr.total > 0) bumpAsset(idx, xhr.loaded / xhr.total);
+  };
+  const trackGLB = (idx, url) => loadGLB(url, glbProg(idx)).then((g) => { bumpAsset(idx, 1); return g; });
+  const trackTex = (idx, url) => loadTex(url).then((t) => { bumpAsset(idx, 1); return t; }).catch(() => { bumpAsset(idx, 1); return null; });
 
   const [
     hojrehGltf,
@@ -1048,18 +1090,17 @@ async function initWorld() {
     riceNormalTex,
     riceRoughTex,
   ] = await Promise.all([
-    loadGLB(manifest.models.hojreh),
-    loadGLB(manifest.models.sacks),
-    loadGLB(manifest.models.pickup),
-    manifest.models.trees ? loadGLB(manifest.models.trees) : Promise.resolve(null),
-    loadTex(bt.hojreh_lightmap || './tex/hojreh_lightmap.webp').catch(() => null),
-    loadTex(bt.rice_albedo || './tex/rice_grains_albedo.webp').catch(() => null),
-    loadTex(bt.rice_normal || './tex/rice_grains_normal.webp').catch(() => null),
-    loadTex(bt.rice_rough || './tex/rice_grains_rough.webp').catch(() => null),
+    trackGLB(0, manifest.models.hojreh),
+    trackGLB(1, manifest.models.sacks),
+    trackGLB(2, manifest.models.pickup),
+    manifest.models.trees ? trackGLB(3, manifest.models.trees) : (bumpAsset(3, 1), Promise.resolve(null)),
+    trackTex(4, bt.hojreh_lightmap || './tex/hojreh_lightmap.webp'),
+    trackTex(5, bt.rice_albedo || './tex/rice_grains_albedo.webp'),
+    trackTex(6, bt.rice_normal || './tex/rice_grains_normal.webp'),
+    trackTex(7, bt.rice_rough || './tex/rice_grains_rough.webp'),
   ]);
 
-  loaderFill.style.width = '84%';
-  loaderStatus.textContent = 'در حال چیدمان کیسه‌های کنفی، دانه‌های برنج و چرتکهٔ حجره...';
+  setLoaderTarget(92);
 
   if (hojrehLightMap) {
     hojrehLightMap.flipY = false;
@@ -1298,8 +1339,8 @@ async function initWorld() {
   camera.lookAt(camTgtTmp);
   renderer.render(scene, camera);
 
-  loaderFill.style.width = '100%';
-  setTimeout(() => loaderEl.classList.add('is-done'), 240);
+  setLoaderTarget(100);
+  loaderWorldReady = true;
   window.__KANDUJ_THEME2_READY__ = true;
 }
 
@@ -1487,7 +1528,7 @@ function updateStoryChoreography(p) {
     btnSkipShop.classList.toggle('is-hidden', inShopInteractive);
     btnCatalog.classList.toggle('is-hidden', !inShopInteractive);
     btnReplay.classList.toggle('is-hidden', !inShopInteractive);
-    chapterRail.style.opacity = inShopInteractive ? '0.32' : '1';
+    if (chapterRail) chapterRail.style.opacity = inShopInteractive ? '0.32' : '1';
     if (inShopInteractive && manifest) {
       activeCamStation = 'CAM_SACKS';
       dockBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.cam === 'CAM_SACKS'));
@@ -2420,6 +2461,20 @@ function animate() {
   const dt = Math.min(0.05, clock.getDelta());
   const elapsed = clock.elapsedTime;
 
+  // Fluidly animate the Kanduj crest & wordmark completion from 0% -> 100% before dissolving curtain
+  if (!loaderDismissed) {
+    const rate = loaderWorldReady ? 5.2 : 3.2;
+    loaderVisualPct += (loaderTargetPct - loaderVisualPct) * Math.min(1, dt * rate);
+    if (loaderWorldReady && loaderVisualPct >= 99.2) {
+      loaderVisualPct = 100;
+      paintLoaderProgress(100);
+      loaderDismissed = true;
+      setTimeout(() => loaderEl?.classList.add('is-done'), 280);
+    } else {
+      paintLoaderProgress(loaderVisualPct);
+    }
+  }
+
   // Frame-locked velvety ease-in-out glide for BOTH sidebar & 3D WebGL viewport (0px gap!)
   if (menuPushAnim) {
     const t = Math.min(1, (performance.now() - menuPushAnim.start) / menuPushAnim.duration);
@@ -2541,7 +2596,10 @@ window.addEventListener('resize', () => {
 
 initWorld().catch((err) => {
   console.error(err);
-  loaderStatus.textContent = 'خطا در بارگذاری صحنهٔ سه‌بعدی: ' + err.message;
+  if (loaderStatus) {
+    loaderStatus.classList.remove('is-hidden');
+    loaderStatus.textContent = 'خطا در بارگذاری صحنهٔ سه‌بعدی: ' + err.message;
+  }
 });
 applyViewportLayout(true);
 animate();

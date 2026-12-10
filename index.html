@@ -34,14 +34,32 @@
   <!-- Live 3D-Projected Clickable Sack Pins -->
   <div id="sack-pins-layer" class="sack-pins-layer is-hidden" aria-label="انتخاب سریع کیسه‌های برنج"></div>
 
-  <!-- Fast-LCP Storefront Poster + Cinematic Loading Curtain -->
-  <div id="loader" class="loader">
+  <!-- Fast-LCP Storefront Poster + Sculptural Completing Kanduj Crest Preloader -->
+  <div id="loader" class="loader" style="--load-pct: 6%;">
     <img class="loader-poster" src="./tex/storefront_lcp_poster.webp" alt="نمای سردر و حیاط حجرهٔ سه‌بعدی برنج کندوج در بابل" width="1280" height="688" fetchpriority="high" decoding="sync" />
-    <div class="loader-card">
-      <img class="loader-mark" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="136" height="136" />
-      <div class="loader-title">کندوج · حجرهٔ سه‌بعدی برنج</div>
-      <p id="loader-status">در حال آماده‌سازی سردر و حجرهٔ سنتی کندوج...</p>
-      <div class="loader-track"><div id="loader-fill" class="loader-fill"></div></div>
+    <div class="loader-veil" aria-hidden="true"></div>
+    <div class="loader-stage" role="progressbar" aria-label="در حال آماده‌سازی کندوج" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6">
+      <div class="loader-emblem">
+        <div class="loader-halo" aria-hidden="true"></div>
+        <svg class="loader-ring" viewBox="0 0 220 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="kandujRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f7df9d" />
+              <stop offset="50%" stop-color="#d9a443" />
+              <stop offset="100%" stop-color="#fff4d2" />
+            </linearGradient>
+          </defs>
+          <circle class="loader-ring-bg" cx="110" cy="110" r="102" />
+          <circle id="loader-ring-arc" class="loader-ring-arc" cx="110" cy="110" r="102" />
+        </svg>
+        <img class="loader-mark loader-mark-ghost" src="./tex/kanduj_crest.svg" alt="" width="164" height="164" aria-hidden="true" />
+        <img id="loader-fill" class="loader-mark loader-mark-fill" src="./tex/kanduj_crest.svg" alt="نشان کندوج" width="164" height="164" />
+      </div>
+      <div class="loader-wordmark" aria-label="کندوج">
+        <span class="loader-word-ghost" aria-hidden="true">کندوج</span>
+        <span class="loader-word-fill">کندوج</span>
+      </div>
+      <p id="loader-status" class="loader-error is-hidden" role="alert"></p>
     </div>
   </div>
 
@@ -95,13 +113,6 @@
     <span class="guide-dot"></span>
     <span><b>روی هر کیسهٔ برنج</b> کلیک کنید تا مشخصات و خرید آن باز شود</span>
   </div>
-
-  <!-- Right Vertical 3-Stage Storefront Entry Spine -->
-  <nav id="chapter-rail" class="chapter-rail" aria-label="مراحل ورود به حجره">
-    <button class="rail-dot is-active" data-scroll="0.00" type="button"><span>۱</span><em>سردر و حیاط</em></button>
-    <button class="rail-dot" data-scroll="0.54" type="button"><span>۲</span><em>ورود به حجره</em></button>
-    <button class="rail-dot" data-scroll="1.00" type="button"><span>۳</span><em>کیسه‌های برنج</em></button>
-  </nav>
 
   <!-- Initial-Only Blinking Mouse Scroll Prompt (fades out once scrolling begins) -->
   <div id="scroll-prompt" class="scroll-prompt" aria-live="polite">
