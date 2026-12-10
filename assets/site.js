@@ -1023,7 +1023,7 @@ function renderDrawer() {
 
   if (available && pricing) {
     const stepEl = stepper(product);
-    const goBtn = h('button', { type: 'button', class: 'hz-cta-go', onclick: () => openCart() }, `${C.cart.checkout} ←`);
+    const goBtn = h('a', { class: 'hz-cta-go', href: '../checkout/index.html?step=cart&from=theme1' }, `${C.cart.checkout} ←`);
     const curQty = cartQtyMap()[activeProductId] ?? 0;
     goBtn.hidden = curQty === 0;
     activeGoBtn = goBtn;

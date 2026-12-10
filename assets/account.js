@@ -38,8 +38,10 @@ let account = null;
 export function currentAccount() {
   if (!account) {
     const token = sessionToken();
-    account = token
-      ? Promise.resolve(null)
+    account = token && window.__KANDUJ_SANDBOX_API__
+      ? fetch('/api/v1/customer/me', { credentials: 'omit', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } })
+          .then((response) => (response.ok ? response.json() : null))
+          .catch(() => null)
       : Promise.resolve(null);
   }
   return account;

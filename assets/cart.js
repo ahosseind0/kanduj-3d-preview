@@ -240,7 +240,7 @@ function drawCart() {
           { class: 'cart-foot' },
           h('div', { class: 'cart-total' }, h('span', null, C.cart.total), h('span', null, h('strong', { class: 'num' }, money(total)), ` ${C.catalogue.rial}`)),
           h('small', { class: 'muted' }, C.cart.shippingNote),
-          h('button', { class: 'btn btn-pill btn-dark cart-go', type: 'button', onclick: () => dialog?.close() }, 'بستن (نسخهٔ پیش‌نمایش)'),
+          h('a', { class: 'btn btn-pill btn-dark cart-go', href: '../checkout/index.html?step=cart&from=theme1' }, C.cart.checkout),
           h('small', { class: 'muted' }, C.cart.signInNote),
         ),
   ];

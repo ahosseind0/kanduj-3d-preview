@@ -1,0 +1,193 @@
+// @ts-check
+// Post-order confirmation, verified paid invoice receipt, and unpaid retry view
+// for /checkout/payment (ADR 017 §2–3, ADR 026).
+
+import { content as C } from './content.js';
+import { faDigits, h, ltr, money, quantity } from './dom.js';
+import { svg } from './frame.js';
+
+const T = C.checkout;
+const CHECK = 'M20 6 9 17l-5-5';
+const ALERT = 'M12 9v4m0 4h.01M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z';
+
+const toman = (/** @type {number} */ rials) => `${money(Math.round(rials / 10))} تومان`;
+
+function payableOf(/** @type {any} */ order) {
+  return Math.max(0, (order.indicative_total ?? 0) - (order.discount_amount ?? 0)) + (order.shipping_fee ?? 0);
+}
+
+function receiptItems(/** @type {any} */ order) {
+  if (!Array.isArray(order.items) || !order.items.length) return null;
+  return h(
+    'ul',
+    { class: 'co-receipt-items' },
+    order.items.map((/** @type {any} */ item) => {
+      const packs = item.pack_unit && item.pack_content_milli && item.quantity_milli % item.pack_content_milli === 0
+        ? ` (${faDigits(Math.round(item.quantity_milli / item.pack_content_milli))} ${item.pack_unit})`
+        : '';
+      return h(
+        'li',
+        null,
+        h('span', null, `${item.product_name} — ${quantity(item.quantity_milli)} ${item.unit}${packs}`),
+        h('strong', { class: 'num' }, `${money(Math.round((item.indicative_price * item.quantity_milli) / 1000))} ${T.rial}`),
+      );
+    }),
+  );
+}
+
+function receiptMeta(/** @type {any} */ order) {
+  const payable = payableOf(order);
+  const wayName = order.shipping && Object.hasOwn(T.ways, order.shipping)
+    ? T.ways[/** @type {'post' | 'freight'} */ (order.shipping)].name
+    : null;
+  const cells = [
+    order.order_number ? h('div', null, h('small', { class: 'muted' }, 'شماره‌ی سفارش'), h('strong', { class: 'num' }, ltr(faDigits(order.order_number)))) : null,
+    order.payment_ref_id ? h('div', null, h('small', { class: 'muted' }, 'کد پیگیری بانکی'), h('strong', { class: 'num' }, ltr(faDigits(order.payment_ref_id)))) : null,
+    h('div', null, h('small', { class: 'muted' }, T.payable), h('strong', { class: 'num' }, `${money(payable)} ${T.rial}`), h('small', { class: 'muted num' }, `(${toman(payable)})`)),
+    wayName ? h('div', null, h('small', { class: 'muted' }, T.wayTitle), h('strong', null, wayName)) : null,
+    order.address_text ? h('div', null, h('small', { class: 'muted' }, T.addressTitle), h('span', null, faDigits(order.address_text))) : null,
+  ];
+  return h('div', { class: 'co-receipt-meta' }, ...cells.filter(Boolean));
+}
+
+/**
+ * Renders the final order outcome card: paid invoice, unpaid retry with 1-hour
+ * countdown, or submitted/proforma/waiting_stock confirmation.
+ * @param {{
+ *   order: any,
+ *   paidFlag: string | null,
+ *   reason: string | null,
+ *   shopHref: string,
+ *   ordersHref: string,
+ *   onPayAgain: (orderId: string) => Promise<void>,
+ *   onCancel: (orderId: string) => Promise<void>,
+ * }} opts
+ */
+export function renderOrderOutcome(opts) {
+  const { order, paidFlag, reason, shopHref, ordersHref, onPayAgain, onCancel } = opts;
+
+  // 1) Verified paid invoice receipt
+  if (order.status === 'paid' || paidFlag === '1') {
+    const printBtn = h('button', { class: 'btn btn-pill btn-quiet-dark', type: 'button', onclick: () => window.print() }, 'چاپ رسید');
+    return h(
+      'section',
+      { class: 'co-card co-done' },
+      h('span', { class: 'co-done-mark' }, svg(CHECK)),
+      h('h2', null, 'پرداخت شما با موفقیت انجام شد'),
+      h('p', { class: 'muted' }, 'سفارش شما ثبت قطعی شد و در صف آماده‌سازی و ارسال از حجره‌ی کندوج (بابل) قرار گرفت.'),
+      receiptMeta(order),
+      receiptItems(order),
+      h(
+        'div',
+        { class: 'co-actions' },
+        h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, T.toOrders),
+        printBtn,
+        h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, T.toShop),
+      ),
+    );
+  }
+
+  // 2) Unpaid order still inside 1-hour reservation window -> retry or cancel
+  if (order.status === 'awaiting_payment') {
+    const reasonText =
+      reason === 'cancelled'
+        ? 'از صفحه‌ی پرداخت انصراف دادید؛ اما سفارش شما هنوز ثبت و رزرو است.'
+        : reason === 'failed' || reason === 'gateway_error'
+          ? 'تأیید تراکنش از درگاه انجام نشد؛ اگر مبلغی کم شده ظرف ۷۲ ساعت به حساب شما برمی‌گردد.'
+          : T.done.pay;
+    const countdown = h('span', { class: 'co-countdown num' }, '');
+    const expiresAt = Date.parse(order.created_at) + 3600_000;
+    const updateClock = () => {
+      const left = Math.max(0, expiresAt - Date.now());
+      const mins = Math.floor(left / 60_000);
+      const secs = Math.floor((left % 60_000) / 1000);
+      countdown.textContent = left > 0
+        ? `مهلت پرداخت و حفظ تخفیف: ${faDigits(String(mins).padStart(2, '0'))}:${faDigits(String(secs).padStart(2, '0'))}`
+        : 'مهلت ۱ ساعته به پایان رسید';
+    };
+    updateClock();
+    const tmr = window.setInterval(updateClock, 1000);
+    window.addEventListener('pagehide', () => clearInterval(tmr), { once: true });
+
+    const errBox = h('p', { class: 'w-error', role: 'alert' });
+    const payBtn = /** @type {HTMLButtonElement} */ (
+      h(
+        'button',
+        {
+          class: 'btn btn-pill btn-dark',
+          type: 'button',
+          onclick: async () => {
+            payBtn.disabled = true;
+            errBox.textContent = '';
+            try {
+              await onPayAgain(order.id);
+            } catch (e) {
+              payBtn.disabled = false;
+              errBox.textContent = e instanceof Error ? e.message : T.failed;
+            }
+          },
+        },
+        'ورود به درگاه و پرداخت سفارش',
+      )
+    );
+    const cancelBtn = /** @type {HTMLButtonElement} */ (
+      h(
+        'button',
+        {
+          class: 'btn btn-pill btn-quiet-dark',
+          type: 'button',
+          onclick: async () => {
+            cancelBtn.disabled = true;
+            errBox.textContent = '';
+            try {
+              await onCancel(order.id);
+            } catch (e) {
+              cancelBtn.disabled = false;
+              errBox.textContent = e instanceof Error ? e.message : T.failed;
+            }
+          },
+        },
+        'لغو سفارش',
+      )
+    );
+
+    return h(
+      'section',
+      { class: 'co-card co-done' },
+      h('span', { class: 'co-done-mark is-warn' }, svg(ALERT)),
+      h('h2', null, paidFlag === '0' ? 'پرداخت تکمیل نشد' : 'سفارش در انتظار پرداخت است'),
+      h('p', { class: 'muted' }, reasonText),
+      countdown,
+      receiptMeta(order),
+      receiptItems(order),
+      errBox,
+      h('div', { class: 'co-actions' }, payBtn, cancelBtn, h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
+    );
+  }
+
+  // 3) Cancelled / expired order
+  if (order.status === 'cancelled') {
+    return h(
+      'section',
+      { class: 'co-card co-done' },
+      h('span', { class: 'co-done-mark is-bad' }, svg(ALERT)),
+      h('h2', null, reason === 'expired' ? 'مهلت پرداخت سفارش تمام شد' : 'سفارش لغو شد'),
+      h('p', { class: 'muted' }, 'این سفارش لغو شده است و در صورت استفاده از کد تخفیف یا امتیاز، به حساب شما برگشت داده شد.'),
+      receiptMeta(order),
+      h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: shopHref }, T.toShop), h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
+    );
+  }
+
+  // 4) Proforma / shop request / waiting_stock confirmation
+  const flowKey = /** @type {'pay' | 'proforma' | 'request' | 'wait'} */ (order.flow ?? 'request');
+  return h(
+    'section',
+    { class: 'co-card co-done' },
+    h('span', { class: 'co-done-mark' }, svg(CHECK)),
+    h('h2', null, T.doneTitle),
+    h('p', { class: 'muted' }, T.done[flowKey] ?? T.done.request),
+    receiptMeta(order),
+    receiptItems(order),
+    h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, T.toOrders), h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, T.toShop)),
+  );
+}

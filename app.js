@@ -2263,7 +2263,7 @@ function readVsCartIntoState() {
   try { saved = JSON.parse(localStorage.getItem(VS_CART_KEY) || '{}') || {}; } catch { saved = {}; }
   products.forEach((p, idx) => {
     const line = saved[String(p.id)];
-    const n = Math.max(0, Math.min(30, Number(line?.n || 0)));
+    const n = Math.max(0, Math.min(99, Number(line?.n || 0)));
     if (n > 0) {
       cartQty.set(idx, n);
       for (let i = 0; i < n; i++) cartOrderQueue.push(idx);
