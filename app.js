@@ -24,7 +24,7 @@ const FALLBACK_PRODUCTS = [
   { id: 'p-rice', short: 'طارم هاشمی', name: 'طارم هاشمی', swatch: '#c5a578', region: 'فریدونکنار · کشت اول', category: 'majlesi', price_rials: 19000000, unit_price: 1900000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'تند و اصیل', elongation: '۲٫۲× ری', texture: 'مجلسی و نرم', note: 'دانهٔ استخوانی و خوش‌تراش؛ در آب جوش قد می‌کشد و عطر شالیزار بامداد را به سفره می‌آورد.' },
   { id: 'p-rice-anbarbu', short: 'عنبربو', name: 'عنبربو', swatch: '#c9763b', region: 'خوزستان · کشت اصیل', category: 'daily', price_rials: 13500000, unit_price: 1350000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'گرم و دلنشین', elongation: '۱٫۷× ری', texture: 'کته و دمی عالی', note: 'برنج طبع گرم و هضم آسان با دانه‌های کوتاه و تپل؛ بی‌رقیب برای کته و دمی روزمره.' },
   { id: 'p-rice-sadri', short: 'صدری دم‌سیاه', name: 'صدری دم‌سیاه', swatch: '#ddd2be', region: 'آستانه اشرفیه · ممتاز', category: 'premium', price_rials: 21000000, unit_price: 2100000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'ممتاز و ماندگار', elongation: '۲٫۳× ری', texture: 'شاهانه و یکدست', note: 'گل سرسبد برنج‌های گیلان؛ کشیده، سوزنی و بسیار معطر برای مهمانی‌های ویژه.' },
-  { id: 'p-rice-khoshpokht', short: 'خوش‌پخت', name: 'خوش‌پخت', swatch: '#cfb68f', region: 'گیلان · کشت اول', category: 'daily', price_rials: 12000000, unit_price: 1200000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'ملایم و خوشایند', elongation: '۱٫۹× ری', texture: 'مقاوم به شفته', note: 'انتخابی مطمئن و اقتصادی برای پخت روزانه؛ دانه‌ها همیشه دانه‌دانه و خوش‌فرم درمی‌آیند.' },
+  { id: 'p-rice-khoshpokht', short: 'خوش‌پخت', name: 'خوش‌پخت', swatch: '#cfb68f', region: 'مازندران · سورت لیزری', category: 'daily', price_rials: 12000000, unit_price: 1200000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'ملایم و تمیز', elongation: '۱٫۹× ری', texture: 'مقاوم به شفته', note: 'انتخابی مطمئن و اقتصادی برای پخت روزانه؛ سورت لیزری و مقاوم در برابر شفته‌شدن.' },
   { id: 'p-rice-hashemi-ekstra', short: 'هاشمی درجه‌یک', name: 'هاشمی درجه‌یک', swatch: '#5e4335', region: 'رشت · سورتینگ الک‌شده', category: 'premium', price_rials: 20000000, unit_price: 2000000, per: 10, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', in_stock: true, aroma: 'اصیل و عمیق', elongation: '۲٫۲× ری', texture: 'مجلسی و سبک', note: 'هاشمی درجه‌یک سورتینگ‌لیزری و الک‌شده؛ کاملاً یکدست بدون نیم‌دانه.' },
 ];
 
@@ -68,7 +68,29 @@ const btnCatalog = document.getElementById('btn-catalog');
 const dockCatalog = document.getElementById('dock-catalog');
 const btnReplay = document.getElementById('btn-replay');
 const btnCart = document.getElementById('btn-cart');
+const btnGuideMenu = document.getElementById('btn-guide-menu');
+const guideMenu = document.getElementById('guide-menu');
+const guideMenuClose = document.getElementById('guide-menu-close');
 const cartBadge = document.getElementById('cart-badge');
+
+// Compact Frosted-Glass Guide Menu toggle (zero clutter on 3D canvas)
+function setGuideMenuOpen(open) {
+  if (!guideMenu || !btnGuideMenu) return;
+  guideMenu.classList.toggle('is-hidden', !open);
+  btnGuideMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+btnGuideMenu?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setGuideMenuOpen(guideMenu?.classList.contains('is-hidden'));
+});
+guideMenuClose?.addEventListener('click', () => setGuideMenuOpen(false));
+document.addEventListener('click', (e) => {
+  if (!guideMenu || guideMenu.classList.contains('is-hidden')) return;
+  if (!guideMenu.contains(e.target) && e.target !== btnGuideMenu) setGuideMenuOpen(false);
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setGuideMenuOpen(false);
+});
 const hoverTip = document.getElementById('hover-tip');
 
 const productDrawer = document.getElementById('product-drawer');

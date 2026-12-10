@@ -5,7 +5,7 @@
 
 import { content as C } from './content.js';
 import { h } from './dom.js';
-import { cartButton } from './cart.js';
+import { cartButton, openCart } from './cart.js';
 import { showAccount } from './account.js';
 
 /** Over how many pixels of scrolling the bar's shade changes, at the photograph's end. */
@@ -177,7 +177,7 @@ export function footer() {
         h('div', { class: 'foot-brand-head' }, brandMark('foot-mark'), h('strong', null, C.brand)),
         h('p', null, F.about),
       ),
-      column(F.shop, [link('./#catalogue', C.nav.catalogue), link('#preview-cart', C.cart.title), link('#preview', C.hero.secondary)]),
+      column(F.shop, [link('./#catalogue', C.nav.catalogue), h('a', { href: '#cart', onclick: (e) => { e.preventDefault(); openCart(); } }, C.cart.title), link('../', 'حجرهٔ سه‌بعدی (طرح ۲)')]),
       column(F.guide, [link('./articles.html', C.nav.articles), link('./about.html', C.nav.about), link('./info.html', C.nav.info)]),
       contact.length ? column(F.contact, contact.map(([label, value]) => h('p', null, h('span', { class: 'foot-label' }, `${label}: `), value))) : null,
       C.contact.trust ? column(F.trust, [h('div', { class: 'foot-seal', 'aria-label': F.trust }, C.contact.trust)]) : null,
@@ -206,7 +206,7 @@ export function tabbar(here = null) {
     tab('./#catalogue', 'catalogue', C.nav.catalogue, 'M4 7h16l-1.5 12.5a1 1 0 0 1-1 .5H6.5a1 1 0 0 1-1-.5zM9 7V5a3 3 0 0 1 6 0v2'),
     tab('./articles.html', 'articles', C.nav.articles, 'M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6'),
     tab('./info.html', 'info', C.nav.info, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5v.01'),
-    tab('#preview', 'account', C.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'),
+    tab('../', 'theme2', 'حجرهٔ ۳بعدی', 'M12 3 3 8l9 5 9-5-9-5zM3 16l9 5 9-5M3 12l9 5 9-5'),
   );
 }
 

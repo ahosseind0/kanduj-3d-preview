@@ -8,7 +8,7 @@
 // overlay-free full-width swipeable photo gallery & centered pagination dots.
 
 import { content as C } from './content.js';
-import { cartLines, notifyButton, onCartChange, stepper } from './cart.js';
+import { cartLines, notifyButton, onCartChange, openCart, stepper } from './cart.js';
 import { packLine } from './product-view.js';
 import { sessionToken } from './account.js';
 import { faDigits, h, money } from './dom.js';
@@ -851,6 +851,14 @@ function renderBowls() {
 
   bowlEls = nodes;
   bowlsStage.replaceChildren(...nodes);
+  // Keep crawlable semantic product links in post-JS DOM (accessible to screen readers & Googlebot)
+  const srNav = h(
+    'nav',
+    { class: 'sr-only-nav', 'aria-label': 'فهرست مستقیم برنج‌های کندوج' },
+    allItems.map((p) => h('a', { href: `./?open=${encodeURIComponent(p.id)}#catalogue` }, p.name)),
+  );
+  actShop.querySelector('.sr-only-nav')?.remove();
+  actShop.append(srNav);
   syncBowlsSelection();
   if (isDesktop()) applyFrame();
 }
@@ -1015,7 +1023,7 @@ function renderDrawer() {
 
   if (available && pricing) {
     const stepEl = stepper(product);
-    const goBtn = h('a', { class: 'hz-cta-go', href: '#preview-cart' }, `${C.cart.checkout} ←`);
+    const goBtn = h('button', { type: 'button', class: 'hz-cta-go', onclick: () => openCart() }, `${C.cart.checkout} ←`);
     const curQty = cartQtyMap()[activeProductId] ?? 0;
     goBtn.hidden = curQty === 0;
     activeGoBtn = goBtn;
@@ -1111,6 +1119,8 @@ async function loadCatalogue() {
       if (firstIdx >= 0) openRice(firstIdx);
     } else if (location.hash === '#catalogue') {
       goToAct(1, true);
+      const openId = new URLSearchParams(location.search).get('open');
+      if (openId) { const oi = allItems.findIndex((p) => String(p.id) === openId); if (oi >= 0) openRice(oi); }
     }
   } catch {
     bowlsStage.removeAttribute('aria-busy');
