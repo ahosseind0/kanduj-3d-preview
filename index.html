@@ -148,7 +148,10 @@
   <aside id="product-drawer" class="drawer is-hidden" aria-label="مشخصات برنج">
     <div class="drawer-grab" aria-hidden="true"><span></span></div>
     <div class="drawer-top-bar">
-      <button id="drawer-back-overview" class="drawer-back-btn" type="button">↩ نمای کلی ۵ کیسه</button>
+      <div class="drawer-top-start">
+        <button id="drawer-back-overview" class="drawer-back-btn" type="button">↩ نمای کلی ۵ کیسه</button>
+        <button id="drawer-mob-zoom" class="drawer-mob-zoom-btn" type="button" title="مشاهدهٔ نمای نزدیک دانه با ذره‌بین">🔍 نمای دانه</button>
+      </div>
       <div class="drawer-nav-arrows" dir="ltr">
         <button id="drawer-close" class="drawer-x-inline" type="button" aria-label="بستن">×</button>
         <button id="drawer-prev" class="nav-arrow-btn" type="button" title="برنج سمت چپ">‹</button>
@@ -182,7 +185,7 @@
           <button id="qty-plus" type="button">+</button>
         </div>
       </div>
-      <a id="drawer-full-link" class="drawer-link" href="/products/p-rice" target="_blank" rel="noopener">مشاهدهٔ صفحهٔ کامل مشخصات در سایت ←</a>
+      <a id="drawer-full-link" class="drawer-link" href="./theme1/?open=p-rice#catalogue" target="_blank" rel="noopener">مشاهدهٔ صفحهٔ کامل مشخصات در سایت ←</a>
     </div>
   </aside>
 
@@ -209,6 +212,29 @@
       <a id="cart-checkout-link" class="btn-primary btn-link" href="./theme1/#catalogue">ادامه و ثبت نهایی سفارش در سایت ←</a>
     </div>
   </aside>
+
+  <!-- Mobile & Quick Macro Grain Loupe Lightbox (Touch-Drag 2.65x Magnifying Glass!) -->
+  <section id="grain-lightbox" class="grain-lightbox is-hidden" aria-label="ذره‌بین نمای نزدیک دانهٔ برنج">
+    <div class="grain-lb-shell">
+      <div class="grain-lb-head">
+        <div>
+          <span id="grain-lb-region" class="catalog-kicker">فریدونکنار · کشت اول</span>
+          <h3 id="grain-lb-title">برنج طارم هاشمی</h3>
+        </div>
+        <button id="grain-lb-close" class="catalog-x" type="button" aria-label="بستن ذره‌بین">×</button>
+      </div>
+      <div id="grain-lb-stage" class="grain-lb-stage">
+        <img id="grain-lb-img" src="" alt="" />
+        <div id="grain-lb-loupe" class="grain-loupe" aria-hidden="true"></div>
+        <span class="loupe-hint" aria-hidden="true">🔍 انگشت یا نشانگر را روی دانه‌ها حرکت دهید</span>
+      </div>
+      <div class="grain-lb-tabs">
+        <button class="grain-lb-tab" data-slide="0" type="button">کیسهٔ کنفی</button>
+        <button class="grain-lb-tab is-on" data-slide="1" type="button">نمای نزدیک دانه</button>
+        <button class="grain-lb-tab" data-slide="2" type="button">داستان برداشت</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Harmonized Warm Walnut & Parchment Advanced Catalog Modal ("خرید پیشرفته") -->
   <section id="catalog-modal" class="catalog-modal is-hidden" aria-label="خرید پیشرفته و کاتالوگ کامل برنج‌های کندوج">

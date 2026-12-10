@@ -259,6 +259,7 @@ document.addEventListener('click', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (guideMenuOpen) setGuideMenuOpen(false);
+    if (grainLightbox && !grainLightbox.classList.contains('is-hidden')) closeGrainLightbox();
     if (catalogModal && !catalogModal.classList.contains('is-hidden')) closeCatalogModal();
   }
 });
@@ -266,6 +267,7 @@ const hoverTip = document.getElementById('hover-tip');
 
 const productDrawer = document.getElementById('product-drawer');
 const drawerBackOverview = document.getElementById('drawer-back-overview');
+const drawerMobZoom = document.getElementById('drawer-mob-zoom');
 const drawerPrev = document.getElementById('drawer-prev');
 const drawerNext = document.getElementById('drawer-next');
 const drawerClose = document.getElementById('drawer-close');
@@ -276,6 +278,14 @@ const drawerGallery = document.getElementById('drawer-gallery');
 const drawerImg = document.getElementById('drawer-img');
 const drawerLoupe = document.getElementById('drawer-loupe');
 const drawerDots = document.getElementById('drawer-dots');
+const grainLightbox = document.getElementById('grain-lightbox');
+const grainLbRegion = document.getElementById('grain-lb-region');
+const grainLbTitle = document.getElementById('grain-lb-title');
+const grainLbClose = document.getElementById('grain-lb-close');
+const grainLbStage = document.getElementById('grain-lb-stage');
+const grainLbImg = document.getElementById('grain-lb-img');
+const grainLbLoupe = document.getElementById('grain-lb-loupe');
+const grainLbTabs = [...document.querySelectorAll('.grain-lb-tab')];
 const drawerNote = document.getElementById('drawer-note');
 const drawerSpecs = document.getElementById('drawer-specs');
 const drawerStock = document.getElementById('drawer-stock');
@@ -2070,9 +2080,18 @@ function attachGrainLoupe(boxEl, imgEl, loupeEl, zoom = 2.65) {
     loupeEl.classList.remove('is-active');
     boxEl.classList.remove('is-louping');
   };
+  boxEl.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest('button')) return;
+    if (e.pointerType === 'touch') {
+      paintAt(e.clientX, e.clientY);
+    }
+  });
   boxEl.addEventListener('pointermove', (e) => {
     if (e.target && e.target.closest('button')) { hide(); return; }
     paintAt(e.clientX, e.clientY);
+  });
+  boxEl.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') hide();
   });
   boxEl.addEventListener('pointerleave', hide);
   boxEl.addEventListener('pointercancel', hide);
@@ -2086,6 +2105,41 @@ function attachGrainLoupe(boxEl, imgEl, loupeEl, zoom = 2.65) {
   };
 }
 const drawerLoupeCtrl = attachGrainLoupe(drawerGallery, drawerImg, drawerLoupe, 2.65);
+const lbLoupeCtrl = attachGrainLoupe(grainLbStage, grainLbImg, grainLbLoupe, 2.65);
+let lbProductIdx = 0;
+
+function setGrainLightboxSlide(slideIdx) {
+  const photos = getProductPhotos(lbProductIdx);
+  if (grainLbImg) {
+    grainLbImg.src = photos[slideIdx % photos.length];
+    grainLbImg.onload = () => lbLoupeCtrl?.refresh();
+  }
+  grainLbTabs.forEach((t) => t.classList.toggle('is-on', Number(t.dataset.slide) === slideIdx));
+}
+function openGrainLightbox(idx, slideIdx = 1) {
+  if (!grainLightbox || idx < 0 || !products[idx]) return;
+  lbProductIdx = idx;
+  const p = products[idx];
+  if (grainLbRegion) grainLbRegion.textContent = p.region || 'برداشت مستقیم شمال';
+  if (grainLbTitle) grainLbTitle.textContent = cleanName(p);
+  setGrainLightboxSlide(slideIdx);
+  grainLightbox.classList.remove('is-hidden');
+  controls.enabled = false;
+}
+function closeGrainLightbox() {
+  if (!grainLightbox) return;
+  lbLoupeCtrl?.hide();
+  grainLightbox.classList.add('is-hidden');
+  controls.enabled = inShopInteractive && catalogModal.classList.contains('is-hidden');
+}
+drawerMobZoom?.addEventListener('click', () => openGrainLightbox(activeProductIdx, 1));
+grainLbClose?.addEventListener('click', closeGrainLightbox);
+grainLightbox?.addEventListener('click', (e) => { if (e.target === grainLightbox) closeGrainLightbox(); });
+grainLbTabs.forEach((btn) => btn.addEventListener('click', () => setGrainLightboxSlide(Number(btn.dataset.slide))));
+window.__KANDUJ_OPEN_GRAIN_LB__ = (idx = 0) => {
+  openGrainLightbox(idx, 1);
+  setTimeout(() => lbLoupeCtrl?.previewAtFrac(0.50, 0.48), 260);
+};
 window.__KANDUJ_PREVIEW_LOUPE__ = (slideIdx = 1, fx = 0.52, fy = 0.48) => {
   if (activeProductIdx < 0) return;
   activeSlideIdx = slideIdx;
