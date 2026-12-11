@@ -4,8 +4,132 @@
 // Stores demo sessions, addresses, and orders in browser localStorage only.
 
 const STORE_KEY = 'kanduj-preview-checkout-v1';
+const APP_KEY = 'vansales.portal.v1';
+const CART_KEY = 'vs-cart';
 const REAL_FETCH = window.fetch.bind(window);
 /** @type {any} */ (window).__KANDUJ_SANDBOX_API__ = true;
+
+const DEMO_USER = {
+  id: 'demo-09123456789',
+  code: 'P-00001',
+  name: 'امیرحسین دهقان (حساب تست)',
+  owner_name: 'امیرحسین دهقان',
+  phone: '09123456789',
+  address: 'بابل، خیابان مدرس، کوچه‌ی گلستان، پلاک ۱۴',
+  salesperson_name: null,
+  credit_limit: 0,
+};
+
+function makeSeededState() {
+  const now = Date.now();
+  const yesterday = new Date(now - 86_400_000).toISOString();
+  const recent = new Date(now - 300_000).toISOString();
+  const token = 'demo-tok-09123456789-signed-in-ready';
+  return {
+    otp: {},
+    signedOut: false,
+    token,
+    user: { ...DEMO_USER },
+    addresses: [
+      {
+        id: 'addr-demo-babol',
+        title: 'خانه (بابل)',
+        recipient: 'امیرحسین دهقان',
+        phone: '09123456789',
+        city: 'بابل',
+        line: 'خیابان مدرس، کوچه‌ی گلستان، پلاک ۱۴',
+        postal_code: '4714855123',
+        has_pin: true,
+        is_default: true,
+      },
+      {
+        id: 'addr-demo-tehran',
+        title: 'دفتر تهران',
+        recipient: 'امیرحسین دهقان',
+        phone: '09123456789',
+        city: 'تهران',
+        line: 'خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۲۱۰',
+        postal_code: '1511944210',
+        has_pin: true,
+        is_default: false,
+      },
+    ],
+    orders: [
+      {
+        id: 'ord-demo-open-0002',
+        order_number: 'S-0002',
+        status: 'awaiting_payment',
+        created_at: recent,
+        note: 'سفارش آزمایشی آماده برای تست درگاه پرداخت',
+        indicative_total: 21_000_000,
+        resulting_transaction_id: null,
+        shipping: 'post',
+        shipping_fee: 850_000,
+        address_text: 'امیرحسین دهقان (09123456789) — بابل، خیابان مدرس، کوچه‌ی گلستان، پلاک ۱۴',
+        discount_code: null,
+        discount_amount: 0,
+        flow: 'pay',
+        payment_ref_id: null,
+        paid_at: null,
+        items: [
+          {
+            product_id: 'p-rice-sadri',
+            product_name: 'برنج صدری دم‌سیاه',
+            unit: 'کیلوگرم',
+            quantity_milli: 10000,
+            indicative_price: 2_100_000,
+            pack_unit: 'کیسه',
+            pack_content_milli: 10000,
+          },
+        ],
+      },
+      {
+        id: 'ord-demo-paid-0001',
+        order_number: 'S-0001',
+        status: 'paid',
+        created_at: yesterday,
+        note: 'لطفاً پیش از ارسال هماهنگ کنید.',
+        indicative_total: 38_000_000,
+        resulting_transaction_id: null,
+        shipping: 'post',
+        shipping_fee: 850_000,
+        address_text: 'امیرحسین دهقان (09123456789) — بابل، خیابان مدرس، کوچه‌ی گلستان، پلاک ۱۴',
+        discount_code: 'KANDUJ10',
+        discount_amount: 3_800_000,
+        flow: 'pay',
+        payment_ref_id: '8054712390',
+        paid_at: yesterday,
+        items: [
+          {
+            product_id: 'p-rice',
+            product_name: 'برنج طارم هاشمی',
+            unit: 'کیلوگرم',
+            quantity_milli: 20000,
+            indicative_price: 1_900_000,
+            pack_unit: 'کیسه',
+            pack_content_milli: 10000,
+          },
+        ],
+      },
+    ],
+    attempts: {},
+    seq: 3,
+  };
+}
+
+function syncPortalSession(/** @type {string | null} */ token, /** @type {string | null} */ phone) {
+  try {
+    const prev = JSON.parse(localStorage.getItem(APP_KEY) ?? 'null') ?? {};
+    if (token && phone) {
+      localStorage.setItem(APP_KEY, JSON.stringify({ ...prev, session: { token, phone } }));
+    } else {
+      delete prev.session;
+      localStorage.setItem(APP_KEY, JSON.stringify(prev));
+    }
+  } catch {
+    // private browsing fallback
+  }
+}
 
 const DEMO_RATES = { post: 850_000, freight: 1_500_000 };
 const DEMO_DISCOUNTS = /** @type {Record<string, { percent?: number, amount?: number, min_total: number }>} */ ({
@@ -44,8 +168,51 @@ function readState() {
   } catch {
     // fresh state
   }
-  return { otp: {}, user: null, addresses: [], orders: [], attempts: {}, seq: 1 };
+  const seeded = makeSeededState();
+  writeState(seeded);
+  return seeded;
 }
+
+// Auto-activate the ready signed-in test account on the static preview unless
+// the visitor explicitly chose to sign out (`?demo_logout=1` or clicking sign out).
+(function ensurePreviewSignedIn() {
+  const qs = new URLSearchParams(location.search);
+  const st = readState();
+  if (qs.get('demo_logout') === '1') {
+    st.signedOut = true;
+    st.user = null;
+    st.token = null;
+    writeState(st);
+    syncPortalSession(null, null);
+    return;
+  }
+  if (qs.get('demo_login') === '1' || (!st.signedOut && st.user && st.token)) {
+    if (!st.user || !st.token) {
+      const fresh = makeSeededState();
+      writeState(fresh);
+      syncPortalSession(fresh.token, fresh.user.phone);
+    } else {
+      st.signedOut = false;
+      writeState(st);
+      syncPortalSession(st.token, st.user.phone);
+    }
+    if (qs.get('demo_login') === '1') {
+      try {
+        const curCart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+        if (!curCart || Object.keys(curCart).length === 0) {
+          localStorage.setItem(
+            CART_KEY,
+            JSON.stringify({
+              'p-rice': { id: 'p-rice', name: 'طارم هاشمی', price: 1_900_000, unit: 'کیلوگرم', pack: 'کیسه ۱۰ کیلوگرمی', per: 10, n: 2 },
+            }),
+          );
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }
+})();
 
 function writeState(/** @type {any} */ st) {
   try {
@@ -95,11 +262,12 @@ function payableOf(/** @type {any} */ order) {
     return;
   }
   if (attempt.status === 'pending') {
-    attempt.status = 'cancelled';
+    attempt.status = status === 'FAILED' ? 'failed' : 'cancelled';
     attempt.verified_at = nowIso;
     writeState(st);
   }
-  location.replace(`./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=0&reason=cancelled`);
+  const reason = status === 'FAILED' ? 'failed' : 'cancelled';
+  location.replace(`./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=0&reason=${reason}`);
 })();
 
 async function handleApi(/** @type {string} */ method, /** @type {string} */ urlStr, /** @type {any} */ body) {
@@ -185,14 +353,37 @@ async function handleApi(/** @type {string} */ method, /** @type {string} */ url
     if (!st.otp[phone] || st.otp[phone] !== code) return errResp(401, 'otp_invalid', 'کد درست نیست.');
     delete st.otp[phone];
     if (!st.user || st.user.phone !== phone) {
-      st.user = { id: `demo-${phone}`, code: 'P-00001', name: '', owner_name: '', phone, address: '', salesperson_name: null, credit_limit: 0 };
+      st.user = { id: `demo-${phone}`, code: 'P-00002', name: '', owner_name: '', phone, address: '', salesperson_name: null, credit_limit: 0 };
+      st.addresses = [];
     }
+    st.signedOut = false;
     const token = `demo-tok-${phone}-${Date.now().toString(36)}00000000`;
     st.token = token;
     writeState(st);
+    syncPortalSession(token, phone);
     return jsonResp(200, {
       session_token: token,
       shop: st.user,
+      features: { account: false, checks: false, orders: true, messages: true, acknowledgement: false, dashboard: false },
+    });
+  }
+
+  if (method === 'POST' && path === '/customer/auth/logout') {
+    st.signedOut = true;
+    st.user = null;
+    st.token = null;
+    writeState(st);
+    syncPortalSession(null, null);
+    return jsonResp(204, null);
+  }
+
+  if (method === 'POST' && path === '/customer/auth/demo') {
+    const fresh = makeSeededState();
+    writeState(fresh);
+    syncPortalSession(fresh.token, fresh.user.phone);
+    return jsonResp(200, {
+      session_token: fresh.token,
+      shop: fresh.user,
       features: { account: false, checks: false, orders: true, messages: true, acknowledgement: false, dashboard: false },
     });
   }
@@ -227,22 +418,29 @@ async function handleApi(/** @type {string} */ method, /** @type {string} */ url
   if (method === 'POST' && path === '/customer/addresses') {
     const id = body?.id || `addr-${Date.now().toString(36)}`;
     const idx = st.addresses.findIndex((/** @type {any} */ a) => a.id === id);
-    const hasPin = body?.latitude != null && body?.longitude != null
-      ? true
-      : body?.clear_pin
-        ? false
-        : idx >= 0
-          ? st.addresses[idx].has_pin
-          : false;
+    const title = String(body?.title ?? '').trim();
+    const recipient = String(body?.recipient ?? '').trim();
+    const phone = String(body?.phone ?? '').trim();
+    const city = String(body?.city ?? '').trim();
+    const line = String(body?.line ?? '').trim();
+    const postal = String(body?.postal_code ?? '').trim();
+    if (!title || !recipient || !phone || !city || !line || !postal) {
+      return errResp(400, 'validation_failed', 'عنوان، گیرنده، تلفن، شهر، نشانی و کد پستی را کامل کنید.');
+    }
+    if (!/^09\d{9}$/.test(phone)) return errResp(400, 'validation_failed', 'شماره‌ی گیرنده یازده رقم است و با ۰۹ شروع می‌شود.');
+    if (!/^\d{10}$/.test(postal)) return errResp(400, 'validation_failed', 'کد پستی ده رقم است.');
+    if (body?.clear_pin) return errResp(400, 'validation_failed', 'موقعیت دقیق روی نقشه الزامی است و قابل حذف نیست.');
+    const hasPin = body?.latitude != null && body?.longitude != null ? true : idx >= 0 ? st.addresses[idx].has_pin : false;
+    if (!hasPin) return errResp(400, 'validation_failed', 'ثبت موقعیت دقیق روی نقشه الزامی است.');
     const record = {
       id,
-      title: String(body?.title ?? 'خانه').trim(),
-      recipient: String(body?.recipient ?? '').trim(),
-      phone: String(body?.phone ?? '').trim(),
-      city: String(body?.city ?? '').trim(),
-      line: String(body?.line ?? '').trim(),
-      postal_code: String(body?.postal_code ?? '').trim(),
-      has_pin: hasPin,
+      title,
+      recipient,
+      phone,
+      city,
+      line,
+      postal_code: postal,
+      has_pin: true,
       is_default: idx >= 0 ? st.addresses[idx].is_default : st.addresses.length === 0,
     };
     if (idx >= 0) st.addresses[idx] = record;
@@ -355,6 +553,23 @@ async function handleApi(/** @type {string} */ method, /** @type {string} */ url
     if (!order) return errResp(404, 'not_found', 'این سفارش پیدا نشد.');
     order.status = 'cancelled';
     writeState(st);
+    return jsonResp(200, order);
+  }
+
+  // Preview-only fulfillment simulator so buyers can test paid -> preparing -> shipped -> delivered!
+  const advanceMatch = path.match(/^\/customer\/orders\/([^/]+)\/advance$/);
+  if (method === 'POST' && advanceMatch) {
+    const order = st.orders.find((/** @type {any} */ o) => o.id === decodeURIComponent(advanceMatch[1]));
+    if (!order) return errResp(404, 'not_found', 'این سفارش پیدا نشد.');
+    const nextMap = /** @type {Record<string, string>} */ ({ paid: 'preparing', preparing: 'shipped', shipped: 'delivered' });
+    const next = nextMap[order.status];
+    if (next) {
+      order.status = next;
+      if (next === 'shipped' && !order.tracking_code) {
+        order.tracking_code = `471280${Math.floor(100000000 + Math.random() * 899999999)}`;
+      }
+      writeState(st);
+    }
     return jsonResp(200, order);
   }
 

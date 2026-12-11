@@ -14,7 +14,7 @@ const paidRedirect = (/** @type {string} */ orderId) =>
   IS_STATIC
     ? `./index.html?step=payment&order=${encodeURIComponent(orderId)}&paid=1`
     : `/checkout/payment?order=${encodeURIComponent(orderId)}&paid=1`;
-const callbackUrl = (/** @type {'OK' | 'NOK'} */ status, /** @type {string} */ card = '') => {
+const callbackUrl = (/** @type {'OK' | 'NOK' | 'FAILED'} */ status, /** @type {string} */ card = '') => {
   if (IS_STATIC) {
     const q = new URLSearchParams({ step: 'payment', cb_auth: authority, cb_status: status, ...(card ? { card } : {}) });
     return `./index.html?${q.toString()}`;
@@ -138,6 +138,21 @@ async function init() {
     )
   );
 
+  const failBtn = /** @type {HTMLButtonElement} */ (
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'gateway-fail-btn',
+        onclick: () => {
+          failBtn.disabled = true;
+          location.assign(callbackUrl('FAILED'));
+        },
+      },
+      'تست خطای بانکی / تراکنش ناموفق',
+    )
+  );
+
   const cancelBtn = /** @type {HTMLButtonElement} */ (
     h(
       'button',
@@ -149,7 +164,7 @@ async function init() {
           location.assign(callbackUrl('NOK'));
         },
       },
-      'انصراف و بازگشت به کندوج (تست پرداخت ناموفق)',
+      'انصراف و بازگشت به کندوج',
     )
   );
 
@@ -191,7 +206,7 @@ async function init() {
         h('p', { class: 'co-notice' }, 'این درگاه آزمایشی برای بررسی کامل فرایند خرید تا صدور رسید است و هیچ وجهی از کارت بانکی کسر نمی‌شود. با اتصال کلید زرین‌پال در تنظیمات سرور، پرداخت به‌صورت خودکار به درگاه رسمی شاپرک هدایت می‌شود.'),
         h('div', null, h('strong', null, 'کارت بانکی آزمایشی برای شبیه‌سازی:')),
         cardList,
-        h('div', { class: 'gateway-actions' }, payBtn, cancelBtn),
+        h('div', { class: 'gateway-actions' }, payBtn, failBtn, cancelBtn),
       ),
     ),
   );

@@ -394,6 +394,25 @@ function signIn(/** @type {() => void} */ done) {
         h('label', { class: 'w-field' }, T.phone, phone),
         err,
         sendBtn,
+        IS_STATIC
+          ? h(
+              'button',
+              {
+                class: 'btn btn-pill btn-quiet-dark',
+                type: 'button',
+                onclick: async () => {
+                  try {
+                    const demo = await call('/customer/auth/demo', {});
+                    keepSession(demo.session_token, demo.shop.phone);
+                    done();
+                  } catch (e) {
+                    err.textContent = failure(e).message;
+                  }
+                },
+              },
+              'ورود فوری با حساب آزمایشی آماده (۰۹۱۲۳۴۵۶۷۸۹)',
+            )
+          : '',
       ),
     );
     phone.focus();
@@ -492,6 +511,42 @@ async function account(/** @type {HTMLElement} */ main, /** @type {() => void} *
   return me;
 }
 
+function previewAccountBar(/** @type {any} */ me) {
+  if (!IS_STATIC || !me?.shop) return null;
+  const name = (me.shop.owner_name || me.shop.name || 'خریدار آزمایشی').trim();
+  const phone = faDigits(me.shop.phone || '');
+  return h(
+    'div',
+    { class: 'co-card co-account-bar' },
+    h(
+      'div',
+      null,
+      h('span', { class: 'co-gateway-badge' }, 'حساب آزمایشی واردشده'),
+      ' ',
+      h('strong', null, name),
+      phone ? ' ' : null,
+      phone ? h('small', { class: 'muted num', dir: 'ltr' }, `(${phone})`) : null,
+    ),
+    h(
+      'div',
+      { class: 'co-actions' },
+      !isOrdersView ? h('a', { class: 'co-edit', href: ordersHref() }, 'سفارش‌های من') : null,
+      h(
+        'button',
+        {
+          class: 'co-edit',
+          type: 'button',
+          onclick: async () => {
+            await call('/customer/auth/logout', {}).catch(() => {});
+            location.assign('./index.html?step=shipping&demo_logout=1');
+          },
+        },
+        'خروج و تست ثبت‌نام با شماره جدید',
+      ),
+    ),
+  );
+}
+
 // --- Step 2: where and how -------------------------------------------------------------
 
 /**
@@ -504,7 +559,8 @@ async function account(/** @type {HTMLElement} */ main, /** @type {() => void} *
  */
 function addressForm(me, existing, typed, saved, cancel, opts) {
   const field = (/** @type {string} */ label, /** @type {string} */ value, /** @type {Record<string, string>} */ attrs = {}) =>
-    /** @type {HTMLInputElement} */ (h('input', { class: 'w-input', value, 'aria-label': label, ...attrs }));
+    /** @type {HTMLInputElement} */ (h('input', { class: 'w-input', value, required: '', 'aria-label': label, ...attrs }));
+  const reqLabel = (/** @type {string} */ text) => [text, h('span', { class: 'co-req', 'aria-hidden': 'true' }, '*')];
   const profileAddress = String(me.shop.address ?? '').trim();
   const sep = profileAddress.indexOf('، ');
   const profileCity = sep > 0 ? profileAddress.slice(0, sep) : '';
@@ -513,30 +569,23 @@ function addressForm(me, existing, typed, saved, cancel, opts) {
   const recipient = field(T.recipient, existing?.recipient ?? me.shop.owner_name ?? me.shop.name ?? '', { maxlength: '80', autocomplete: 'name' });
   const phone = field(T.recipientPhone, existing?.phone ?? me.shop.phone ?? '', { maxlength: '14', dir: 'ltr', inputmode: 'numeric', autocomplete: 'tel' });
   const city = field(T.addressCity, existing?.city ?? typed?.city ?? profileCity, { maxlength: '60', autocomplete: 'address-level2' });
-  const line = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'w-input', rows: '2', maxlength: '300', placeholder: T.linePlaceholder, autocomplete: 'street-address', 'aria-label': T.line }));
+  const line = /** @type {HTMLTextAreaElement} */ (h('textarea', { class: 'w-input', rows: '2', maxlength: '300', required: '', placeholder: T.linePlaceholder, autocomplete: 'street-address', 'aria-label': T.line }));
   line.value = existing?.line ?? typed?.address ?? profileLine;
   const postal = field(T.postalCode, existing?.postal_code ?? '', { maxlength: '14', dir: 'ltr', inputmode: 'numeric', autocomplete: 'postal-code' });
 
   /** @type {{ lat: number, lng: number } | null} */
   let pin = null;
-  let clear = false;
   let submitting = false;
   const status = h('p', { class: 'co-pin-status', role: 'status' }, existing?.has_pin ? T.pinKept : '');
-  const unpin = h('button', { class: 'btn btn-pill btn-quiet-dark btn-small', type: 'button', hidden: true, onclick: () => {
-    pin = null;
-    clear = Boolean(existing?.has_pin);
-    status.textContent = T.noPin;
-    unpin.hidden = true;
-  } }, T.clearPin);
   const pinBox = h('div', { class: 'co-pin' });
+  const err = h('p', { class: 'w-error', role: 'alert' });
   const map = pinMap({
     ...START,
     onMove: (at) => {
       pin = at;
-      clear = false;
       pinBox.classList.remove('is-invalid');
+      err.textContent = '';
       status.textContent = T.pinPicked;
-      unpin.hidden = false;
     },
   });
   const locate = h('button', { class: 'btn btn-pill btn-dark btn-small', type: 'button', onclick: () => {
@@ -569,9 +618,8 @@ function addressForm(me, existing, typed, saved, cancel, opts) {
       }, c.name),
     ),
   );
-  pinBox.replaceChildren(h('strong', null, T.pinTitle), h('small', { class: 'muted' }, T.pinBody), cityChips, map.node, h('div', { class: 'co-pin-actions' }, locate, confirmCenter, unpin), status);
+  pinBox.replaceChildren(h('strong', null, ...reqLabel(T.pinTitle)), h('small', { class: 'muted' }, T.pinBody), cityChips, map.node, h('div', { class: 'co-pin-actions' }, locate, confirmCenter), status);
 
-  const err = h('p', { class: 'w-error', role: 'alert' });
   const saveBtn = /** @type {HTMLButtonElement} */ (h('button', { class: 'btn btn-pill btn-dark w-go', type: 'submit' }, T.saveAddress));
   const controls = [title, recipient, phone, city, line, postal];
   for (const el of controls) {
@@ -617,8 +665,8 @@ function addressForm(me, existing, typed, saved, cancel, opts) {
       failField(postal, T.postalInvalid);
       return;
     }
-    const willHavePin = Boolean(pin) || (Boolean(existing?.has_pin) && !clear);
-    if (opts?.requirePin?.() && !willHavePin) {
+    const willHavePin = Boolean(pin) || Boolean(existing?.has_pin);
+    if (!willHavePin) {
       failField(pinBox, T.pinRequiredForFreight);
       return;
     }
@@ -632,7 +680,6 @@ function addressForm(me, existing, typed, saved, cancel, opts) {
       line: line.value.trim(),
       postal_code: cleanPostal,
       ...(pin ? { latitude: pin.lat, longitude: pin.lng } : {}),
-      ...(clear ? { clear_pin: true } : {}),
     };
     submitting = true;
     saveBtn.disabled = true;
@@ -666,16 +713,18 @@ function addressForm(me, existing, typed, saved, cancel, opts) {
     'form',
     {
       class: 'w-form co-address-form',
+      novalidate: '',
       onsubmit: (/** @type {Event} */ event) => {
         event.preventDefault();
         submit(false);
       },
     },
     h('h3', null, existing ? T.editAddress : T.newAddress),
-    h('div', { class: 'w-grid' }, h('label', { class: 'w-field' }, T.title, title), h('label', { class: 'w-field' }, T.recipient, recipient)),
-    h('div', { class: 'w-grid' }, h('label', { class: 'w-field' }, T.recipientPhone, phone), h('label', { class: 'w-field' }, T.addressCity, city)),
-    h('label', { class: 'w-field' }, T.line, line),
-    h('label', { class: 'w-field' }, T.postalCode, postal),
+    h('small', { class: 'muted' }, T.allRequiredNote),
+    h('div', { class: 'w-grid' }, h('label', { class: 'w-field' }, h('span', null, ...reqLabel(T.title)), title), h('label', { class: 'w-field' }, h('span', null, ...reqLabel(T.recipient)), recipient)),
+    h('div', { class: 'w-grid' }, h('label', { class: 'w-field' }, h('span', null, ...reqLabel(T.recipientPhone)), phone), h('label', { class: 'w-field' }, h('span', null, ...reqLabel(T.addressCity)), city)),
+    h('label', { class: 'w-field' }, h('span', null, ...reqLabel(T.line)), line),
+    h('label', { class: 'w-field' }, h('span', null, ...reqLabel(T.postalCode)), postal),
     pinBox,
     err,
     h('div', { class: 'co-actions' }, saveBtn, cancel ? h('button', { class: 'btn btn-pill btn-quiet-dark', type: 'button', onclick: cancel }, T.cancel) : null),
@@ -850,7 +899,7 @@ async function shippingStep(/** @type {HTMLElement} */ main, /** @type {HTMLElem
         },
       };
     }
-    if (picked.shipping === 'freight' && !address.has_pin) {
+    if (!address.has_pin) {
       return {
         label: T.addPin,
         onclick: () => {
@@ -896,7 +945,7 @@ async function shippingStep(/** @type {HTMLElement} */ main, /** @type {HTMLElem
       keep({ address_id: fallback?.id });
       picked = choice();
     }
-    main.replaceChildren(...goneNotes(first.gone), addressBox, waysBox);
+    main.replaceChildren(previewAccountBar(me) ?? '', ...goneNotes(first.gone), addressBox, waysBox);
     drawAll();
   }
   await load();
@@ -984,7 +1033,7 @@ async function paymentStep(/** @type {HTMLElement} */ main, /** @type {HTMLEleme
     // judged below as no address
   }
   const address = addresses.find((a) => a.id === picked.address_id);
-  if (!address || !picked.shipping || (picked.shipping === 'freight' && !address.has_pin)) {
+  if (!address || !picked.shipping || !address.has_pin) {
     location.replace(PATHS[1]);
     return;
   }
@@ -1227,20 +1276,64 @@ async function ordersView(/** @type {HTMLElement} */ main, /** @type {HTMLElemen
       );
       return;
     }
+    const NEXT_LABEL = /** @type {Record<string, string>} */ ({
+      paid: 'تست مرحله‌ی بعد: آماده‌سازی در حجره ←',
+      preparing: 'تست مرحله‌ی بعد: ارسال با کد رهگیری ←',
+      shipped: 'تست مرحله‌ی بعد: تحویل به خریدار ✓',
+    });
+    const TRACK_STEPS = [
+      { key: 'paid', label: 'پرداخت‌شده' },
+      { key: 'preparing', label: 'آماده‌سازی' },
+      { key: 'shipped', label: 'ارسال‌شده' },
+      { key: 'delivered', label: 'تحویل‌شده' },
+    ];
+    const rankOf = (/** @type {string} */ st) => TRACK_STEPS.findIndex((s) => s.key === st);
     main.replaceChildren(
+      previewAccountBar(me) ?? '',
       h('h1', { class: 'co-title' }, 'سفارش‌های ثبت‌شده‌ی شما'),
       ...list.map((/** @type {any} */ o) => {
         const pay = Math.max(0, (o.indicative_total ?? 0) - (o.discount_amount ?? 0)) + (o.shipping_fee ?? 0);
+        const rank = rankOf(o.status);
+        const trackBar = rank >= 0
+          ? h(
+              'ol',
+              { class: 'co-track' },
+              TRACK_STEPS.map((s, idx) =>
+                h('li', { class: idx < rank || o.status === 'delivered' ? 'is-done' : idx === rank ? 'is-now' : '' }, `${idx <= rank ? '✓ ' : ''}${s.label}`),
+              ),
+            )
+          : null;
+        const nextLabel = IS_STATIC ? NEXT_LABEL[o.status] : null;
         return h(
           'section',
           { class: 'co-card' },
           h('div', { class: 'co-row' }, h('strong', null, `سفارش ${faDigits(o.order_number || '')}`), h('span', { class: 'co-gateway-badge' }, STATUS_FA[o.status] ?? o.status)),
+          trackBar ?? '',
           o.payment_ref_id ? h('small', { class: 'muted' }, `کد پیگیری بانکی: ${faDigits(o.payment_ref_id)}`) : null,
+          o.tracking_code ? h('small', { class: 'co-pin-yes' }, `کد رهگیری مرسوله: ${faDigits(o.tracking_code)}`) : null,
           o.address_text ? h('small', { class: 'muted' }, faDigits(o.address_text)) : null,
           h('div', { class: 'co-row is-total' }, h('span', null, T.payable), h('strong', { class: 'num' }, `${money(pay)} ${T.rial}`)),
-          o.status === 'awaiting_payment'
-            ? h('a', { class: 'btn btn-pill btn-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}` }, 'ادامه و پرداخت سفارش')
-            : h('a', { class: 'co-edit', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}&paid=${o.status === 'paid' ? '1' : '0'}` }, 'مشاهده‌ی رسید سفارش'),
+          h(
+            'div',
+            { class: 'co-actions' },
+            o.status === 'awaiting_payment'
+              ? h('a', { class: 'btn btn-pill btn-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}` }, 'ورود به درگاه و پرداخت سفارش')
+              : h('a', { class: 'btn btn-pill btn-quiet-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}&paid=${o.status === 'cancelled' ? '0' : '1'}` }, 'مشاهده‌ی رسید سفارش'),
+            nextLabel
+              ? h(
+                  'button',
+                  {
+                    class: 'btn btn-pill btn-dark btn-small',
+                    type: 'button',
+                    onclick: async () => {
+                      await call(`/customer/orders/${encodeURIComponent(o.id)}/advance`, {});
+                      ordersView(main, side);
+                    },
+                  },
+                  nextLabel,
+                )
+              : null,
+          ),
         );
       }),
     );

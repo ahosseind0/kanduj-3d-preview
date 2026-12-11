@@ -123,6 +123,12 @@ body.gateway-page {
   font-weight: 400;
 }
 
+.checkout-page .co-req {
+  color: #c23321;
+  font-weight: 700;
+  margin-inline-start: 3px;
+}
+
 .checkout-page .co-city-chips {
   display: flex;
   flex-wrap: wrap;
@@ -164,6 +170,53 @@ body.gateway-page {
   justify-content: space-between;
   gap: 10px;
   margin-top: 4px;
+}
+
+.checkout-page .co-account-bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px;
+  background: #fbf5e9;
+  border-color: #e4cca0;
+}
+
+.checkout-page .co-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-page .co-track li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: #fbf7ef;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.checkout-page .co-track li.is-done {
+  border-color: #b7dfc9;
+  background: #e9f7f0;
+  color: #176c44;
+}
+
+.checkout-page .co-track li.is-now {
+  border-color: #c89132;
+  background: #fdf4e1;
+  color: #573620;
 }
 
 .checkout-page .co-receipt-meta {
@@ -339,6 +392,21 @@ body.gateway-page {
 
 .gateway-pay-btn:hover:not(:disabled) {
   filter: brightness(0.95);
+}
+
+.gateway-fail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid #e3be7a;
+  border-radius: 999px;
+  background: #fbf1d8;
+  color: #7c4d0f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .gateway-cancel-btn {
