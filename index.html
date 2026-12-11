@@ -25,7 +25,12 @@
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "3DModel", "name": "حجرهٔ سه‌بعدی برنج کندوج (بابل، مازندران)", "description": "ورود به حجرهٔ سه‌بعدی کندوج در بابل: بررسی نزدیک دانه‌های برنج طارم هاشمی، صدری دم‌سیاه، عنبربو، هاشمی درجه‌یک و خوش‌پخت با قیمت شفاف و سفارش مستقیم.", "encodingFormat": "model/gltf-binary", "contentUrl": "https://ahosseind0.github.io/kanduj-3d-preview/models/kanduj_hojreh_baked.glb", "thumbnailUrl": "https://ahosseind0.github.io/kanduj-3d-preview/tex/storefront_lcp_poster.webp", "creator": {"@type": "Organization", "name": "کندوج", "url": "https://ahosseind0.github.io/kanduj-3d-preview/"}}</script>
   <link rel="icon" href="./tex/kanduj_crest.svg" type="image/svg+xml" />
   <link rel="preload" href="./tex/storefront_lcp_poster.webp" as="image" fetchpriority="high" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="کندوج" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./app/icons/icon-192.png" />
   <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./assets/css/pwa-install.css" />
 </head>
 <body>
   <!-- Fixed 100vw x 100dvh Unified Baked-Cycles 3D Storefront & Interactive Hojreh -->
@@ -72,6 +77,7 @@
   <header class="topbar">
     <div class="topbar-actions">
       <a class="pill-btn pill-glass pill-classic" href="./theme1/" title="نمایش سایت اصلی">نمایش سایت اصلی</a>
+      <button type="button" class="pill-btn pill-glass" data-pwa-install="1" title="نصب اپلیکیشن وب کندوج (PWA)"><span data-pwa-label="1">نصب اپ</span></button>
       <a class="pill-btn pill-glass" href="./checkout/index.html?step=orders&from=theme2" title="مشاهده و پیگیری سفارش‌های من">سفارش‌های من</a>
       <button id="btn-skip-shop" class="pill-btn pill-gold" type="button">ورود مستقیم به حجره ←</button>
       <button id="btn-catalog" class="pill-btn pill-gold is-hidden" type="button">⊞ خرید پیشرفته</button>
@@ -103,6 +109,7 @@
     <nav id="guide-menu" class="guide-menu is-hidden" aria-label="منوی کندوج">
       <div class="guide-menu-body">
         <a class="guide-link" href="./checkout/index.html?step=orders&from=theme2"><span>سفارش‌های من و پیگیری ارسال</span><i>←</i></a>
+        <button type="button" class="guide-link" data-pwa-install="1"><span data-pwa-label="1">نصب اپلیکیشن کندوج (PWA)</span><i>↓</i></button>
         <a class="guide-link" href="./app/?demo&from=theme2#/orders"><span>پورتال کامل حساب من</span><i>←</i></a>
         <a class="guide-link" href="./theme1/articles.html"><span>مقاله‌ها</span><i>←</i></a>
         <a class="guide-link" href="./theme1/articles.html?slug=tarom-vs-sadri-vs-anbarbu"><span>مقایسهٔ برنج‌ها</span><i>←</i></a>
@@ -300,6 +307,7 @@
   <!-- Dual-Layer Semantic HTML Catalog for Search Engines & Screen Readers -->
   <section id="seo-semantic-layer" class="seo-sr-layer" aria-label="فهرست متنی حجرهٔ کندوج"><h1>کندوج — حجرهٔ سه‌بعدی و فروشگاه آنلاین برنج اصیل شمال</h1><p>ورود به حجرهٔ سه‌بعدی کندوج در بابل: بررسی نزدیک دانه‌های برنج طارم هاشمی، صدری دم‌سیاه، عنبربو، هاشمی درجه‌یک و خوش‌پخت با قیمت شفاف و سفارش مستقیم.</p><p>در حجرهٔ سنتی کندوج (بابل، مازندران) می‌توانید ۵ رقم برنج اصیل ایرانی را از نزدیک بررسی کنید، مشخصات عطر و قدکشیدن هر رقم را مقایسه نمایید و با قیمت شفاف سفارش دهید.</p><h2>برنج‌های موجود در حجرهٔ کندوج</h2><ul><li><a href="./theme1/#catalogue">برنج طارم هاشمی</a> — کیسه ۱۰ کیلوگرمی 19٬000٬000 ریال</li><li><a href="./theme1/#catalogue">برنج عنبربو</a> — کیسه ۱۰ کیلوگرمی 13٬500٬000 ریال</li><li><a href="./theme1/#catalogue">برنج صدری دم‌سیاه</a> — کیسه ۱۰ کیلوگرمی 21٬000٬000 ریال</li><li><a href="./theme1/#catalogue">برنج خوش‌پخت</a> — کیسه ۱۰ کیلوگرمی 12٬000٬000 ریال</li><li><a href="./theme1/#catalogue">برنج هاشمی درجه‌یک</a> — کیسه ۱۰ کیلوگرمی 20٬000٬000 ریال</li></ul><h2>آموزش پخت و راهنمای خرید برنج ایرانی</h2><ul><li><a href="./theme1/articles.html?slug=tarom-vs-sadri-vs-anbarbu">تفاوت برنج طارم هاشمی، صدری دم‌سیاه و عنبربو: کدام را بخریم؟</a></li><li><a href="./theme1/articles.html?slug=kateh">طرز پخت کته‌ی ساده، دانه‌دانه و خوش‌عطر شمالی</a></li><li><a href="./theme1/articles.html?slug=chelow">طرز پخت چلوی آبکش مجلسی، قدکشیده و بی‌نقص</a></li><li><a href="./theme1/articles.html?slug=tahdig">راز ته‌دیگ طلایی و برشته: نان، سیب‌زمینی، ماست و برنجی</a></li><li><a href="./theme1/articles.html?slug=soaking">خیساندن برنج ایرانی: چقدر، با چه آبی و چرا؟</a></li><li><a href="./theme1/articles.html?slug=storage">نگهداری برنج در خانه و انبار فروشگاه بدون شپشک و بوی نم</a></li><li><a href="./theme1/articles.html?slug=genuine">چطور برنج ایرانی اصل و یکدست را از مخلوط تشخیص دهیم؟</a></li></ul><nav aria-label="لینک‌های راهنمای کندوج"><a href="./theme1/">نمای کلاسیک فروشگاه (طرح ۱)</a> · <a href="./theme1/articles.html">همهٔ مقاله‌ها و آموزش پخت</a> · <a href="./theme1/info.html">شرایط خریدار ویژه و سطح‌بندی</a> · <a href="./theme1/about.html">قصه‌ی کندوج</a></nav></section><noscript><div class="noscript-banner">برای تجربهٔ تعاملی سه‌بعدی حجرهٔ کندوج جاوااسکریپت را روشن کنید، یا از <a href="./theme1/">نمای کلاسیک فروشگاه</a> و <a href="./theme1/articles.html">آموزش‌های پخت</a> استفاده نمایید.</div></noscript>
 
+  <script type="module" src="./assets/pwa-install.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,126 @@
+/* Kanduj PWA Install Button & Warm-Walnut Install Guide Modal (strict CSP, zero inline styles). */
+
+.pwa-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 198, 138, 0.58);
+  background: rgba(200, 145, 50, 0.16);
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s, border-color 0.18s, transform 0.15s;
+}
+
+.pwa-nav-tab:hover {
+  background: rgba(200, 145, 50, 0.3);
+  border-color: #e6c68a;
+}
+
+.pwa-nav-tab.is-installed {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.pwa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(24, 14, 8, 0.62);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  direction: rtl;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+.pwa-modal-card {
+  width: min(440px, 100%);
+  background: #fffdf9;
+  color: #24150c;
+  border: 1px solid #e8dcc8;
+  border-top: 4px solid #c89132;
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 20px 48px rgba(24, 14, 8, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pwa-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pwa-modal-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #2b180e;
+}
+
+.pwa-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #e8dcc8;
+  background: #f7f2e8;
+  color: #24150c;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pwa-modal-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #6e5746;
+  line-height: 1.7;
+}
+
+.pwa-modal-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pwa-modal-steps li {
+  background: #f7f2e8;
+  border: 1px solid #e8dcc8;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.pwa-modal-steps strong {
+  display: block;
+  color: #6e411d;
+  margin-bottom: 2px;
+}
+
+.pwa-modal-ok {
+  align-self: flex-end;
+  min-height: 40px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid #4e2d13;
+  background: linear-gradient(135deg, #6e411d 0%, #573317 100%);
+  color: #fffdf9;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}

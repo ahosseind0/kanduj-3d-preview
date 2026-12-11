@@ -7,6 +7,7 @@ import { content as C } from './content.js';
 import { h } from './dom.js';
 import { cartButton, openCart } from './cart.js';
 import { showAccount } from './account.js';
+import { pwaInstallButton } from './pwa-install.js';
 
 /** Over how many pixels of scrolling the bar's shade changes, at the photograph's end. */
 const SHADE_STRETCH = 240;
@@ -100,6 +101,7 @@ export function bar(solid = false, opts = {}) {
         h('a', { href: './articles.html' }, C.nav.articles),
         h('a', { href: './info.html' }, C.nav.info),
         h('a', { href: './about.html' }, C.nav.about),
+        pwaInstallButton('pwa-nav-tab', 'نصب اپلیکیشن'),
       )
     : h(
         'nav',
@@ -108,6 +110,7 @@ export function bar(solid = false, opts = {}) {
         h('a', { href: './articles.html' }, C.nav.articles),
         h('a', { href: './info.html' }, C.nav.info),
         h('a', { href: './about.html' }, C.nav.about),
+        pwaInstallButton('pwa-nav-tab', 'نصب اپلیکیشن'),
       );
 
   const end = isHome
