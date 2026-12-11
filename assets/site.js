@@ -13,7 +13,7 @@ import { packLine } from './product-view.js';
 import { sessionToken } from './account.js';
 import { faDigits, h, money } from './dom.js';
 import { paddy } from './paddy.js';
-import { bar, tabbar } from './frame.js';
+import { bar, tabbar } from './frame.js?v=2';
 import { checkoutUrl, productUrl } from './site-context.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('site'));

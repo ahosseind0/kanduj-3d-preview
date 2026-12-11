@@ -1,5 +1,5 @@
 // Kanduj Storefront PWA Service Worker — enables native install prompt without caching API/owner/checkout mutations.
-const SW_VERSION = 'kanduj-site-v1';
+const SW_VERSION = 'kanduj-site-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
