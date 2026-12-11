@@ -184,6 +184,7 @@ async function route() {
     mount(root, activateScreen({
       api,
       demo,
+      shop: storefrontUrls(),
       notice: gateNotice,
       onActivated: (session) => {
         gateNotice = null;
@@ -279,7 +280,7 @@ async function route() {
     }
 
     const node = await screen.render(
-      { api, store, me, go, reload: route, signOut: () => signOut(), pinSupported, version: config.appVersion, demo },
+      { api, store, me, go, reload: route, signOut: () => signOut(), pinSupported, version: config.appVersion, demo, shop: storefrontUrls() },
       { id: match?.[1] ? decodeURIComponent(match[1]) : null, query },
     );
     if (ticket !== navigation) return;

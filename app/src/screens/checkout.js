@@ -24,8 +24,9 @@ export const checkout = {
       return h('div', { class: 'stack' });
     }
     const lines = ctx.store.cart();
+    const shopUrl = ctx.shop?.products ?? '/#catalogue';
     if (lines.length === 0) {
-      return h('div', { class: 'stack' }, empty(S.checkout.empty, h('a', { class: 'btn btn-primary', href: '/#catalogue' }, S.checkout.toShop)));
+      return h('div', { class: 'stack' }, empty(S.checkout.empty, h('a', { class: 'btn btn-primary', href: shopUrl }, S.checkout.toShop)));
     }
     const orderId = uuidV7();
     const total = lines.reduce((sum, l) => sum + Math.round(l.price * l.per * l.n), 0);
@@ -79,7 +80,7 @@ export const checkout = {
           ),
         ),
         h('div', { class: 'pair total' }, h('span', null, S.checkout.sum), amount(ctx, total)),
-        h('a', { class: 'link', href: '/#catalogue' }, S.checkout.edit),
+        h('a', { class: 'link', href: shopUrl }, S.checkout.edit),
       ),
       card(S.checkout.wayTitle, h('div', { class: 'choices' }, ways)),
       card(

@@ -40,7 +40,7 @@ export const orders = {
   needs: 'orders',
   async render(ctx) {
     const { items } = await ctx.api.orders();
-    const create = h('a', { class: 'btn btn-primary', href: '/#catalogue' }, S.orders.create);
+    const create = h('a', { class: 'btn btn-primary', href: ctx.shop?.products ?? '/#catalogue' }, S.orders.create);
     if (items.length === 0) return empty(S.orders.empty, create);
 
     /** @param {string} orderId */

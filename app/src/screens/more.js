@@ -185,7 +185,7 @@ export const more = {
             h('h2', null, S.more.recent),
             recent.length
               ? recent.map((o) => pair(`${o.order_number ?? ''} ${dateOf(o.created_at)}`.trim(), Object.hasOwn(statuses, o.status) ? statuses[o.status] : statuses.unknown))
-              : [h('p', { class: 'muted' }, S.orders.empty), h('a', { class: 'btn btn-primary', href: '/#catalogue' }, S.orders.create)],
+              : [h('p', { class: 'muted' }, S.orders.empty), h('a', { class: 'btn btn-primary', href: ctx.shop?.products ?? '/#catalogue' }, S.orders.create)],
           )
         : null,
     );

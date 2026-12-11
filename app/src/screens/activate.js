@@ -26,14 +26,15 @@ const DEMO_CODE = '12345';
  * @param {{
  *   api: import('../api/client.js').Client,
  *   demo: boolean,
+ *   shop?: { home: string, products: string, articles: string },
  *   notice: string | null,
  *   onActivated: (session: { token: string, phone: string }) => void,
  * }} options
  */
-export function activateScreen({ api, demo, notice, onActivated }) {
+export function activateScreen({ api, demo, shop, notice, onActivated }) {
   /** Where the form is drawn; the scene around it stays while the steps change. */
   const sheet = h('section', { class: 'gate-sheet' });
-  const root = h('main', { class: 'gate gate-sign' }, deskBar(), scene(), sheet);
+  const root = h('main', { class: 'gate gate-sign' }, deskBar(shop?.home ?? '/'), scene(), sheet);
   let timer = 0;
 
   const message = (/** @type {unknown} */ failure) =>
@@ -239,11 +240,11 @@ export function activateScreen({ api, demo, notice, onActivated }) {
 }
 
 /** The site's own bar, drawn only on a desktop: the name leads back to the shop front. */
-function deskBar() {
+function deskBar(/** @type {string} */ homeUrl = '/') {
   return h(
     'header',
     { class: 'gate-bar' },
-    h('a', { class: 'gate-brand', href: '/' }, S.app.name),
+    h('a', { class: 'gate-brand', href: homeUrl }, S.app.name),
   );
 }
 

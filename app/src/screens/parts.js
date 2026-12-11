@@ -18,6 +18,7 @@ import { S } from '../strings.js';
  *   pinSupported: boolean,
  *   version: string,
  *   demo: boolean,
+ *   shop: { home: string, products: string, articles: string },
  * }} Ctx
  * @typedef {{ title: string, tab: string | null, back?: string, needs?: 'account' | 'checks' | 'orders' | 'messages' | 'dashboard', render: (ctx: Ctx, params: { id: string | null, query: URLSearchParams }) => Promise<Node> }} Screen
  */
