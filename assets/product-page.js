@@ -15,9 +15,9 @@ import {
   checkoutUrl,
   homeUrl,
 } from './site-context.js';
-import { loadProduct, metaOf, priceBreakdown, resolveProductId } from './product/specs.js';
+import { loadProduct, metaOf, priceBreakdown, resolveProductId } from './product/specs.js?v=4';
 import { notifySignIn, reviewForm, reviewList, stars } from './product/reviews.js';
-import { relatedProductsSection } from './product/related.js';
+import { relatedProductsSection } from './product/related.js?v=4';
 
 const R = C.reviews;
 const root = /** @type {HTMLElement} */ (document.getElementById('site'));
@@ -41,13 +41,9 @@ function renderPriceBox(/** @type {any} */ product) {
       h('span', { class: 'price-cur' }, ` ${C.catalogue.rial}`),
       h('span', { class: 'price-unit-tag' }, p.packed ? ` / ${product.pack_unit}` : ` / ${product.unit}`),
     ),
-    h(
-      'div',
-      { class: 'product-price-meta num' },
-      h('span', null, `معادل ${money(p.bagToman)} تومان`),
-      p.packed ? h('span', null, `کیلویی ${money(p.unitRial)} ریال (${money(p.unitToman)} تومان)`) : null,
-      p.perPortionToman ? h('span', null, `هر پُرس حدود ${money(p.perPortionToman)} تومان`) : null,
-    ),
+    p.packed
+      ? h('div', { class: 'product-price-meta num' }, h('span', null, `کیلویی ${money(p.unitRial)} ریال`))
+      : null,
   );
 }
 

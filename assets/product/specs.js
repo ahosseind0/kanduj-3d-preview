@@ -133,7 +133,7 @@ export async function loadProduct(/** @type {string} */ id, /** @type {string | 
   return { product, all };
 }
 
-/** Compute bag & per-kg pricing in both Rial and Toman for clear storefront display. */
+/** Compute bag & per-kg pricing in Rial for clear storefront display. */
 export function priceBreakdown(/** @type {any} */ product) {
   if (typeof product.list_price !== 'number') return null;
   const packed = Boolean(product.pack_unit && product.pack_content_milli);
@@ -142,8 +142,5 @@ export function priceBreakdown(/** @type {any} */ product) {
   const bagRial = packed ? Math.round((unitRial * product.pack_content_milli) / 1000) : unitRial;
   const listBagRial = packed ? Math.round((product.list_price * product.pack_content_milli) / 1000) : product.list_price;
   const discountPct = festive ? Math.round((1 - product.festival_price / product.list_price) * 100) : 0;
-  const bagToman = Math.round(bagRial / 10);
-  const unitToman = Math.round(unitRial / 10);
-  const perPortionToman = packed && product.pack_content_milli >= 5000 ? Math.round(bagToman / 110 / 100) * 100 : null;
-  return { bagRial, listBagRial, bagToman, unitRial, unitToman, perPortionToman, packed, festive, discountPct };
+  return { bagRial, listBagRial, unitRial, packed, festive, discountPct };
 }

@@ -28,11 +28,9 @@ function relatedCard(/** @type {any} */ item) {
           h('strong', null, money(price.bagRial)),
           h('span', null, ` ${C.catalogue.rial}`),
         ),
-        h(
-          'div',
-          { class: 'rel-price-sub num' },
-          `${money(price.bagToman)} تومان · کیلویی ${money(price.unitRial)} ریال`,
-        ),
+        price.packed
+          ? h('div', { class: 'rel-price-sub num' }, `کیلویی ${money(price.unitRial)} ریال`)
+          : null,
       )
     : h('div', { class: 'rel-price' }, h('span', { class: 'muted' }, C.catalogue.askPrice));
 
