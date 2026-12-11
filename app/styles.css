@@ -1,0 +1,1774 @@
+/*
+ * The portal's one stylesheet. The look is ADR 015 — simple, classic, modern:
+ * a solid brand bar, white surfaces on a light grey page, hairlines instead of
+ * shadows, moderate corners, flat colour. The tokens are shared with the shop
+ * front (server/web/assets/site.css) and the owner's app: teal seed, amber for
+ * a debit, green for a credit, Vazirmatn at 14 / 18 / 22, 48px controls.
+ */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/Vazirmatn-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/Vazirmatn-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --seed: #6e411d;
+  --seed-dark: #4e2d13;
+  --seed-soft: #f5ead6;
+  --seed-far: #2b180e;
+  --accent: #c89132;
+  --debit: #b45309;
+  --credit: #176c44;
+  --bad: #b3261e;
+  --bad-soft: #fde8e6;
+  --warn-soft: #fbf1d8;
+  --good-soft: #e3f5ec;
+  --info-soft: #eef2ff;
+  --info: #1d4ed8;
+  --bg: #f7f2e8;
+  --surface: #fffdf9;
+  --line: #e8dcc8;
+  --text: #24150c;
+  --muted: #6e5746;
+  --radius: 10px;
+  --card-radius: 12px;
+  --control: 48px;
+  --tabs: 64px;
+  /* ADR 016 §2: Kanduj warm walnut, brass & parchment wallet tokens. */
+  --ink-900: #24150c;
+  --ink-800: #2b180e;
+  --ink-700: #442716;
+  --brand: #6e411d;
+  --soft: #d9a443;
+  --pale: #f5ead6;
+  --page: #f7f2e8;
+  --hair: #e8dcc8;
+  --ink-muted: #6e5746;
+  --pill: 999px;
+  color-scheme: light;
+}
+
+/*
+ * The look of a customer the owner has approved (ADR 014): navy and gold in
+ * place of teal. Only these variables differ; no rule below knows which look
+ * is on. main.js sets the attribute from `Me.theme`.
+ */
+:root[data-theme='premium'] {
+  --seed: #1f2a44;
+  --seed-dark: #141c30;
+  --seed-soft: #e8ebf4;
+  --seed-far: #4a3b78;
+  --accent: #c9a227;
+  --bg: #f3f4f8;
+  --ink-900: #06141b;
+  --ink-800: #11212d;
+  --ink-700: #253745;
+  --brand: #4a5c6a;
+  --soft: #9ba8ab;
+  --pale: #ccd0cf;
+  --page: #f2f4f5;
+  --hair: #d7dde0;
+  --ink-muted: #4e5b63;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.286rem; /* 18 */
+  line-height: 1.4;
+}
+h2 {
+  font-size: 1.143rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+h3 {
+  font-size: 1rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+small {
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Amounts line up in a column; a document or check number is just read. */
+.amount .num {
+  font-variant-numeric: tabular-nums;
+}
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* --- Frame ---------------------------------------------------------------- */
+
+.demo-bar {
+  background: var(--warn-soft);
+  color: #7c4a03;
+  font-size: 0.857rem;
+  padding: 6px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.demo-bar button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #f3d98b;
+  border-radius: var(--radius);
+  min-height: 36px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--seed);
+  border-bottom: 2px solid var(--accent);
+  color: #fff;
+}
+.top h1 {
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.top .brand {
+  font-weight: 700;
+  font-size: 0.857rem;
+  opacity: 0.85;
+  min-width: 44px;
+}
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.icon-btn:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+.badge {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--bad);
+  color: #fff;
+  font-size: 0.786rem;
+  line-height: 18px;
+  text-align: center;
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--warn-soft);
+  color: #7c4a03;
+  border-bottom: 1px solid #f3d98b;
+}
+
+.content {
+  flex: 1;
+  padding: 16px;
+  padding-bottom: calc(var(--tabs) + 24px + env(safe-area-inset-bottom));
+}
+
+.tabs {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 5;
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: calc(var(--tabs) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tabs a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 0.786rem;
+}
+.tabs a.active {
+  color: var(--seed);
+  font-weight: 700;
+}
+
+/* --- Blocks --------------------------------------------------------------- */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card.voided {
+  opacity: 0.75;
+}
+
+.hero {
+  background: var(--seed);
+  border-color: var(--seed);
+  color: #fff;
+  align-items: flex-start;
+  gap: 4px;
+}
+.hero.debtor {
+  background: var(--seed-dark);
+}
+.hero .label {
+  opacity: 0.85;
+}
+.hero .big .num {
+  font-size: 2.143rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hero small {
+  color: inherit;
+  opacity: 0.85;
+  font-size: 1rem;
+}
+.chip-on-hero {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.amount {
+  white-space: nowrap;
+  font-weight: 700;
+}
+.amount small {
+  font-weight: 400;
+}
+.amount.debit {
+  color: var(--debit);
+}
+.amount.credit {
+  color: var(--credit);
+}
+
+.pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.pair > :last-child {
+  text-align: end;
+}
+.pair.strong > :first-child {
+  font-weight: 700;
+}
+.pair.total {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.pair.derived {
+  color: var(--muted);
+}
+.pair.derived .amount {
+  font-weight: 400;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  min-height: var(--control);
+}
+.list > .row:last-child {
+  border-bottom: 0;
+}
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.row-main > .chip {
+  align-self: flex-start;
+}
+.row-main strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.row-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.row-side small .amount {
+  font-weight: 400;
+}
+.row > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.row.voided .row-side .amount {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.row.picked {
+  background: var(--seed-soft);
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: var(--radius);
+}
+.notice.unread {
+  font-weight: 700;
+}
+.notice.bad .row-main > span {
+  color: var(--bad);
+}
+
+.chip {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 6px;
+  font-size: 0.857rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.chip-muted {
+  background: #eceeed;
+  color: var(--muted);
+}
+.chip-info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.chip-good {
+  background: var(--good-soft);
+  color: var(--credit);
+}
+.chip-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.note {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: #eceeed;
+}
+.note-warn {
+  background: var(--warn-soft);
+  color: #7c4a03;
+}
+.note-bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.note-good {
+  background: var(--good-soft);
+  color: #14532d;
+}
+.remark {
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: #e6eae8;
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--credit);
+  border-radius: 4px;
+}
+.meter.near span {
+  background: var(--debit);
+}
+.meter.over span {
+  background: var(--bad);
+}
+.meter.plain span {
+  background: var(--seed);
+}
+.product-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.center {
+  text-align: center;
+}
+.link {
+  color: var(--seed);
+  font-weight: 700;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+/* --- Controls ------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+.btn-primary {
+  background: var(--seed);
+  color: #fff;
+}
+.btn-primary:active {
+  background: var(--seed-dark);
+}
+.btn-quiet {
+  background: transparent;
+  color: var(--seed);
+  border: 1px solid var(--line);
+}
+.btn-danger {
+  background: var(--bad);
+  color: #fff;
+}
+.btn-danger-text {
+  color: var(--bad);
+}
+.btn[disabled],
+.btn.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+.row-actions > * {
+  flex: 1;
+}
+.btn-round {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--seed);
+  font: inherit;
+  font-size: 1.429rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.btn-round[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.stepper-value {
+  min-width: 76px;
+  font-weight: 700;
+  font-size: 0.857rem;
+  text-align: center;
+}
+.row:not(.picked) .stepper-value {
+  min-width: 0;
+}
+.row:not(.picked) .btn-round:last-child {
+  display: none;
+}
+
+.input,
+textarea {
+  width: 100%;
+  min-height: var(--control);
+  padding: 10px 12px;
+  border: 1px solid #c6cdd1;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+}
+.input.code {
+  text-align: center;
+  font-size: 1.286rem;
+  letter-spacing: 0.15em;
+}
+.input.code::placeholder {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--seed);
+}
+:focus-visible {
+  outline: 2px solid var(--seed);
+  outline-offset: 2px;
+}
+.field-error {
+  color: var(--bad);
+  font-size: 0.857rem;
+}
+.field-error:empty {
+  display: none;
+}
+
+.month-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.month-picker .btn {
+  padding: 0 12px;
+  min-height: 40px;
+  font-weight: 400;
+}
+
+.sticky-foot {
+  position: sticky;
+  bottom: calc(var(--tabs) + 8px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bubble {
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  align-self: flex-end;
+}
+.bubble.mine {
+  align-self: flex-start;
+  background: var(--seed-soft);
+  border-color: #b9dfd8;
+}
+.bubble p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- Gate (activation, lock) ---------------------------------------------- */
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 48px 20px 24px;
+}
+.gate h1 {
+  font-size: 1.571rem; /* 22 */
+  color: var(--seed);
+  text-align: center;
+}
+.gate .tagline {
+  text-align: center;
+  color: var(--muted);
+  margin-top: -8px;
+}
+.card.demo {
+  background: var(--warn-soft);
+  border-color: #f3d98b;
+}
+
+/*
+ * The sign-in (ADR 016 §6): one scene and one sheet, laid out by the room the
+ * page is in — <html data-device="app | phone | desk">, set by core/device.js.
+ * On a phone and in the app the scene is a dark head and the form rises over
+ * it as a sheet; on a desktop it is a page in the site's own form: the site's
+ * bar, the form on the right, the field on the left.
+ */
+.gate-sign {
+  padding: 0;
+  gap: 0;
+  min-height: 100dvh;
+  background: var(--page);
+}
+.gate-bar {
+  display: none;
+}
+.gate-scene {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36vh;
+  padding: calc(40px + env(safe-area-inset-top)) 24px 56px;
+  color: var(--pale);
+  background:
+    radial-gradient(70% 80% at 100% 0%, rgba(142, 182, 155, 0.35), transparent 70%),
+    linear-gradient(180deg, var(--ink-900), var(--ink-700));
+}
+.gate-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+.gate-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 31, 32, 0.7), rgba(5, 31, 32, 0.35) 55%, rgba(5, 31, 32, 0.75));
+}
+.gate-scene-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.gate-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  border-radius: var(--pill);
+  background: var(--pale);
+  color: var(--ink-900);
+  font-size: 1.8rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(5, 31, 32, 0.35);
+}
+.gate-sign .gate-scene h1 {
+  color: #fff;
+  font-size: 1.7rem;
+}
+.gate-sign .gate-scene .tagline {
+  margin: 0;
+  color: rgba(218, 241, 222, 0.85);
+}
+.gate-points {
+  display: none;
+}
+.gate-sheet {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: -28px;
+  padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: var(--page);
+}
+.gate-sheet > .card {
+  padding: 22px 20px;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(5, 31, 32, 0.08);
+}
+.gate-sheet .card h2 {
+  font-size: 1.3rem;
+}
+.gate-sheet .card p {
+  color: var(--ink-muted);
+}
+.gate-sign .btn {
+  border-radius: var(--pill);
+}
+.gate-sign .btn-primary {
+  background: var(--ink-800);
+  border-color: var(--ink-800);
+  color: var(--pale);
+  min-height: 52px;
+}
+.gate-sign .btn-quiet {
+  border-radius: var(--pill);
+}
+.gate-sign .input.code {
+  min-height: 54px;
+  border-radius: 16px;
+  border-color: var(--hair);
+  background: var(--page);
+  font-size: 1.3rem;
+}
+.gate-sign .input.code:focus {
+  background: #fff;
+  border-color: var(--brand);
+  outline: 2px solid var(--soft);
+}
+.gate-sign .card.demo {
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+/* The five boxes of the code, over one real field. */
+.otp {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  direction: ltr;
+  cursor: text;
+}
+.otp-box {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 60px;
+  border: 1.5px solid var(--hair);
+  border-radius: 16px;
+  background: var(--page);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.otp-box:not(:empty) {
+  background: #fff;
+  border-color: var(--soft);
+}
+.otp-box.is-next {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(142, 182, 155, 0.45);
+}
+.otp-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  font-size: 16px; /* no zoom on a phone */
+  caret-color: transparent;
+}
+
+/* The installed app: a taller head, as an app's first screen. */
+:root[data-device='app'] .gate-scene {
+  min-height: 44vh;
+}
+
+/* A desktop: a page in the site's own form. */
+:root[data-device='desk'] #app:has(.gate-sign) {
+  max-width: none;
+}
+:root[data-device='desk'] .gate-sign {
+  display: grid;
+  grid-template-columns: minmax(380px, 1fr) 1.1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0 32px;
+  padding: 0 32px 32px;
+}
+:root[data-device='desk'] .gate-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  margin: 0 -32px 32px;
+  padding: 0 max(32px, calc((100vw - 1240px) / 2));
+  background: var(--ink-900);
+  color: var(--pale);
+}
+.gate-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.gate-back {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+  border-radius: var(--pill);
+  border: 1px solid rgba(218, 241, 222, 0.35);
+}
+.gate-back:hover {
+  border-color: var(--pale);
+}
+:root[data-device='desk'] .gate-sheet {
+  grid-column: 1;
+  grid-row: 2;
+  justify-content: center;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+}
+:root[data-device='desk'] .gate-scene {
+  grid-column: 2;
+  grid-row: 2;
+  align-items: flex-end;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 40px;
+  border-radius: 32px;
+}
+:root[data-device='desk'] .gate-scene::after {
+  background: linear-gradient(180deg, rgba(5, 31, 32, 0.15) 30%, rgba(5, 31, 32, 0.85));
+}
+:root[data-device='desk'] .gate-scene-text {
+  align-items: flex-start;
+  text-align: right;
+}
+:root[data-device='desk'] .gate-sign .gate-scene h1 {
+  font-size: 2.2rem;
+}
+:root[data-device='desk'] .gate-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-device='desk'] .gate-points li {
+  padding: 4px 14px;
+  border-radius: var(--pill);
+  background: rgba(218, 241, 222, 0.12);
+  border: 1px solid rgba(218, 241, 222, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-box {
+    transition: none;
+  }
+}
+
+/* --- Overlays ------------------------------------------------------------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.dialog {
+  width: 100%;
+  max-width: 360px;
+  padding: 20px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.toast {
+  position: fixed;
+  bottom: calc(var(--tabs) + 16px + env(safe-area-inset-bottom));
+  inset-inline: 16px;
+  z-index: 30;
+  max-width: 528px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: #23302d;
+  color: #fff;
+  text-align: center;
+}
+
+.skeleton {
+  height: 72px;
+  border-radius: var(--card-radius);
+  background: linear-gradient(90deg, #e6eae8 25%, #f1f3f2 50%, #e6eae8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.skeleton.tall {
+  height: 132px;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* --- Paper ---------------------------------------------------------------- */
+
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print,
+  .toast,
+  .backdrop {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  body {
+    background: #fff;
+  }
+  #app {
+    max-width: none;
+  }
+  .content {
+    padding: 0;
+  }
+  .card {
+    border: 0;
+    padding: 0;
+  }
+  .row > .icon {
+    display: none;
+  }
+  .row {
+    break-inside: avoid;
+  }
+}
+
+/*
+ * The wallet (ADR 016 §2), after the owner's own app AD: the balance in a dark
+ * head with round actions, a white sheet rising over it with a four-column grid
+ * of shortcuts, soft-toned cards, and a white tab bar that marks its tab with a
+ * short line above the icon. In the site's greens; `premium` swaps the inks.
+ */
+.site-bar {
+  display: none;
+}
+#app:has(.wallet) > .top {
+  display: none;
+}
+.content:has(> .wallet) {
+  padding-top: 0;
+}
+.wallet {
+  display: flex;
+  flex-direction: column;
+}
+.wallet-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -16px;
+  padding: max(10px, env(safe-area-inset-top)) 16px 48px;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(70% 80% at 100% 0%, rgba(142, 182, 155, 0.3), transparent 70%),
+    linear-gradient(160deg, var(--ink-900) 0%, var(--ink-700) 55%, var(--brand) 100%);
+}
+.wallet-top {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.wallet-brand {
+  font-weight: 700;
+  color: var(--pale);
+  padding-inline-start: 4px;
+}
+.wallet-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.wallet-balance .label {
+  color: rgba(218, 241, 222, 0.8);
+}
+.wallet-balance .big .num {
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.wallet-balance .amount {
+  color: #fff;
+}
+.wallet-actions {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 18px;
+}
+.round-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.857rem;
+  color: var(--pale);
+}
+.round {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--pill);
+  background: rgba(218, 241, 222, 0.14);
+  border: 1px solid rgba(218, 241, 222, 0.22);
+  color: #fff;
+}
+.round-action.primary .round {
+  background: var(--pale);
+  border-color: var(--pale);
+  color: var(--ink-900);
+}
+.wallet-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: -28px -16px 0;
+  padding: 22px 16px 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.786rem;
+  text-align: center;
+  color: var(--text);
+}
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  transition: transform 0.15s;
+}
+.tile:active .tile-icon {
+  transform: scale(0.94);
+}
+.tone-1 {
+  background: #e7f3ea;
+  color: var(--brand);
+}
+.tone-2 {
+  background: #eef1fb;
+  color: #3f51a3;
+}
+.tone-3 {
+  background: #f3eefc;
+  color: #6b4bc4;
+}
+.tone-4 {
+  background: #fdf1e7;
+  color: #b4571a;
+}
+.card.pastel {
+  border: 0;
+  border-radius: 22px;
+  color: var(--text);
+}
+.wallet-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title .link {
+  color: var(--brand);
+  font-weight: 700;
+}
+.wallet .card.list {
+  border-radius: 22px;
+  border-color: var(--hair);
+}
+
+/* The tab bar, as in AD: white, a line above the tab that is open. */
+.tabs a {
+  position: relative;
+}
+.tabs a::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--brand);
+  transition: width 0.2s;
+}
+.tabs a.active {
+  color: var(--brand);
+}
+.tabs a.active::before {
+  width: 18px;
+}
+
+/* A desktop: the site's bar on top, the page as wide as the site, no tab bar. */
+@media screen {
+  :root[data-device='desk'] #app {
+    max-width: none;
+  }
+  :root[data-device='desk'] .site-bar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--ink-900);
+    color: var(--pale);
+  }
+  .site-bar-in {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 1080px;
+    min-height: 68px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .site-brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .site-tabs {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+  .site-tabs a,
+  .site-links > a:not(.icon-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--pill);
+    color: rgba(218, 241, 222, 0.78);
+  }
+  .site-tabs a:hover,
+  .site-links > a:hover {
+    color: #fff;
+  }
+  .site-tabs a.active {
+    background: rgba(218, 241, 222, 0.14);
+    color: #fff;
+    font-weight: 700;
+  }
+  .site-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .site-links .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .site-links .site-back {
+    border: 1px solid rgba(218, 241, 222, 0.35);
+    color: var(--pale);
+  }
+  .site-back .icon {
+    width: 18px;
+    height: 18px;
+  }
+  :root[data-device='desk'] .tabs {
+    display: none;
+  }
+  :root[data-device='desk'] .top {
+    position: static;
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 24px 0;
+    background: none;
+    border: 0;
+    color: var(--ink-900);
+  }
+  :root[data-device='desk'] .top h1 {
+    text-align: start;
+    font-size: 1.6rem;
+  }
+  :root[data-device='desk'] .top .brand,
+  :root[data-device='desk'] .top > a[href='#/inbox'] {
+    display: none;
+  }
+  :root[data-device='desk'] .top .icon-btn:hover {
+    background: var(--hair);
+  }
+  :root[data-device='desk'] body {
+    background: var(--page);
+  }
+  :root[data-device='desk'] .content {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+  :root[data-device='desk'] .content > .stack {
+    max-width: 820px;
+  }
+  :root[data-device='desk'] .banner {
+    width: calc(100% - 48px);
+    max-width: 1032px;
+    margin: 16px auto 0;
+    border: 1px solid #f3d98b;
+    border-radius: var(--pill);
+    padding-inline: 20px;
+  }
+  :root[data-device='desk'] .content:has(> .wallet) {
+    padding-top: 28px;
+  }
+  :root[data-device='desk'] .wallet-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin: 0;
+    padding: 36px 40px;
+    border-radius: 28px;
+    text-align: start;
+  }
+  :root[data-device='desk'] .wallet-top {
+    display: none;
+  }
+  :root[data-device='desk'] .wallet-balance {
+    align-items: flex-start;
+  }
+  :root[data-device='desk'] .wallet-balance .big .num {
+    font-size: 2.8rem;
+  }
+  :root[data-device='desk'] .wallet-actions {
+    margin: 0;
+    gap: 32px;
+  }
+  :root[data-device='desk'] .round {
+    width: 60px;
+    height: 60px;
+  }
+  :root[data-device='desk'] .round-action:hover .round {
+    background: rgba(218, 241, 222, 0.24);
+  }
+  :root[data-device='desk'] .round-action.primary:hover .round {
+    background: #fff;
+  }
+  :root[data-device='desk'] .wallet-sheet {
+    margin: 24px 0 0;
+    padding: 0;
+    gap: 28px;
+    background: none;
+    border-radius: 0;
+  }
+  :root[data-device='desk'] .tiles {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding: 22px 16px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--hair);
+  }
+  :root[data-device='desk'] .tile:hover .tile-icon {
+    transform: translateY(-2px);
+  }
+  :root[data-device='desk'] .wallet-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+}
+
+/* Installing the app, under the sign-in. */
+.install-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 1px dashed var(--hair);
+  background: var(--surface);
+}
+.install-box strong {
+  color: var(--ink-800);
+}
+.install-box .btn {
+  border-radius: var(--pill);
+}
+
+/* Checkout: the way it goes, one of two. */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.choice:has(input:checked) {
+  border-color: var(--brand);
+  background: var(--seed-soft);
+}
+.choice input {
+  margin-top: 4px;
+}
+.choice span {
+  display: flex;
+  flex-direction: column;
+}
+.pair.total {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+/* --- The buyer's menu and addresses (ADR 026 §6) --- */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.who-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--seed-soft);
+  color: var(--seed);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.who-mark .icon {
+  width: 28px;
+  height: 28px;
+}
+.who-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.who-text strong {
+  font-size: 1.1rem;
+}
+.menu-row {
+  color: inherit;
+  text-decoration: none;
+}
+.menu-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--seed-soft);
+  color: var(--seed);
+}
+.menu-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+.address-row {
+  flex-wrap: wrap;
+}
+.address-row > .row-actions {
+  flex-basis: 100%;
+}
+.btn-small {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pin-yes {
+  color: var(--credit);
+  font-weight: 700;
+}
+.note:empty {
+  display: none;
+}
+
+/* «سطح من» (ADR 027): DigiPay's subscription page, earned by kilos. */
+.level-tile {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding-inline-end: 40px;
+  color: inherit;
+  text-decoration: none;
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(142, 182, 155, 0.25), transparent 70%),
+    var(--card, #fff);
+}
+.level-tile > .icon {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.level-tile strong {
+  font-size: 1.25rem;
+  color: var(--brand);
+}
+.level-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+.level-chip {
+  flex: none;
+  padding: 6px 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--pill);
+  background: var(--card, #fff);
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+.level-chip.on {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+}
+.level-card {
+  display: grid;
+  gap: 8px;
+  color: #fff;
+  background:
+    radial-gradient(70% 80% at 100% 0%, rgba(142, 182, 155, 0.3), transparent 70%),
+    linear-gradient(160deg, var(--ink-900) 0%, var(--ink-700) 55%, var(--brand) 100%);
+}
+.level-card small,
+.level-card .pair span:first-child {
+  color: var(--pale);
+}
+.level-name {
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.level-card .chip {
+  justify-self: start;
+}
+.level-meter {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.level-tile .level-meter {
+  background: #e6eae8;
+}
+.level-card .level-meter span {
+  background: var(--pale);
+}
+.level-keep {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.perk {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+  opacity: 0.7;
+}
+.perk:last-child {
+  border-bottom: 0;
+}
+.perk.have {
+  opacity: 1;
+}
+.perk.have strong::before {
+  content: '✓ ';
+  color: var(--brand);
+}
+.perk-line {
+  margin: 6px 0;
+}
+.level-pending {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pale);
+  color: var(--ink-800);
+}
+
+.google-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The buyer's account: on a desk the menu beside the report (ADR 029). */
+.account {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.account-main,
+.account-side {
+  min-width: 0;
+}
+.who {
+  position: relative;
+}
+.who-edit {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  color: var(--seed);
+}
+.account-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.account-recent {
+  flex: 1;
+}
+.menu-row.is-here {
+  background: var(--seed-soft);
+  border-radius: 12px;
+}
+.account-part-title {
+  margin: 0 0 16px;
+}
+.tallies {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tally {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.tally-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+@media screen {
+  :root[data-device='desk'] .account {
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: stretch;
+    min-height: calc(100vh - 190px);
+  }
+  :root[data-device='desk'] .account-side {
+    align-self: start;
+    position: sticky;
+    top: 84px;
+  }
+  :root[data-device='desk'] .account .menu-row {
+    min-height: 0;
+    padding-block: 6px;
+  }
+  :root[data-device='desk'] .account-part {
+    padding: 20px;
+    background: var(--card, #fff);
+    border: 1px solid var(--hair);
+    border-radius: 16px;
+  }
+  :root[data-device='desk'] .content:has(> .account) {
+    max-width: none;
+    padding-inline: 32px;
+  }
+  :root[data-device='desk'] .top:has(+ div + .content > .account) {
+    max-width: none;
+    padding-inline: 32px;
+  }
+  :root[data-device='desk'] .tally {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+    text-align: start;
+  }
+  :root[data-device='desk'] .tally + .tally {
+    border-inline-start: 1px solid var(--hair);
+  }
+}
+
+/* «امتیاز من» (ADR 027 §4). */
+.perk .level-meter {
+  background: #e6eae8;
+}
+.credit-left {
+  font-size: 1.25rem;
+}
+.points-code bdi {
+  color: var(--ink, #1d2a27);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.points-plus {
+  color: var(--good, #1a7f5a);
+}
+.points-minus {
+  color: var(--bad, #b3261e);
+}
