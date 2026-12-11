@@ -1,0 +1,166 @@
+/*
+ * Warm Walnut, Brass & Parchment Kanduj Checkout Core Theme
+ * Design tokens, header, stepper, buttons, address map chips, receipt, and order tracker.
+ */
+
+body.checkout-page,
+body.gateway-page {
+  --g1: #2b180e;
+  --g2: #3d2415;
+  --g3: #573620;
+  --g4: #8c5321;
+  --g5: #e6c68a;
+  --g6: #fbf5e9;
+  --ink: #24150c;
+  --ink-muted: #6e5746;
+  --page: #f7f2e8;
+  --surface: #fffdf9;
+  --card: #fffdf9;
+  --hair: #e8dcc8;
+  --line: #e8dcc8;
+  --field-line: #d4c3a7;
+  --muted: #6e5746;
+  --seed: #6e411d;
+  --seed-dark: #4e2d13;
+  --seed-soft: #f5ead6;
+  --gold: #c89132;
+  --credit: #176c44;
+  --good-soft: #e3f5ec;
+  --warn-soft: #fbf1d8;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.checkout-page .bar,
+.checkout-page .co-head,
+.gateway-head {
+  background: linear-gradient(135deg, #2b180e 0%, #442716 100%);
+  color: #fbf5e9;
+  border-bottom: 2px solid #c89132;
+}
+
+.checkout-page .co-head .brand,
+.gateway-head .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fbf5e9;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.checkout-page .co-head .brand img,
+.gateway-head .brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.checkout-page .co-back { color: #f3d79e; font-size: 0.92rem; }
+.checkout-page .co-head-links { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.checkout-page .co-orders-pill {
+  display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(230, 198, 138, 0.55); background: rgba(255, 253, 249, 0.1);
+  color: #fffdf9; font-size: 0.86rem; font-weight: 700;
+}
+.checkout-page .co-orders-pill:hover { background: rgba(200, 145, 50, 0.28); }
+.checkout-page .co-card { border-color: var(--hair); box-shadow: 0 8px 24px rgba(45, 25, 12, 0.05); }
+
+.checkout-page .co-steps li.is-here .co-dot {
+  border-color: #6e411d;
+  background: linear-gradient(135deg, #6e411d, #9b6028);
+  color: #fffdf9;
+}
+.checkout-page .co-steps li.is-done .co-dot { border-color: #176c44; background: #176c44; color: #fff; }
+.checkout-page .co-steps li.is-done::after { background: #176c44; }
+
+.checkout-page .btn-dark {
+  background: linear-gradient(135deg, #3d2415 0%, #633b20 100%);
+  color: #fffaf0;
+  border-color: #3d2415;
+}
+.checkout-page .btn-dark:hover:not(:disabled) { background: linear-gradient(135deg, #2b180e 0%, #523019 100%); }
+.checkout-page .btn-quiet-dark { border-color: #d4c3a7; color: #3d2415; background: #fffdf9; }
+
+.checkout-page .co-choice.is-on,
+.checkout-page button.co-choice.co-choice-pick.is-on {
+  border-color: #9b6028;
+  background: #fdf8ee;
+  box-shadow: inset 0 0 0 1px #9b6028;
+}
+.checkout-page .is-on > .co-radio,
+.checkout-page .is-on > .co-choice-pick > .co-radio { border-color: #8c5321; }
+
+.checkout-page .co-total-val { text-align: end; }
+.checkout-page .co-toman { display: block; margin-top: 2px; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
+.checkout-page .co-req { color: #c23321; font-weight: 700; margin-inline-start: 3px; }
+
+.checkout-page .co-city-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.checkout-page .co-city-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--field-line);
+  border-radius: 999px;
+  background: #fffdf9;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.checkout-page .co-city-chip:hover { border-color: #8c5321; background: #f8eedc; }
+
+.checkout-page .co-gateway-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f5ead6;
+  color: #6e411d;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.checkout-page .co-otp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.checkout-page .co-account-bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 18px;
+  background: #fbf5e9;
+  border-color: #e4cca0;
+}
+
+.checkout-page .co-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.checkout-page .co-track li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: #fbf7ef;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+.checkout-page .co-track li.is-done { border-color: #b7dfc9; background: #e9f7f0; color: #176c44; }
+.checkout-page .co-track li.is-now { border-color: #c89132; background: #fdf4e1; color: #573620; }

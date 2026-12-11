@@ -59,7 +59,7 @@ function receiptMeta(/** @type {any} */ order) {
   return h('div', { class: 'co-receipt-meta' }, ...cells.filter(Boolean));
 }
 
-function renderPaidReceipt(/** @type {any} */ order, /** @type {string} */ shopHref, /** @type {string} */ ordersHref) {
+function renderPaidReceipt(/** @type {any} */ order, /** @type {string} */ shopHref, /** @type {string} */ ordersHref, /** @type {string} */ shopLabel) {
   const printBtn = h('button', { class: 'btn btn-pill btn-quiet-dark', type: 'button', onclick: () => window.print() }, 'چاپ رسید');
   return h(
     'section',
@@ -72,9 +72,9 @@ function renderPaidReceipt(/** @type {any} */ order, /** @type {string} */ shopH
     h(
       'div',
       { class: 'co-actions' },
-      h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, T.toOrders),
+      h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, 'سفارش‌های من و پیگیری ارسال'),
       printBtn,
-      h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, T.toShop),
+      h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, shopLabel),
     ),
   );
 }
@@ -140,7 +140,7 @@ function renderAwaitingPayment({ order, paidFlag, reason, ordersHref, onPayAgain
   );
 }
 
-function renderCancelledOrder(/** @type {any} */ order, /** @type {string | null} */ reason, /** @type {string} */ shopHref, /** @type {string} */ ordersHref) {
+function renderCancelledOrder(/** @type {any} */ order, /** @type {string | null} */ reason, /** @type {string} */ shopHref, /** @type {string} */ ordersHref, /** @type {string} */ shopLabel) {
   return h(
     'section',
     { class: 'co-card co-done' },
@@ -148,7 +148,7 @@ function renderCancelledOrder(/** @type {any} */ order, /** @type {string | null
     h('h2', null, reason === 'expired' ? 'مهلت پرداخت سفارش تمام شد' : 'سفارش لغو شد'),
     h('p', { class: 'muted' }, 'این سفارش لغو شده است و در صورت استفاده از کد تخفیف یا امتیاز، به حساب شما برگشت داده شد.'),
     receiptMeta(order),
-    h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: shopHref }, T.toShop), h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
+    h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: shopHref }, shopLabel), h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, 'سفارش‌های من')),
   );
 }
 
@@ -160,16 +160,17 @@ function renderCancelledOrder(/** @type {any} */ order, /** @type {string | null
  *   paidFlag: string | null,
  *   reason: string | null,
  *   shopHref: string,
+ *   shopLabel?: string,
  *   ordersHref: string,
  *   onPayAgain: (orderId: string) => Promise<void>,
  *   onCancel: (orderId: string) => Promise<void>,
  * }} opts
  */
 export function renderOrderOutcome(opts) {
-  const { order, reason, shopHref, ordersHref } = opts;
-  if (PAID_STATUSES.has(order.status)) return renderPaidReceipt(order, shopHref, ordersHref);
+  const { order, reason, shopHref, ordersHref, shopLabel = T.toShop } = opts;
+  if (PAID_STATUSES.has(order.status)) return renderPaidReceipt(order, shopHref, ordersHref, shopLabel);
   if (order.status === 'awaiting_payment') return renderAwaitingPayment(opts);
-  if (order.status === 'cancelled') return renderCancelledOrder(order, reason, shopHref, ordersHref);
+  if (order.status === 'cancelled') return renderCancelledOrder(order, reason, shopHref, ordersHref, shopLabel);
   const flowKey = /** @type {'pay' | 'proforma' | 'request' | 'wait'} */ (order.flow ?? 'request');
   return h(
     'section',
@@ -179,6 +180,6 @@ export function renderOrderOutcome(opts) {
     h('p', { class: 'muted' }, T.done[flowKey] ?? T.done.request),
     receiptMeta(order),
     receiptItems(order),
-    h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, T.toOrders), h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, T.toShop)),
+    h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, 'سفارش‌های من'), h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, shopLabel)),
   );
 }

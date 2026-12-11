@@ -80,6 +80,34 @@ const demo = config.apiBase === null;
 const mock = demo ? createMockServer({ storage }) : null;
 const transport = mock ?? httpTransport(/** @type {string} */ (config.apiBase), config.appVersion);
 const api = createClient(transport, () => store.session?.token ?? null);
+
+// Remember which storefront (theme1 / theme2 / theme3) brought the buyer here so return links match it.
+(() => {
+  const from = new URLSearchParams(location.search).get('from');
+  if (from === 'theme1' || from === 'theme2' || from === 'theme3') {
+    store.setShopOrigin(from);
+    return;
+  }
+  try {
+    const ref = document.referrer ? new URL(document.referrer).pathname : '';
+    if (ref.startsWith('/theme2')) store.setShopOrigin('theme2');
+    else if (ref.startsWith('/theme3')) store.setShopOrigin('theme3');
+  } catch {
+    // ignore
+  }
+})();
+
+function storefrontUrls() {
+  const origin = store.shopOrigin;
+  if (demo) {
+    return origin === 'theme2'
+      ? { home: '../', products: '../', articles: '../theme1/articles.html' }
+      : { home: '../theme1/', products: '../theme1/#catalogue', articles: '../theme1/articles.html' };
+  }
+  if (origin === 'theme2') return { home: '/theme2/', products: '/theme2/', articles: '/articles' };
+  if (origin === 'theme3') return { home: '/theme3/', products: '/theme3/', articles: '/articles' };
+  return { home: '/', products: '/#catalogue', articles: '/articles' };
+}
 const pinSupported = Boolean(globalThis.crypto?.subtle);
 const root = /** @type {HTMLElement} */ (document.getElementById('app'));
 watchDevice();
@@ -333,12 +361,13 @@ function drawHeader(header, screen, unread) {
  * @param {HTMLElement} bar @param {string | null} active @param {number} unread
  */
 function drawSiteBar(bar, active, unread) {
+  const links = storefrontUrls();
   mount(
     bar,
     h(
       'div',
       { class: 'site-bar-in' },
-      h('a', { class: 'site-brand', href: '/' }, S.app.name),
+      h('a', { class: 'site-brand', href: links.home }, S.app.name),
       h(
         'nav',
         { class: 'site-tabs' },
@@ -349,8 +378,8 @@ function drawSiteBar(bar, active, unread) {
       h(
         'div',
         { class: 'site-links' },
-        h('a', { href: '../theme1/#catalogue' }, S.nav.products),
-        h('a', { href: '../theme1/articles.html' }, S.nav.articles),
+        h('a', { href: links.products }, S.nav.products),
+        h('a', { href: links.articles }, S.nav.articles),
         h(
           'a',
           { class: 'icon-btn', href: '#/inbox', 'aria-label': S.nav.inbox },

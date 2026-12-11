@@ -5,6 +5,8 @@
 const KEY = 'vansales.portal.v1';
 /** The shop front's cart, shared with server/web/assets/cart.js. */
 const CART_KEY = 'vs-cart';
+/** Which storefront (theme1 / theme2 / theme3) sent the buyer here. */
+const ORIGIN_KEY = 'vs-shop-origin';
 
 /**
  * @typedef {{ getItem(key: string): string | null, setItem(key: string, value: string): void, removeItem(key: string): void }} KeyValue
@@ -79,6 +81,13 @@ export function createStore(/** @type {KeyValue} */ storage) {
     /** Puts lines in the site's cart (an order to repeat), replacing what is there. */
     fillCart: (/** @type {ReturnType<typeof cart>} */ lines) => storage.setItem(CART_KEY, JSON.stringify(Object.fromEntries(lines.map((l) => [l.id, l])))),
     clearCart: () => storage.removeItem(CART_KEY),
+    get shopOrigin() {
+      const v = storage.getItem(ORIGIN_KEY);
+      return v === 'theme2' || v === 'theme3' ? v : 'theme1';
+    },
+    setShopOrigin: (/** @type {string} */ kind) => {
+      if (kind === 'theme1' || kind === 'theme2' || kind === 'theme3') storage.setItem(ORIGIN_KEY, kind);
+    },
     get session() {
       return state.session;
     },
