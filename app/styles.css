@@ -57,6 +57,32 @@
 }
 
 /*
+ * Main Site (Theme 1 — Deep Paddy Emerald) palette when buyer opens `/app/` from the Main Site.
+ * 3D Hojreh (Theme 2) keeps the Warm Walnut & Burnished Brass palette in `:root` above.
+ */
+:root[data-site-theme='theme1'] {
+  --seed: #235347;
+  --seed-dark: #163832;
+  --seed-soft: #daf1de;
+  --seed-far: #051f20;
+  --accent: #8eb69b;
+  --bg: #f3f8f4;
+  --surface: #ffffff;
+  --line: #d5e4d9;
+  --text: #0b2b26;
+  --muted: #4a6359;
+  --ink-900: #051f20;
+  --ink-800: #0b2b26;
+  --ink-700: #163832;
+  --brand: #235347;
+  --soft: #8eb69b;
+  --pale: #daf1de;
+  --page: #f3f8f4;
+  --hair: #d5e4d9;
+  --ink-muted: #4a6359;
+}
+
+/*
  * The look of a customer the owner has approved (ADR 014): navy and gold in
  * place of teal. Only these variables differ; no rule below knows which look
  * is on. main.js sets the attribute from `Me.theme`.

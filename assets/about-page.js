@@ -5,6 +5,7 @@
 import { content as C } from './content.js';
 import { h, money } from './dom.js';
 import { bar, brandMark, footer, tabbar } from './frame.js';
+import { backToStoreLabel, catalogueUrl, homeUrl, portalUrl } from './site-context.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('site'));
 document.body.classList.add('front', 'is-reading', 'is-about');
@@ -17,7 +18,7 @@ function head() {
     h(
       'div',
       { class: 'wrap page-head-row' },
-      h('a', { class: 'back', href: './' }, h('span', { 'aria-hidden': 'true' }, '→ '), C.nav.toHome),
+      h('a', { class: 'back', href: homeUrl() }, h('span', { 'aria-hidden': 'true' }, '→ '), backToStoreLabel()),
       h('div', { class: 'about-emblem', 'aria-hidden': 'true' }, brandMark('about-mark')),
       h('span', { class: 'eyebrow' }, C.about.eyebrow),
       h('h1', null, C.about.title),
@@ -63,8 +64,8 @@ function story() {
         h(
           'div',
           { class: 'install-links' },
-          h('a', { class: 'btn btn-pill btn-dark', href: './#catalogue' }, C.app.install),
-          h('a', { class: 'btn btn-pill btn-quiet-dark', href: './#catalogue' }, C.hero.primary),
+          h('a', { class: 'btn btn-pill btn-dark', href: portalUrl() }, C.app.install),
+          h('a', { class: 'btn btn-pill btn-quiet-dark', href: catalogueUrl() }, backToStoreLabel()),
         ),
         h('small', { class: 'install-how' }, C.app.installHow),
       ),
@@ -79,7 +80,7 @@ function story() {
               'div',
               { class: 'phone-body' },
               h('span', { class: 'phone-notch', 'aria-hidden': 'true' }),
-              h('img', { src: `../assets/media/app/${screen.file}.png`, alt: screen.caption, loading: 'lazy', decoding: 'async' }),
+              h('img', { src: `/assets/media/app/${screen.file}.png`, alt: screen.caption, loading: 'lazy', decoding: 'async' }),
             ),
             h('figcaption', null, screen.caption),
           ),

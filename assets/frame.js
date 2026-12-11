@@ -5,9 +5,20 @@
 
 import { content as C } from './content.js';
 import { h } from './dom.js';
-import { cartButton, openCart } from './cart.js';
+import { cartButton } from './cart.js';
 import { showAccount } from './account.js';
 import { pwaInstallButton } from './pwa-install.js';
+import {
+  IS_GH_PREVIEW,
+  aboutUrl,
+  articlesUrl,
+  catalogueUrl,
+  checkoutUrl,
+  homeUrl,
+  infoUrl,
+  otherSiteSwitch,
+  portalUrl,
+} from './site-context.js';
 
 /** Over how many pixels of scrolling the bar's shade changes, at the photograph's end. */
 const SHADE_STRETCH = 240;
@@ -59,9 +70,9 @@ export function brandMark(className = 'brand-mark') {
 
 /** On the home page the brand returns to Act 0 / top; from other pages it navigates to `/`. */
 function toTheTop(/** @type {MouseEvent} */ event) {
-  if (!/\/theme1\/(index\.html)?$/.test(location.pathname) || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (location.pathname !== '/' || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
-  history.replaceState(null, '', './');
+  history.replaceState(null, '', '/');
   window.scrollTo({ top: 0 });
 }
 
@@ -78,7 +89,7 @@ export function bar(solid = false, opts = {}) {
     'a',
     {
       class: 'brand brand-lockup',
-      href: './',
+      href: homeUrl(),
       onclick: (/** @type {MouseEvent} */ event) => {
         if (isHome && onAct && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
           event.preventDefault();
@@ -92,30 +103,31 @@ export function bar(solid = false, opts = {}) {
     h('span', { class: 'brand-words' }, h('strong', null, C.brand), h('small', null, C.tagline)),
   );
 
+  const sw = otherSiteSwitch();
   const nav = isHome
     ? h(
         'nav',
         { class: 'bar-links', 'aria-label': C.brand },
         h('button', { type: 'button', class: 'nav-act is-on', 'data-act': '0', onclick: () => onAct?.(0) }, C.nav.paddy),
         h('button', { type: 'button', class: 'nav-act', 'data-act': '1', onclick: () => onAct?.(1) }, C.nav.catalogue),
-        h('a', { href: './articles.html' }, C.nav.articles),
-        h('a', { href: './info.html' }, C.nav.info),
-        h('a', { href: './about.html' }, C.nav.about),
+        h('a', { href: articlesUrl() }, C.nav.articles),
+        h('a', { href: infoUrl() }, C.nav.info),
+        h('a', { href: aboutUrl() }, C.nav.about),
         pwaInstallButton('pwa-nav-tab', 'نصب نرم‌افزار'),
       )
     : h(
         'nav',
         { class: 'bar-links', 'aria-label': C.brand },
-        h('a', { href: './#catalogue' }, C.nav.catalogue),
-        h('a', { href: './articles.html' }, C.nav.articles),
-        h('a', { href: './info.html' }, C.nav.info),
-        h('a', { href: './about.html' }, C.nav.about),
+        h('a', { href: catalogueUrl() }, C.nav.catalogue),
+        h('a', { href: articlesUrl() }, C.nav.articles),
+        h('a', { href: infoUrl() }, C.nav.info),
+        h('a', { href: aboutUrl() }, C.nav.about),
         pwaInstallButton('pwa-nav-tab', 'نصب نرم‌افزار'),
       );
 
   const end = isHome
-    ? h('div', { class: 'bar-end' }, pwaInstallButton('pwa-nav-tab pwa-mobile-only', 'نصب نرم‌افزار'), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'), cartButton(true))
-    : h('div', { class: 'bar-end' }, pwaInstallButton('pwa-nav-tab pwa-mobile-only', 'نصب نرم‌افزار'), cartButton(), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'));
+    ? h('div', { class: 'bar-end' }, pwaInstallButton('pwa-nav-tab pwa-mobile-only', 'نصب نرم‌افزار'), h('a', { class: 'nav-account', href: sw.href }, sw.label), h('a', { class: 'nav-account', href: portalUrl() }, C.hero.secondary), cartButton(true))
+    : h('div', { class: 'bar-end' }, pwaInstallButton('pwa-nav-tab pwa-mobile-only', 'نصب نرم‌افزار'), h('a', { class: 'btn btn-pill btn-light', href: sw.href }, sw.label), cartButton(), h('a', { class: 'btn btn-pill btn-light', href: portalUrl() }, C.hero.secondary));
 
   const node = h(
     'header',
@@ -180,8 +192,8 @@ export function footer() {
         h('div', { class: 'foot-brand-head' }, brandMark('foot-mark'), h('strong', null, C.brand)),
         h('p', null, F.about),
       ),
-      column(F.shop, [link('./#catalogue', C.nav.catalogue), h('a', { href: '#cart', onclick: (e) => { e.preventDefault(); openCart(); } }, C.cart.title), link('../', 'حجرهٔ سه‌بعدی (طرح ۲)')]),
-      column(F.guide, [link('./articles.html', C.nav.articles), link('./about.html', C.nav.about), link('./info.html', C.nav.info)]),
+      column(F.shop, [link(catalogueUrl(), C.nav.catalogue), link(checkoutUrl('cart'), C.cart.title), link(portalUrl(), C.hero.secondary)]),
+      column(F.guide, [link(articlesUrl(), C.nav.articles), link(aboutUrl(), C.nav.about), link(infoUrl(), C.nav.info)]),
       contact.length ? column(F.contact, contact.map(([label, value]) => h('p', null, h('span', { class: 'foot-label' }, `${label}: `), value))) : null,
       C.contact.trust ? column(F.trust, [h('div', { class: 'foot-seal', 'aria-label': F.trust }, C.contact.trust)]) : null,
     ),
@@ -205,11 +217,11 @@ export function tabbar(here = null) {
   return h(
     'nav',
     { class: 'tabbar', 'aria-label': C.brand },
-    tab('./#top', 'top', C.nav.home, 'M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'),
-    tab('./#catalogue', 'catalogue', C.nav.catalogue, 'M4 7h16l-1.5 12.5a1 1 0 0 1-1 .5H6.5a1 1 0 0 1-1-.5zM9 7V5a3 3 0 0 1 6 0v2'),
-    tab('./articles.html', 'articles', C.nav.articles, 'M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6'),
-    tab('./info.html', 'info', C.nav.info, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5v.01'),
-    tab('../', 'theme2', 'حجرهٔ ۳بعدی', 'M12 3 3 8l9 5 9-5-9-5zM3 16l9 5 9-5M3 12l9 5 9-5'),
+    tab(homeUrl(), 'top', C.nav.home, 'M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'),
+    tab(catalogueUrl(), 'catalogue', C.nav.catalogue, 'M4 7h16l-1.5 12.5a1 1 0 0 1-1 .5H6.5a1 1 0 0 1-1-.5zM9 7V5a3 3 0 0 1 6 0v2'),
+    tab(articlesUrl(), 'articles', C.nav.articles, 'M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6'),
+    tab(infoUrl(), 'info', C.nav.info, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5V14M12 17.5v.01'),
+    tab(IS_GH_PREVIEW ? checkoutUrl('orders') : portalUrl(), 'account', C.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'),
   );
 }
 

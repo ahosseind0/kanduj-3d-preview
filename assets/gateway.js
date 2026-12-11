@@ -4,12 +4,15 @@
 
 import { content as C } from './content.js';
 import { faDigits, h, ltr, money } from './dom.js';
+import { SITE_ORIGIN, applySiteTheme, checkoutUrl } from './site-context.js';
+
+applySiteTheme(SITE_ORIGIN);
 
 const root = /** @type {HTMLElement} */ (document.getElementById('gateway'));
 const authority = new URLSearchParams(location.search).get('authority') ?? '';
 const IS_STATIC = /\/checkout\/gateway\.html$/.test(location.pathname);
 const crestUrl = IS_STATIC ? '../tex/kanduj_crest.svg' : '/theme2/tex/kanduj_crest.svg';
-const cartUrl = IS_STATIC ? './index.html?step=cart' : '/checkout/cart';
+const cartUrl = checkoutUrl('cart', SITE_ORIGIN);
 
 const TEST_CARDS = [
   { bank: 'بانک ملی ایران (کارت آزمایشی)', pan: '6037-99**-****-4242' },

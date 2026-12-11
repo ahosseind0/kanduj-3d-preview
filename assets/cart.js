@@ -8,6 +8,7 @@ import { content as C } from './content.js';
 import { faDigits, h, money, quantity } from './dom.js';
 import { svg } from './frame.js';
 import { sessionToken } from './account.js';
+import { checkoutUrl } from './site-context.js';
 
 const KEY = 'vs-cart';
 /** «بعداً می‌خرم»: lines set aside, kept the same way as the cart. */
@@ -193,7 +194,7 @@ export function cartButton(withLabel = false) {
 /** @type {HTMLDialogElement | null} */
 let dialog = null;
 
-export function openCart() {
+function openCart() {
   if (!dialog) {
     dialog = /** @type {HTMLDialogElement} */ (h('dialog', { class: 'cart' }));
     dialog.addEventListener('click', (event) => {
@@ -240,7 +241,7 @@ function drawCart() {
           { class: 'cart-foot' },
           h('div', { class: 'cart-total' }, h('span', null, C.cart.total), h('span', null, h('strong', { class: 'num' }, money(total)), ` ${C.catalogue.rial}`)),
           h('small', { class: 'muted' }, C.cart.shippingNote),
-          h('a', { class: 'btn btn-pill btn-dark cart-go', href: '../checkout/index.html?step=cart&from=theme1' }, C.cart.checkout),
+          h('a', { class: 'btn btn-pill btn-dark cart-go', href: checkoutUrl('cart') }, C.cart.checkout),
           h('small', { class: 'muted' }, C.cart.signInNote),
         ),
   ];

@@ -4,6 +4,7 @@
 import { content as C } from './content.js';
 import { h, money } from './dom.js';
 import { bar, footer, tabbar } from './frame.js';
+import { backToStoreLabel, catalogueUrl, homeUrl, portalUrl } from './site-context.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('site'));
 document.body.classList.add('front', 'is-reading');
@@ -16,7 +17,7 @@ function head() {
     h(
       'div',
       { class: 'wrap page-head-row' },
-      h('a', { class: 'back', href: './' }, h('span', { 'aria-hidden': 'true' }, '→ '), C.nav.toHome),
+      h('a', { class: 'back', href: homeUrl() }, h('span', { 'aria-hidden': 'true' }, '→ '), backToStoreLabel()),
       h('span', { class: 'eyebrow' }, C.info.eyebrow),
       h('h1', null, C.steps.title),
       h('p', { class: 'lead' }, C.info.lead),
@@ -48,8 +49,8 @@ function specialGuide() {
       h(
         'div',
         { class: 'info-actions' },
-        h('a', { class: 'btn btn-pill btn-light', href: './#catalogue' }, C.steps.action),
-        h('a', { class: 'btn btn-pill btn-ghost', href: './#catalogue' }, C.hero.primary),
+        h('a', { class: 'btn btn-pill btn-light', href: portalUrl('#/level') }, C.steps.action),
+        h('a', { class: 'btn btn-pill btn-ghost', href: catalogueUrl() }, backToStoreLabel()),
       ),
     ),
   );

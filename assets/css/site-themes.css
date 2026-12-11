@@ -1,0 +1,150 @@
+/*
+ * Per-Site Visual Theme Separation (`data-site-theme="theme1"` vs `data-site-theme="theme2"`).
+ * - Site 1 (`theme1`, Main Site): Deep Paddy Emerald (#051F20 / #163832 / #235347 / #8EB69B / #F3F8F4)
+ * - Site 2 (`theme2`, 3D Hojreh): Warm Walnut & Burnished Brass (#2B180E / #442716 / #6E411D / #C89132 / #F7F2E8)
+ * Ensures every shared subpage (articles, info, about, product, checkout, gateway) keeps
+ * the exact color identity of whichever storefront the visitor came from.
+ */
+
+/* --- Shared Storefront Pages (articles, info, about, product) opened from 3D Hojreh (theme2) --- */
+body.front[data-site-theme='theme2'] {
+  --g1: #2b180e;
+  --g2: #3d2415;
+  --g3: #4e2d13;
+  --g4: #6e411d;
+  --g5: #d9a443;
+  --g6: #fbf5e9;
+  --ink: #24150c;
+  --ink-muted: #6e5746;
+  --paper: #f7f2e8;
+  --page: #f7f2e8;
+  --card: #fffdf9;
+  --surface: #fffdf9;
+  --hair: #e8dcc8;
+  --line: #e8dcc8;
+  --field-line: #d4c3a7;
+  --seed: #6e411d;
+  --seed-dark: #4e2d13;
+  --seed-soft: #f5ead6;
+  --gold: #c89132;
+  --text: #24150c;
+  --muted: #6e5746;
+  background: #f7f2e8;
+  color: #24150c;
+}
+
+body.front[data-site-theme='theme2'] .bar.is-solid,
+body.front[data-site-theme='theme2'] .bar.is-fixed-solid {
+  background: linear-gradient(135deg, #2b180e 0%, #442716 100%);
+  border-bottom: 2px solid #c89132;
+  color: #fbf5e9;
+}
+
+body.front[data-site-theme='theme2'] .page-head,
+body.front[data-site-theme='theme2'] .foot {
+  background: linear-gradient(135deg, #2b180e 0%, #3d2415 100%);
+  color: #fbf5e9;
+  border-color: rgba(200, 145, 50, 0.35);
+}
+
+body.front[data-site-theme='theme2'] .btn-dark {
+  background: linear-gradient(135deg, #6e411d 0%, #4e2d13 100%);
+  border-color: #4e2d13;
+  color: #fffdf9;
+}
+
+body.front[data-site-theme='theme2'] .btn-quiet-dark {
+  color: #6e411d;
+  border-color: #d4c3a7;
+  background: #fffdf9;
+}
+
+body.front[data-site-theme='theme2'] .tabs-phone {
+  background: #fffdf9;
+  border-top-color: #e8dcc8;
+  color: #6e5746;
+}
+
+body.front[data-site-theme='theme2'] .tabs-phone a[aria-current='true'] {
+  color: #6e411d;
+}
+
+/* --- Checkout & Gateway opened from Main Site (theme1) -> Deep Paddy Emerald --- */
+body.checkout-page[data-site-theme='theme1'],
+body.gateway-page[data-site-theme='theme1'] {
+  --g1: #051f20;
+  --g2: #0b2b26;
+  --g3: #163832;
+  --g4: #235347;
+  --g5: #8eb69b;
+  --g6: #daf1de;
+  --ink: #0b2b26;
+  --ink-muted: #4a6359;
+  --page: #f3f8f4;
+  --paper: #f3f8f4;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --hair: #d5e4d9;
+  --line: #d5e4d9;
+  --field-line: #b4cbb9;
+  --muted: #4a6359;
+  --seed: #235347;
+  --seed-dark: #163832;
+  --seed-soft: #daf1de;
+  --gold: #8eb69b;
+  --credit: #176c44;
+  --good-soft: #dcfce7;
+  --warn-soft: #fef3c7;
+  background: #f3f8f4;
+  color: #0b2b26;
+}
+
+body.checkout-page[data-site-theme='theme1'] .bar,
+body.checkout-page[data-site-theme='theme1'] .co-head,
+body.gateway-page[data-site-theme='theme1'] .gateway-head {
+  background: linear-gradient(135deg, #051f20 0%, #163832 100%);
+  color: #daf1de;
+  border-bottom: 2px solid #8eb69b;
+}
+
+body.checkout-page[data-site-theme='theme1'] .co-head .brand,
+body.gateway-page[data-site-theme='theme1'] .gateway-head .brand {
+  color: #daf1de;
+}
+
+body.checkout-page[data-site-theme='theme1'] .co-back {
+  color: #daf1de;
+}
+
+body.checkout-page[data-site-theme='theme1'] .co-orders-pill {
+  border-color: rgba(142, 182, 155, 0.65);
+  background: rgba(218, 241, 222, 0.12);
+  color: #ffffff;
+}
+
+body.checkout-page[data-site-theme='theme1'] .co-steps li.is-here .co-dot {
+  border-color: #235347;
+  background: linear-gradient(135deg, #163832, #235347);
+  color: #ffffff;
+}
+
+body.checkout-page[data-site-theme='theme1'] .btn-dark,
+body.gateway-page[data-site-theme='theme1'] .btn-dark,
+body.gateway-page[data-site-theme='theme1'] .gateway-pay-btn {
+  background: linear-gradient(135deg, #163832 0%, #235347 100%);
+  border-color: #0b2b26;
+  color: #ffffff;
+}
+
+body.checkout-page[data-site-theme='theme1'] .btn-quiet-dark,
+body.gateway-page[data-site-theme='theme1'] .gateway-cancel-btn {
+  color: #163832;
+  border-color: #b4cbb9;
+  background: #ffffff;
+}
+
+body.checkout-page[data-site-theme='theme1'] .co-choice.is-on,
+body.gateway-page[data-site-theme='theme1'] .gateway-card-opt.is-on {
+  border-color: #235347;
+  background: #edf7f0;
+}

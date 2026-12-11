@@ -4,83 +4,38 @@
 import { content as C } from '../content.js';
 import { h, money } from '../dom.js';
 import { sessionToken } from '../account.js';
+import {
+  SITE_ORIGIN,
+  applySiteTheme,
+  backToStoreLabel,
+  catalogueUrl,
+  checkoutUrl,
+  homeUrl,
+  productUrl,
+} from '../site-context.js';
+
+applySiteTheme(SITE_ORIGIN);
 
 export const T = C.checkout;
 export const IS_STATIC = /\/checkout\/(index\.html)?$/.test(location.pathname);
 export const STEP_KEYS = ['cart', 'shipping', 'payment'];
 export const PATHS = IS_STATIC
-  ? ['./index.html?step=cart', './index.html?step=shipping', './index.html?step=payment']
-  : ['/checkout/cart', '/checkout/shipping', '/checkout/payment'];
+  ? [`./index.html?step=cart&from=${SITE_ORIGIN}`, `./index.html?step=shipping&from=${SITE_ORIGIN}`, `./index.html?step=payment&from=${SITE_ORIGIN}`]
+  : [`/checkout/cart?from=${SITE_ORIGIN}`, `/checkout/shipping?from=${SITE_ORIGIN}`, `/checkout/payment?from=${SITE_ORIGIN}`];
 
 const qsInit = new URLSearchParams(location.search);
 export const isOrdersView = IS_STATIC && qsInit.get('step') === 'orders';
 export const step = IS_STATIC
   ? Math.max(0, STEP_KEYS.indexOf(qsInit.get('step') || 'cart'))
-  : Math.max(0, PATHS.indexOf(location.pathname));
+  : Math.max(0, ['/checkout/cart', '/checkout/shipping', '/checkout/payment'].indexOf(location.pathname));
 
-const ORIGIN_KEY = 'vs-shop-origin';
-/** @typedef {'theme1' | 'theme2' | 'theme3'} ShopOrigin */
-
-function saveOrigin(/** @type {ShopOrigin} */ kind) {
-  try { sessionStorage.setItem(ORIGIN_KEY, kind); } catch { /* ignore */ }
-  try { localStorage.setItem(ORIGIN_KEY, kind); } catch { /* ignore */ }
-}
-
-function detectInitialOrigin() {
-  const fromParam = qsInit.get('from');
-  if (fromParam === 'theme1' || fromParam === 'theme2' || fromParam === 'theme3') {
-    saveOrigin(fromParam);
-    return;
-  }
-  try {
-    const ref = document.referrer ? new URL(document.referrer).pathname : '';
-    if (ref.startsWith('/theme2')) saveOrigin('theme2');
-    else if (ref.startsWith('/theme3')) saveOrigin('theme3');
-    else if (ref.includes('/theme1')) saveOrigin('theme1');
-  } catch {
-    // invalid referrer
-  }
-}
-detectInitialOrigin();
-
-/** @returns {ShopOrigin} */
-export function originKind() {
-  try {
-    const v = sessionStorage.getItem(ORIGIN_KEY) || localStorage.getItem(ORIGIN_KEY);
-    if (v === 'theme2' || v === '/theme2/') return 'theme2';
-    if (v === 'theme3' || v === '/theme3/') return 'theme3';
-    return 'theme1';
-  } catch {
-    return 'theme1';
-  }
-}
-
-export const shopHref = () => {
-  const kind = originKind();
-  if (IS_STATIC) return kind === 'theme2' ? '../' : '../theme1/#catalogue';
-  if (kind === 'theme2') return '/theme2/';
-  if (kind === 'theme3') return '/theme3/';
-  return '/#catalogue';
-};
-export const homeHref = () => {
-  const kind = originKind();
-  if (IS_STATIC) return kind === 'theme2' ? '../' : '../theme1/';
-  if (kind === 'theme2') return '/theme2/';
-  if (kind === 'theme3') return '/theme3/';
-  return '/';
-};
-export const shopBackLabel = () => {
-  const kind = originKind();
-  if (kind === 'theme2' || kind === 'theme3') return 'بازگشت به حجره';
-  return T.toShop;
-};
-export const ordersHref = () => {
-  const kind = originKind();
-  return IS_STATIC ? `./index.html?step=orders&from=${kind}` : `/app/?from=${kind}#/orders`;
-};
+export const originKind = () => SITE_ORIGIN;
+export const shopHref = () => catalogueUrl(SITE_ORIGIN);
+export const homeHref = () => homeUrl(SITE_ORIGIN);
+export const shopBackLabel = () => backToStoreLabel(SITE_ORIGIN);
+export const ordersHref = () => checkoutUrl('orders', SITE_ORIGIN);
 export const crestSrc = () => (IS_STATIC ? '../tex/kanduj_crest.svg' : '/theme2/tex/kanduj_crest.svg');
-export const productHref = (/** @type {string} */ id) =>
-  IS_STATIC ? `../theme1/?open=${encodeURIComponent(id)}#catalogue` : `/products/${encodeURIComponent(id)}`;
+export const productHref = (/** @type {string} */ id) => productUrl(id, SITE_ORIGIN);
 
 export const ICONS = {
   BIN: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',

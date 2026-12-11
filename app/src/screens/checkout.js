@@ -20,7 +20,7 @@ export const checkout = {
     // Buying is the site's, in three steps (ADR 026 §1); this screen stays for the
     // demo, which runs without the site.
     if (!ctx.demo) {
-      location.assign('/checkout/cart');
+      location.assign(`/checkout/cart?from=${ctx.store.shopOrigin}`);
       return h('div', { class: 'stack' });
     }
     const lines = ctx.store.cart();

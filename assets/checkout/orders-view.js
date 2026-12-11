@@ -2,7 +2,7 @@
 // Static-preview orders history & fulfillment progression simulator (?step=orders).
 
 import { faDigits, h, money } from '../dom.js';
-import { IS_STATIC, T, call, failure, shopBackLabel, shopHref } from './env.js';
+import { IS_STATIC, T, call, failure, originKind, shopBackLabel, shopHref } from './env.js';
 import { account, previewAccountBar } from './auth-step.js';
 
 const STATUS_FA = /** @type {Record<string, string>} */ ({
@@ -46,8 +46,8 @@ function renderOrderCard(/** @type {any} */ o, /** @type {() => void} */ onReloa
       'div',
       { class: 'co-actions' },
       o.status === 'awaiting_payment'
-        ? h('a', { class: 'btn btn-pill btn-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}` }, 'ورود به درگاه و پرداخت سفارش')
-        : h('a', { class: 'btn btn-pill btn-quiet-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}&paid=${o.status === 'cancelled' ? '0' : '1'}` }, 'مشاهده‌ی رسید سفارش'),
+        ? h('a', { class: 'btn btn-pill btn-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}&from=${originKind()}` }, 'ورود به درگاه و پرداخت سفارش')
+        : h('a', { class: 'btn btn-pill btn-quiet-dark btn-small', href: `./index.html?step=payment&order=${encodeURIComponent(o.id)}&paid=${o.status === 'cancelled' ? '0' : '1'}&from=${originKind()}` }, 'مشاهده‌ی رسید سفارش'),
       nextLabel
         ? h('button', {
             class: 'btn btn-pill btn-dark btn-small',

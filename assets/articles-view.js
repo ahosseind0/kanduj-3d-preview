@@ -6,14 +6,15 @@
 import { content as C } from './content.js';
 import { attachImage, h, faDigits } from './dom.js';
 import { svg } from './frame.js';
+import { articlesUrl, assetUrl, productUrl } from './site-context.js';
 
 /** Static product catalog metadata for contextual internal linking inside articles. */
 const PRODUCT_CARDS = {
-  'p-rice': { name: 'برنج طارم هاشمی', origin: 'فریدونکنار · کشت اول', tag: 'عطر تند و اصیل · ۲٫۲× ری', img: '../assets/media/products/p-rice.webp' },
-  'p-rice-sadri': { name: 'برنج صدری دم‌سیاه', origin: 'آستانه اشرفیه · گیلان', tag: 'ممتاز مهمانی · ۲٫۳× ری', img: '../assets/media/products/p-rice-sadri.webp' },
-  'p-rice-hashemi-ekstra': { name: 'برنج هاشمی درجه‌یک', origin: 'رشت · الک‌شده و بوجاری', tag: 'صفر نیم‌دانه · یکدست', img: '../assets/media/products/p-rice-hashemi-ekstra.webp' },
-  'p-rice-anbarbu': { name: 'برنج عنبربو', origin: 'خوزستان · برداشت تازه', tag: 'طبع گرم · عالی برای کته', img: '../assets/media/products/p-rice-anbarbu.webp' },
-  'p-rice-khoshpokht': { name: 'برنج خوش‌پخت', origin: 'مازندران · سورت لیزری', tag: 'مقاوم به شفته · روزمره', img: '../assets/media/products/p-rice-khoshpokht.webp' },
+  'p-rice': { name: 'برنج طارم هاشمی', origin: 'فریدونکنار · کشت اول', tag: 'عطر تند و اصیل · ۲٫۲× ری', img: '/assets/media/products/p-rice.webp' },
+  'p-rice-sadri': { name: 'برنج صدری دم‌سیاه', origin: 'آستانه اشرفیه · گیلان', tag: 'ممتاز مهمانی · ۲٫۳× ری', img: '/assets/media/products/p-rice-sadri.webp' },
+  'p-rice-hashemi-ekstra': { name: 'برنج هاشمی درجه‌یک', origin: 'رشت · الک‌شده و بوجاری', tag: 'صفر نیم‌دانه · یکدست', img: '/assets/media/products/p-rice-hashemi-ekstra.webp' },
+  'p-rice-anbarbu': { name: 'برنج عنبربو', origin: 'خوزستان · برداشت تازه', tag: 'طبع گرم · عالی برای کته', img: '/assets/media/products/p-rice-anbarbu.webp' },
+  'p-rice-khoshpokht': { name: 'برنج خوش‌پخت', origin: 'مازندران · سورت لیزری', tag: 'مقاوم به شفته · روزمره', img: '/assets/media/products/p-rice-khoshpokht.webp' },
 };
 
 /** A drawn mark for each kind of article, until it has a picture of its own. */
@@ -31,7 +32,7 @@ function cover(/** @type {any} */ article, /** @type {number} */ index, eager = 
     { class: `cover ${TONES[index % TONES.length]}` },
     h('span', { class: 'cover-mark' }, svg(MARKS[/** @type {keyof typeof MARKS} */ (article.kind)] ?? MARKS['آموزش پخت'])),
   );
-  attachImage(frame, `../assets/media/articles/${article.slug}.webp`, { alt: article.title, eager });
+  attachImage(frame, assetUrl(`/assets/media/articles/${article.slug}.webp`), { alt: article.title, eager });
   return frame;
 }
 
@@ -41,7 +42,7 @@ const minutes = (/** @type {any} */ article) => `${faDigits(article.minutes)} ${
 export function articleCard(/** @type {any} */ article, /** @type {number} */ index = 0) {
   return h(
     'a',
-    { class: 'card', href: `./articles.html?slug=${article.slug}` },
+    { class: 'card', href: articlesUrl(article.slug) },
     cover(article, index),
     h(
       'div',
@@ -119,8 +120,8 @@ function part(/** @type {any} */ block) {
         if (!meta) return null;
         return h(
           'a',
-          { class: 'article-prod-card', href: `./?open=${id}#catalogue` },
-          h('img', { src: meta.img, alt: meta.name, loading: 'lazy', decoding: 'async' }),
+          { class: 'article-prod-card', href: productUrl(id) },
+          h('img', { src: assetUrl(meta.img), alt: meta.name, loading: 'lazy', decoding: 'async' }),
           h(
             'div',
             { class: 'article-prod-info' },
@@ -159,7 +160,7 @@ export function articlePage(/** @type {any} */ article, /** @type {any[]} */ all
       h(
         'div',
         { class: 'wrap page-head-row' },
-        h('a', { class: 'back', href: './articles.html' }, h('span', { 'aria-hidden': 'true' }, '→ '), C.reading.back),
+        h('a', { class: 'back', href: articlesUrl() }, h('span', { 'aria-hidden': 'true' }, '→ '), C.reading.back),
         h('span', { class: 'eyebrow' }, article.kind),
         h('h1', null, article.title),
         h('p', { class: 'lead' }, article.summary),
