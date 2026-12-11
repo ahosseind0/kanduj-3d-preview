@@ -112,7 +112,7 @@ export const aboutUrl = (/** @type {SiteOrigin} */ kind = SITE_ORIGIN) =>
 
 export const productUrl = (/** @type {string} */ id, /** @type {SiteOrigin} */ kind = SITE_ORIGIN) =>
   IS_GH_PREVIEW
-    ? `${previewBase()}/theme1/product.html?id=${encodeURIComponent(id)}&from=${kind}`
+    ? `${previewBase()}/products/${encodeURIComponent(id)}.html?from=${kind}`
     : `/products/${encodeURIComponent(id)}?from=${kind}`;
 
 export const checkoutUrl = (/** @type {'cart' | 'shipping' | 'payment' | 'orders'} */ step = 'cart', /** @type {SiteOrigin} */ kind = SITE_ORIGIN) =>

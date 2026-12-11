@@ -22,7 +22,11 @@ export function picture(src, alt, fallback) {
  */
 export function gallery(sources, alt, fallback) {
   if (sources.length < 2) return picture(sources[0] ?? null, alt, fallback);
-  const strip = h('div', { class: 'gallery-strip' }, sources.map((src) => h('img', { src, alt, loading: 'lazy', decoding: 'async', draggable: 'false' })));
+  const strip = h(
+    'div',
+    { class: 'gallery-strip' },
+    sources.map((src, idx) => h('img', { src, alt, loading: idx === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' })),
+  );
   const dots = sources.map((_, index) => h('span', { class: `gallery-dot${index === 0 ? ' is-on' : ''}` }));
   strip.addEventListener('scroll', () => {
     const at = Math.round(Math.abs(strip.scrollLeft) / Math.max(1, strip.clientWidth));

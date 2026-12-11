@@ -2201,7 +2201,7 @@ function openProductDrawer(idx) {
   drawerNote.textContent = p.note || FALLBACK_PRODUCTS[idx % 5].note;
   drawerPrice.textContent = `${faNum(p.price_rials)} ریال`;
   drawerStock.textContent = p.in_stock ? 'موجود در حجره' : 'ناموجود';
-  drawerFullLink.href = `./theme1/product.html?id=${encodeURIComponent(p.id)}&from=theme2`;
+  drawerFullLink.href = `./products/${encodeURIComponent(p.id)}.html?from=theme2`;
   drawerFullLink.style.display = '';
 
   drawerSpecs.innerHTML = `

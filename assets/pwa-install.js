@@ -18,7 +18,7 @@ function isIos() {
 
 function swPath() {
   const p = location.pathname;
-  if (p.includes('/kanduj-3d-preview/theme1/') || p.includes('/kanduj-3d-preview/checkout/')) return '../sw.js';
+  if (p.includes('/kanduj-3d-preview/theme1/') || p.includes('/kanduj-3d-preview/checkout/') || p.includes('/kanduj-3d-preview/products/')) return '../sw.js';
   if (p.includes('/kanduj-3d-preview/')) return './sw.js';
   return '/sw.js';
 }
