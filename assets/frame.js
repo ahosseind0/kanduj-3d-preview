@@ -111,8 +111,8 @@ export function bar(solid = false, opts = {}) {
       );
 
   const end = isHome
-    ? h('div', { class: 'bar-end' }, h('a', { class: 'kanduj-preview-switch', href: '../', title: 'مشاهدهٔ طرح ۲ (حجرهٔ سه‌بعدی)' }, 'طرح ۲ (سه‌بعدی) ←'), cartButton(true))
-    : h('div', { class: 'bar-end' }, cartButton(), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'مشاهدهٔ طرح ۲ (حجرهٔ سه‌بعدی)' }, 'طرح ۲ (سه‌بعدی) ←'));
+    ? h('div', { class: 'bar-end' }, h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'), cartButton(true))
+    : h('div', { class: 'bar-end' }, cartButton(), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'));
 
   const node = h(
     'header',

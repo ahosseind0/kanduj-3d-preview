@@ -71,8 +71,7 @@ export const homeHref = () => {
 };
 export const shopBackLabel = () => {
   const kind = originKind();
-  if (kind === 'theme2') return 'بازگشت به حجرهٔ سه‌بعدی';
-  if (kind === 'theme3') return 'بازگشت به فروشگاه سینمایی';
+  if (kind === 'theme2' || kind === 'theme3') return 'بازگشت به حجره';
   return T.toShop;
 };
 export const ordersHref = () => {
