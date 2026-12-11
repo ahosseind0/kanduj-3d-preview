@@ -10,18 +10,6 @@ const authority = new URLSearchParams(location.search).get('authority') ?? '';
 const IS_STATIC = /\/checkout\/gateway\.html$/.test(location.pathname);
 const crestUrl = IS_STATIC ? '../tex/kanduj_crest.svg' : '/theme2/tex/kanduj_crest.svg';
 const cartUrl = IS_STATIC ? './index.html?step=cart' : '/checkout/cart';
-const paidRedirect = (/** @type {string} */ orderId) =>
-  IS_STATIC
-    ? `./index.html?step=payment&order=${encodeURIComponent(orderId)}&paid=1`
-    : `/checkout/payment?order=${encodeURIComponent(orderId)}&paid=1`;
-const callbackUrl = (/** @type {'OK' | 'NOK' | 'FAILED'} */ status, /** @type {string} */ card = '') => {
-  if (IS_STATIC) {
-    const q = new URLSearchParams({ step: 'payment', cb_auth: authority, cb_status: status, ...(card ? { card } : {}) });
-    return `./index.html?${q.toString()}`;
-  }
-  const q = new URLSearchParams({ Authority: authority, Status: status, ...(card ? { card } : {}) });
-  return `/checkout/payment/callback?${q.toString()}`;
-};
 
 const TEST_CARDS = [
   { bank: 'بانک ملی ایران (کارت آزمایشی)', pan: '6037-99**-****-4242' },
@@ -31,11 +19,24 @@ const TEST_CARDS = [
 
 const tomanText = (/** @type {number} */ rials) => `${money(Math.round(rials / 10))} تومان`;
 
+const paidRedirect = (/** @type {string} */ orderId) =>
+  IS_STATIC
+    ? `./index.html?step=payment&order=${encodeURIComponent(orderId)}&paid=1`
+    : `/checkout/payment?order=${encodeURIComponent(orderId)}&paid=1`;
+
+const callbackUrl = (/** @type {'OK' | 'NOK' | 'FAILED'} */ status, /** @type {string} */ card = '') => {
+  if (IS_STATIC) {
+    const q = new URLSearchParams({ step: 'payment', cb_auth: authority, cb_status: status, ...(card ? { card } : {}) });
+    return `./index.html?${q.toString()}`;
+  }
+  const q = new URLSearchParams({ Authority: authority, Status: status, ...(card ? { card } : {}) });
+  return `/checkout/payment/callback?${q.toString()}`;
+};
+
 function formatLeft(/** @type {number} */ ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${faDigits(String(m).padStart(2, '0'))}:${faDigits(String(r).padStart(2, '0'))}`;
+  return `${faDigits(String(m).padStart(2, '0'))}:${faDigits(String(s % 60).padStart(2, '0'))}`;
 }
 
 function header() {
@@ -68,37 +69,19 @@ function renderError(/** @type {string} */ msg) {
   );
 }
 
-async function init() {
-  if (!authority) {
-    renderError('شناسه‌ی تراکنش در نشانی وجود ندارد.');
-    return;
-  }
-  root.replaceChildren(header(), h('main', { class: 'gateway-shell' }, h('div', { class: 'skeleton' })));
+async function fetchSession() {
+  const res = await fetch(`/api/v1/public/payment/session?authority=${encodeURIComponent(authority)}`, {
+    credentials: 'omit',
+    headers: { Accept: 'application/json' },
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error?.message_fa ?? 'تراکنش معتبر نیست.');
+  return data;
+}
 
-  /** @type {any} */
-  let session;
-  try {
-    const res = await fetch(`/api/v1/public/payment/session?authority=${encodeURIComponent(authority)}`, {
-      credentials: 'omit',
-      headers: { Accept: 'application/json' },
-    });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data) throw new Error(data?.error?.message_fa ?? 'تراکنش معتبر نیست.');
-    session = data;
-  } catch (err) {
-    renderError(err instanceof Error ? err.message : 'ارتباط با سرور پرداخت برقرار نشد.');
-    return;
-  }
-
-  if (session.order_status === 'paid' || session.status === 'verified') {
-    location.replace(paidRedirect(session.order_id));
-    return;
-  }
-
+function createCardPicker(/** @type {(pan: string) => void} */ onPick) {
   let selectedPan = TEST_CARDS[0].pan;
-  const countdownEl = h('span', { class: 'co-countdown num' }, 'در حال محاسبه ...');
   const cardList = h('div', { class: 'gateway-card-list', role: 'radiogroup', 'aria-label': 'انتخاب کارت آزمایشی' });
-
   function drawCards() {
     cardList.replaceChildren(
       ...TEST_CARDS.map((card) =>
@@ -111,6 +94,7 @@ async function init() {
             'aria-checked': String(selectedPan === card.pan),
             onclick: () => {
               selectedPan = card.pan;
+              onPick(selectedPan);
               drawCards();
             },
           },
@@ -121,66 +105,59 @@ async function init() {
     );
   }
   drawCards();
+  return cardList;
+}
 
-  const payBtn = /** @type {HTMLButtonElement} */ (
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'gateway-pay-btn',
-        onclick: () => {
-          payBtn.disabled = true;
-          payBtn.textContent = 'در حال تأیید و صدور رسید ...';
-          location.assign(callbackUrl('OK', selectedPan));
-        },
-      },
-      'تأیید و پرداخت موفق (شبیه‌ساز شاپرک)',
-    )
-  );
-
-  const failBtn = /** @type {HTMLButtonElement} */ (
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'gateway-fail-btn',
-        onclick: () => {
-          failBtn.disabled = true;
-          location.assign(callbackUrl('FAILED'));
-        },
-      },
-      'تست خطای بانکی / تراکنش ناموفق',
-    )
-  );
-
-  const cancelBtn = /** @type {HTMLButtonElement} */ (
-    h(
-      'button',
-      {
-        type: 'button',
-        class: 'gateway-cancel-btn',
-        onclick: () => {
-          cancelBtn.disabled = true;
-          location.assign(callbackUrl('NOK'));
-        },
-      },
-      'انصراف و بازگشت به کندوج',
-    )
-  );
-
+function startCountdown(/** @type {any} */ session, /** @type {HTMLButtonElement} */ payBtn) {
+  const el = h('span', { class: 'co-countdown num' }, 'در حال محاسبه ...');
   const expiresMs = Date.parse(session.expires_at);
-  function tick() {
+  const tick = () => {
     const left = expiresMs - Date.now();
     if (left <= 0 || session.order_status !== 'awaiting_payment') {
-      countdownEl.textContent = 'مهلت پرداخت به پایان رسیده است';
+      el.textContent = 'مهلت پرداخت به پایان رسیده است';
       payBtn.disabled = true;
       return;
     }
-    countdownEl.textContent = `مهلت رزرو سفارش: ${formatLeft(left)}`;
-  }
+    el.textContent = `مهلت رزرو سفارش: ${formatLeft(left)}`;
+  };
   tick();
   const timer = window.setInterval(tick, 1000);
   window.addEventListener('pagehide', () => clearInterval(timer));
+  return el;
+}
+
+function renderSession(/** @type {any} */ session) {
+  let selectedPan = TEST_CARDS[0].pan;
+  const payBtn = /** @type {HTMLButtonElement} */ (h('button', {
+    type: 'button',
+    class: 'gateway-pay-btn',
+    onclick: () => {
+      payBtn.disabled = true;
+      payBtn.textContent = 'در حال تأیید و صدور رسید ...';
+      location.assign(callbackUrl('OK', selectedPan));
+    },
+  }, 'تأیید و پرداخت موفق (شبیه‌ساز شاپرک)'));
+
+  const failBtn = /** @type {HTMLButtonElement} */ (h('button', {
+    type: 'button',
+    class: 'gateway-fail-btn',
+    onclick: () => {
+      failBtn.disabled = true;
+      location.assign(callbackUrl('FAILED'));
+    },
+  }, 'تست خطای بانکی / تراکنش ناموفق'));
+
+  const cancelBtn = /** @type {HTMLButtonElement} */ (h('button', {
+    type: 'button',
+    class: 'gateway-cancel-btn',
+    onclick: () => {
+      cancelBtn.disabled = true;
+      location.assign(callbackUrl('NOK'));
+    },
+  }, 'انصراف و بازگشت به کندوج'));
+
+  const countdownEl = startCountdown(session, payBtn);
+  const cardList = createCardPicker((pan) => { selectedPan = pan; });
 
   root.replaceChildren(
     header(),
@@ -210,6 +187,24 @@ async function init() {
       ),
     ),
   );
+}
+
+async function init() {
+  if (!authority) {
+    renderError('شناسه‌ی تراکنش در نشانی وجود ندارد.');
+    return;
+  }
+  root.replaceChildren(header(), h('main', { class: 'gateway-shell' }, h('div', { class: 'skeleton' })));
+  try {
+    const session = await fetchSession();
+    if (session.order_status === 'paid' || session.status === 'verified') {
+      location.replace(paidRedirect(session.order_id));
+      return;
+    }
+    renderSession(session);
+  } catch (err) {
+    renderError(err instanceof Error ? err.message : 'ارتباط با سرور پرداخت برقرار نشد.');
+  }
 }
 
 init();

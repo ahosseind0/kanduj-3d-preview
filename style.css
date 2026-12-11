@@ -24,13 +24,21 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: auto; background: #1a110a; scrollbar-width: none; -ms-overflow-style: none; }
+html {
+  scroll-behavior: auto;
+  background: #1a110a;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
+}
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 body {
   font-family: 'Vazirmatn', Tahoma, sans-serif;
   color: var(--cream);
   background: #1a110a;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
 }
 body.shop-locked {
@@ -45,12 +53,14 @@ body.shop-locked {
   height: 100dvh;
   display: block;
   z-index: 1;
+  touch-action: pan-y;
 }
 
 /* Virtual Scroll Track (3-Stage Smooth Courtyard-to-Hojreh Steadicam Entry) */
 .scroll-track {
   position: relative;
   height: 540vh;
+  height: 540svh;
   pointer-events: none;
   z-index: 0;
 }
@@ -250,6 +260,9 @@ body.guide-menu-open .brand-menu-card {
 .guide-menu-body {
   flex: 1 1 auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   padding: 22px 16px 14px;
   display: flex;
   flex-direction: column;
@@ -970,6 +983,9 @@ body.guide-menu-open .brand-group {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
   display: grid;
@@ -1268,6 +1284,9 @@ body.guide-menu-open .brand-group {
   backdrop-filter: blur(22px) saturate(1.25);
   box-shadow: 0 28px 64px rgba(34, 16, 6, 0.44);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
   transition: transform 0.42s var(--ease), opacity 0.32s ease;

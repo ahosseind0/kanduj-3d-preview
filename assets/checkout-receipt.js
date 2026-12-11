@@ -1,6 +1,7 @@
 // @ts-check
 // Post-order confirmation, verified paid invoice receipt, and unpaid retry view
 // for /checkout/payment (ADR 017 §2–3, ADR 026).
+// Only trusts server-verified order status from the database — never URL query flags.
 
 import { content as C } from './content.js';
 import { faDigits, h, ltr, money, quantity } from './dom.js';
@@ -9,6 +10,14 @@ import { svg } from './frame.js';
 const T = C.checkout;
 const CHECK = 'M20 6 9 17l-5-5';
 const ALERT = 'M12 9v4m0 4h.01M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z';
+
+export const PAID_STATUSES = new Set(['paid', 'preparing', 'shipped', 'delivered']);
+const PAID_STAGE_NOTE = /** @type {Record<string, string>} */ ({
+  paid: 'سفارش شما ثبت قطعی شد و در صف آماده‌سازی و ارسال از حجره‌ی کندوج (بابل) قرار گرفت.',
+  preparing: 'سفارش پرداخت‌شده‌ی شما در حال بسته‌بندی و آماده‌سازی در حجره‌ی کندوج است.',
+  shipped: 'سفارش پرداخت‌شده‌ی شما تحویل شرکت ارسال شده و در مسیر مقصد است.',
+  delivered: 'این سفارش پرداخت‌شده با موفقیت تحویل داده شده است.',
+});
 
 const toman = (/** @type {number} */ rials) => `${money(Math.round(rials / 10))} تومان`;
 
@@ -50,9 +59,102 @@ function receiptMeta(/** @type {any} */ order) {
   return h('div', { class: 'co-receipt-meta' }, ...cells.filter(Boolean));
 }
 
+function renderPaidReceipt(/** @type {any} */ order, /** @type {string} */ shopHref, /** @type {string} */ ordersHref) {
+  const printBtn = h('button', { class: 'btn btn-pill btn-quiet-dark', type: 'button', onclick: () => window.print() }, 'چاپ رسید');
+  return h(
+    'section',
+    { class: 'co-card co-done' },
+    h('span', { class: 'co-done-mark' }, svg(CHECK)),
+    h('h2', null, 'پرداخت شما با موفقیت انجام شد'),
+    h('p', { class: 'muted' }, PAID_STAGE_NOTE[order.status] ?? PAID_STAGE_NOTE.paid),
+    receiptMeta(order),
+    receiptItems(order),
+    h(
+      'div',
+      { class: 'co-actions' },
+      h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, T.toOrders),
+      printBtn,
+      h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, T.toShop),
+    ),
+  );
+}
+
+function makeHoldCountdown(/** @type {string} */ createdAt) {
+  const countdown = h('span', { class: 'co-countdown num' }, '');
+  const expiresAt = Date.parse(createdAt) + 3600_000;
+  const update = () => {
+    const left = Math.max(0, expiresAt - Date.now());
+    const mins = Math.floor(left / 60_000);
+    const secs = Math.floor((left % 60_000) / 1000);
+    countdown.textContent = left > 0
+      ? `مهلت پرداخت و حفظ تخفیف: ${faDigits(String(mins).padStart(2, '0'))}:${faDigits(String(secs).padStart(2, '0'))}`
+      : 'مهلت ۱ ساعته به پایان رسید';
+  };
+  update();
+  const tmr = window.setInterval(update, 1000);
+  window.addEventListener('pagehide', () => clearInterval(tmr), { once: true });
+  return countdown;
+}
+
+/** @param {string} label @param {string} cls @param {() => Promise<void>} run @param {HTMLElement} errBox */
+function makeAsyncBtn(label, cls, run, errBox) {
+  const btn = /** @type {HTMLButtonElement} */ (h('button', {
+    class: cls,
+    type: 'button',
+    onclick: async () => {
+      btn.disabled = true;
+      errBox.textContent = '';
+      try {
+        await run();
+      } catch (e) {
+        btn.disabled = false;
+        errBox.textContent = e instanceof Error ? e.message : T.failed;
+      }
+    },
+  }, label));
+  return btn;
+}
+
+/** @param {{ order: any, paidFlag: string | null, reason: string | null, ordersHref: string, onPayAgain: (id: string) => Promise<void>, onCancel: (id: string) => Promise<void> }} opts */
+function renderAwaitingPayment({ order, paidFlag, reason, ordersHref, onPayAgain, onCancel }) {
+  const reasonText =
+    reason === 'cancelled'
+      ? 'از صفحه‌ی پرداخت انصراف دادید؛ اما سفارش شما هنوز ثبت و رزرو است.'
+      : reason === 'failed' || reason === 'gateway_error'
+        ? 'تأیید تراکنش از درگاه انجام نشد؛ اگر مبلغی کم شده ظرف ۷۲ ساعت به حساب شما برمی‌گردد.'
+        : T.done.pay;
+  const errBox = h('p', { class: 'w-error', role: 'alert' });
+  const payBtn = makeAsyncBtn('ورود به درگاه و پرداخت سفارش', 'btn btn-pill btn-dark', () => onPayAgain(order.id), errBox);
+  const cancelBtn = makeAsyncBtn('لغو سفارش', 'btn btn-pill btn-quiet-dark', () => onCancel(order.id), errBox);
+  return h(
+    'section',
+    { class: 'co-card co-done' },
+    h('span', { class: 'co-done-mark is-warn' }, svg(ALERT)),
+    h('h2', null, paidFlag === '0' ? 'پرداخت تکمیل نشد' : 'سفارش در انتظار پرداخت است'),
+    h('p', { class: 'muted' }, reasonText),
+    makeHoldCountdown(order.created_at),
+    receiptMeta(order),
+    receiptItems(order),
+    errBox,
+    h('div', { class: 'co-actions' }, payBtn, cancelBtn, h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
+  );
+}
+
+function renderCancelledOrder(/** @type {any} */ order, /** @type {string | null} */ reason, /** @type {string} */ shopHref, /** @type {string} */ ordersHref) {
+  return h(
+    'section',
+    { class: 'co-card co-done' },
+    h('span', { class: 'co-done-mark is-bad' }, svg(ALERT)),
+    h('h2', null, reason === 'expired' ? 'مهلت پرداخت سفارش تمام شد' : 'سفارش لغو شد'),
+    h('p', { class: 'muted' }, 'این سفارش لغو شده است و در صورت استفاده از کد تخفیف یا امتیاز، به حساب شما برگشت داده شد.'),
+    receiptMeta(order),
+    h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: shopHref }, T.toShop), h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
+  );
+}
+
 /**
- * Renders the final order outcome card: paid invoice, unpaid retry with 1-hour
- * countdown, or submitted/proforma/waiting_stock confirmation.
+ * Renders the final order outcome card: verified paid invoice, unpaid retry with
+ * 1-hour countdown, or submitted/proforma/waiting_stock confirmation.
  * @param {{
  *   order: any,
  *   paidFlag: string | null,
@@ -64,121 +166,10 @@ function receiptMeta(/** @type {any} */ order) {
  * }} opts
  */
 export function renderOrderOutcome(opts) {
-  const { order, paidFlag, reason, shopHref, ordersHref, onPayAgain, onCancel } = opts;
-
-  // 1) Verified paid invoice receipt
-  if (order.status === 'paid' || paidFlag === '1') {
-    const printBtn = h('button', { class: 'btn btn-pill btn-quiet-dark', type: 'button', onclick: () => window.print() }, 'چاپ رسید');
-    return h(
-      'section',
-      { class: 'co-card co-done' },
-      h('span', { class: 'co-done-mark' }, svg(CHECK)),
-      h('h2', null, 'پرداخت شما با موفقیت انجام شد'),
-      h('p', { class: 'muted' }, 'سفارش شما ثبت قطعی شد و در صف آماده‌سازی و ارسال از حجره‌ی کندوج (بابل) قرار گرفت.'),
-      receiptMeta(order),
-      receiptItems(order),
-      h(
-        'div',
-        { class: 'co-actions' },
-        h('a', { class: 'btn btn-pill btn-dark', href: ordersHref }, T.toOrders),
-        printBtn,
-        h('a', { class: 'btn btn-pill btn-quiet-dark', href: shopHref }, T.toShop),
-      ),
-    );
-  }
-
-  // 2) Unpaid order still inside 1-hour reservation window -> retry or cancel
-  if (order.status === 'awaiting_payment') {
-    const reasonText =
-      reason === 'cancelled'
-        ? 'از صفحه‌ی پرداخت انصراف دادید؛ اما سفارش شما هنوز ثبت و رزرو است.'
-        : reason === 'failed' || reason === 'gateway_error'
-          ? 'تأیید تراکنش از درگاه انجام نشد؛ اگر مبلغی کم شده ظرف ۷۲ ساعت به حساب شما برمی‌گردد.'
-          : T.done.pay;
-    const countdown = h('span', { class: 'co-countdown num' }, '');
-    const expiresAt = Date.parse(order.created_at) + 3600_000;
-    const updateClock = () => {
-      const left = Math.max(0, expiresAt - Date.now());
-      const mins = Math.floor(left / 60_000);
-      const secs = Math.floor((left % 60_000) / 1000);
-      countdown.textContent = left > 0
-        ? `مهلت پرداخت و حفظ تخفیف: ${faDigits(String(mins).padStart(2, '0'))}:${faDigits(String(secs).padStart(2, '0'))}`
-        : 'مهلت ۱ ساعته به پایان رسید';
-    };
-    updateClock();
-    const tmr = window.setInterval(updateClock, 1000);
-    window.addEventListener('pagehide', () => clearInterval(tmr), { once: true });
-
-    const errBox = h('p', { class: 'w-error', role: 'alert' });
-    const payBtn = /** @type {HTMLButtonElement} */ (
-      h(
-        'button',
-        {
-          class: 'btn btn-pill btn-dark',
-          type: 'button',
-          onclick: async () => {
-            payBtn.disabled = true;
-            errBox.textContent = '';
-            try {
-              await onPayAgain(order.id);
-            } catch (e) {
-              payBtn.disabled = false;
-              errBox.textContent = e instanceof Error ? e.message : T.failed;
-            }
-          },
-        },
-        'ورود به درگاه و پرداخت سفارش',
-      )
-    );
-    const cancelBtn = /** @type {HTMLButtonElement} */ (
-      h(
-        'button',
-        {
-          class: 'btn btn-pill btn-quiet-dark',
-          type: 'button',
-          onclick: async () => {
-            cancelBtn.disabled = true;
-            errBox.textContent = '';
-            try {
-              await onCancel(order.id);
-            } catch (e) {
-              cancelBtn.disabled = false;
-              errBox.textContent = e instanceof Error ? e.message : T.failed;
-            }
-          },
-        },
-        'لغو سفارش',
-      )
-    );
-
-    return h(
-      'section',
-      { class: 'co-card co-done' },
-      h('span', { class: 'co-done-mark is-warn' }, svg(ALERT)),
-      h('h2', null, paidFlag === '0' ? 'پرداخت تکمیل نشد' : 'سفارش در انتظار پرداخت است'),
-      h('p', { class: 'muted' }, reasonText),
-      countdown,
-      receiptMeta(order),
-      receiptItems(order),
-      errBox,
-      h('div', { class: 'co-actions' }, payBtn, cancelBtn, h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
-    );
-  }
-
-  // 3) Cancelled / expired order
-  if (order.status === 'cancelled') {
-    return h(
-      'section',
-      { class: 'co-card co-done' },
-      h('span', { class: 'co-done-mark is-bad' }, svg(ALERT)),
-      h('h2', null, reason === 'expired' ? 'مهلت پرداخت سفارش تمام شد' : 'سفارش لغو شد'),
-      h('p', { class: 'muted' }, 'این سفارش لغو شده است و در صورت استفاده از کد تخفیف یا امتیاز، به حساب شما برگشت داده شد.'),
-      receiptMeta(order),
-      h('div', { class: 'co-actions' }, h('a', { class: 'btn btn-pill btn-dark', href: shopHref }, T.toShop), h('a', { class: 'btn btn-pill btn-quiet-dark', href: ordersHref }, T.toOrders)),
-    );
-  }
-
-  // 4) Proforma / shop request / waiting_stock confirmation
+  const { order, reason, shopHref, ordersHref } = opts;
+  if (PAID_STATUSES.has(order.status)) return renderPaidReceipt(order, shopHref, ordersHref);
+  if (order.status === 'awaiting_payment') return renderAwaitingPayment(opts);
+  if (order.status === 'cancelled') return renderCancelledOrder(order, reason, shopHref, ordersHref);
   const flowKey = /** @type {'pay' | 'proforma' | 'request' | 'wait'} */ (order.flow ?? 'request');
   return h(
     'section',

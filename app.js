@@ -230,6 +230,7 @@ function setGuideMenuOpen(open) {
   guideScrim?.classList.toggle('is-hidden', !guideMenuOpen);
   document.body.classList.toggle('guide-menu-open', guideMenuOpen);
   btnGuideMenu.setAttribute('aria-expanded', guideMenuOpen ? 'true' : 'false');
+  if (typeof syncOrbitTouchMode === 'function') syncOrbitTouchMode();
   menuPushTarget = computeMenuPushTarget();
   if (window.innerWidth >= 860) {
     menuPushAnim = {
@@ -416,6 +417,19 @@ controls.minPolarAngle = Math.PI * 0.30;
 controls.maxPolarAngle = Math.PI * 0.52;
 controls.minAzimuthAngle = -Infinity;
 controls.maxAzimuthAngle = Infinity;
+
+// Critical Android/iOS touch fix: OrbitControls sets canvas.style.touchAction='none' in its
+// constructor, which blocks vertical finger scrolling over the full-screen canvas before entering
+// the shop. Sync touchAction='pan-y' whenever walking the scroll track or viewing overlays!
+function syncOrbitTouchMode() {
+  const overlayOpen = guideMenuOpen
+    || (catalogModal && !catalogModal.classList.contains('is-hidden'))
+    || (grainLightbox && !grainLightbox.classList.contains('is-hidden'));
+  const active = inShopInteractive && !overlayOpen;
+  controls.enabled = active;
+  canvas.style.touchAction = active ? 'none' : 'pan-y';
+}
+canvas.style.touchAction = 'pan-y';
 
 // Calibrated Hybrid Lighting: Cycles LightMap supplies ~75% of soft GI + corner AO + doorway glow on architecture;
 // real-time directional + specular accent lights add live metallic reflections, dynamic pickup/sack shadows, & normal-mapped rice gleam!
@@ -1629,7 +1643,7 @@ function updateStoryChoreography(p) {
   const shouldBeInteractive = p >= 0.94;
   if (shouldBeInteractive !== inShopInteractive) {
     inShopInteractive = shouldBeInteractive;
-    controls.enabled = inShopInteractive;
+    syncOrbitTouchMode();
     shopDock.classList.toggle('is-hidden', !inShopInteractive);
     shopGuide.classList.toggle('is-hidden', !inShopInteractive || activeProductIdx >= 0);
     sackPinsLayer.classList.toggle('is-hidden', !inShopInteractive);
@@ -1657,8 +1671,10 @@ function updateStoryChoreography(p) {
 // 7. SCROLL, STATION GLIDE, SMART ZOOM-OUT & QA HOOKS
 // ============================================================================
 function getScrollFraction() {
-  const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  return clamp01(window.scrollY / maxY);
+  const se = document.scrollingElement || document.documentElement;
+  const maxY = Math.max(1, Math.max(se.scrollHeight, document.body.scrollHeight) - window.innerHeight);
+  const y = window.scrollY || se.scrollTop || document.body.scrollTop || 0;
+  return clamp01(y / maxY);
 }
 
 window.addEventListener('scroll', () => {
@@ -1668,7 +1684,8 @@ window.addEventListener('scroll', () => {
 
 function scrollToFraction(frac, instant = false) {
   wheelTargetY = null;
-  const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const se = document.scrollingElement || document.documentElement;
+  const maxY = Math.max(1, Math.max(se.scrollHeight, document.body.scrollHeight) - window.innerHeight);
   const top = Math.round(clamp01(frac) * maxY);
   window.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' });
   scrollTarget = clamp01(frac);
@@ -2124,13 +2141,13 @@ function openGrainLightbox(idx, slideIdx = 1) {
   if (grainLbTitle) grainLbTitle.textContent = cleanName(p);
   setGrainLightboxSlide(slideIdx);
   grainLightbox.classList.remove('is-hidden');
-  controls.enabled = false;
+  syncOrbitTouchMode();
 }
 function closeGrainLightbox() {
   if (!grainLightbox) return;
   lbLoupeCtrl?.hide();
   grainLightbox.classList.add('is-hidden');
-  controls.enabled = inShopInteractive && catalogModal.classList.contains('is-hidden');
+  syncOrbitTouchMode();
 }
 drawerMobZoom?.addEventListener('click', () => openGrainLightbox(activeProductIdx, 1));
 grainLbClose?.addEventListener('click', closeGrainLightbox);
@@ -2426,11 +2443,11 @@ function updateCartUI() {
 function openCatalogModal() {
   renderCatalogGrid();
   catalogModal.classList.remove('is-hidden');
-  controls.enabled = false;
+  syncOrbitTouchMode();
 }
 function closeCatalogModal() {
   catalogModal.classList.add('is-hidden');
-  controls.enabled = inShopInteractive;
+  syncOrbitTouchMode();
 }
 function renderCatalogGrid() {
   if (catalogControlsEl) catalogControlsEl.classList.remove('is-hidden');

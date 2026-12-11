@@ -13,7 +13,7 @@ import { bar, footer, svg } from './frame.js';
 import { amountOf, cartLines, clearCart, laterLines, onCartChange, set, setAside } from './cart.js';
 import { currentAccount, keepSession, sessionToken } from './account.js';
 import { pinMap } from './pinmap.js';
-import { renderOrderOutcome } from './checkout-receipt.js';
+import { PAID_STATUSES, renderOrderOutcome } from './checkout-receipt.js';
 
 const T = C.checkout;
 const IS_STATIC = /\/checkout\/(index\.html)?$/.test(location.pathname);
@@ -972,7 +972,7 @@ async function paymentStep(/** @type {HTMLElement} */ main, /** @type {HTMLEleme
   function showOutcome(/** @type {any} */ order, /** @type {string | null} */ paid = paidFlag, /** @type {string | null} */ why = reason) {
     side.replaceChildren();
     document.body.classList.add('is-done');
-    if (order.status === 'paid' || paid === '1') {
+    if (PAID_STATUSES.has(order.status)) {
       document.body.classList.add('is-paid-done');
       const lastDot = document.querySelector('.co-steps li:last-child .co-dot');
       if (lastDot) lastDot.replaceChildren(svg(CHECK));

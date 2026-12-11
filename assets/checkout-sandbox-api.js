@@ -322,8 +322,8 @@ async function handleApi(/** @type {string} */ method, /** @type {string} */ url
         picture: p.picture ? p.picture.replace(/^\.\.\//, '../') : `../assets/media/products/${p.id}.webp`,
       };
     });
-    const total = items.reduce((s, x) => s + x.line_total, 0);
-    const discountable = items.reduce((s, x) => s + (x.in_festival ? 0 : x.line_total), 0);
+    const total = items.reduce((/** @type {number} */ s, /** @type {any} */ x) => s + x.line_total, 0);
+    const discountable = items.reduce((/** @type {number} */ s, /** @type {any} */ x) => s + (x.in_festival ? 0 : x.line_total), 0);
     return jsonResp(200, { items, total, discountable_total: discountable, all_enough: true });
   }
 
@@ -476,7 +476,7 @@ async function handleApi(/** @type {string} */ method, /** @type {string} */ url
         pack_content_milli: p.pack_content_milli || 10000,
       };
     });
-    const total = lines.reduce((s, l) => s + Math.round((l.indicative_price * l.quantity_milli) / 1000), 0);
+    const total = lines.reduce((/** @type {number} */ s, /** @type {any} */ l) => s + Math.round((l.indicative_price * l.quantity_milli) / 1000), 0);
     let discountCode = null;
     let discountAmount = 0;
     if (body?.discount_code) {
