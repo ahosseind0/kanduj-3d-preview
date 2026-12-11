@@ -34,6 +34,16 @@ body .bar .bar-links button.pwa-nav-tab:hover {
   cursor: default;
 }
 
+.pwa-mobile-only {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .pwa-mobile-only {
+    display: inline-flex;
+  }
+}
+
 .pwa-modal-backdrop {
   position: fixed;
   inset: 0;

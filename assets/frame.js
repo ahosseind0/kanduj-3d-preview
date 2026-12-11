@@ -101,7 +101,7 @@ export function bar(solid = false, opts = {}) {
         h('a', { href: './articles.html' }, C.nav.articles),
         h('a', { href: './info.html' }, C.nav.info),
         h('a', { href: './about.html' }, C.nav.about),
-        pwaInstallButton('pwa-nav-tab', '(نصب نرم‌افزار)'),
+        pwaInstallButton('pwa-nav-tab', 'نصب نرم‌افزار'),
       )
     : h(
         'nav',
@@ -110,12 +110,12 @@ export function bar(solid = false, opts = {}) {
         h('a', { href: './articles.html' }, C.nav.articles),
         h('a', { href: './info.html' }, C.nav.info),
         h('a', { href: './about.html' }, C.nav.about),
-        pwaInstallButton('pwa-nav-tab', '(نصب نرم‌افزار)'),
+        pwaInstallButton('pwa-nav-tab', 'نصب نرم‌افزار'),
       );
 
   const end = isHome
-    ? h('div', { class: 'bar-end' }, h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'), cartButton(true))
-    : h('div', { class: 'bar-end' }, cartButton(), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'));
+    ? h('div', { class: 'bar-end' }, pwaInstallButton('pwa-nav-tab pwa-mobile-only', 'نصب نرم‌افزار'), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'), cartButton(true))
+    : h('div', { class: 'bar-end' }, pwaInstallButton('pwa-nav-tab pwa-mobile-only', 'نصب نرم‌افزار'), cartButton(), h('a', { class: 'kanduj-preview-switch', href: '../', title: 'نمایش حجره سه‌بعدی' }, 'نمایش حجره سه‌بعدی'));
 
   const node = h(
     'header',

@@ -70,7 +70,7 @@ function showGuideModal() {
       h(
         'div',
         { class: 'pwa-modal-head' },
-        h('h3', null, 'نصب اپلیکیشن کندوج (نصب نرم‌افزار)'),
+        h('h3', null, 'نصب نرم‌افزار کندوج'),
         h('button', { type: 'button', class: 'pwa-modal-close', 'aria-label': 'بستن', onclick: close }, '×'),
       ),
       h('p', { class: 'pwa-modal-note' }, 'کندوج را بدون نیاز به دانلود از فروشگاه، مستقیماً روی صفحه اصلی گوشی یا دسکتاپ نصب کنید تا تمام‌صفحه و سریع باز شود:'),
@@ -130,7 +130,7 @@ export function initPwaInstall() {
 }
 
 /** Creates a styled install button for programmatic headers (e.g. frame.js). */
-export function pwaInstallButton(className = 'pwa-nav-tab', label = '(نصب نرم‌افزار)') {
+export function pwaInstallButton(className = 'pwa-nav-tab', label = 'نصب نرم‌افزار') {
   initPwaInstall();
   return h(
     'button',
