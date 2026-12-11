@@ -1,25 +1,32 @@
 /* Kanduj PWA Install Button & Warm-Walnut Install Guide Modal (strict CSP, zero inline styles). */
 
-.pwa-nav-tab {
+.pwa-nav-tab,
+body.front.is-home .is-home-bar .bar-links button.pwa-nav-tab,
+body .bar .bar-links button.pwa-nav-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(230, 198, 138, 0.58);
-  background: rgba(200, 145, 50, 0.16);
-  color: inherit;
+  border: 1px solid rgba(230, 198, 138, 0.72);
+  background: rgba(200, 145, 50, 0.22);
+  color: #f4d282;
+  opacity: 1;
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.18s, border-color 0.18s, transform 0.15s;
 }
 
-.pwa-nav-tab:hover {
-  background: rgba(200, 145, 50, 0.3);
-  border-color: #e6c68a;
+.pwa-nav-tab:hover,
+body.front.is-home .is-home-bar .bar-links button.pwa-nav-tab:hover,
+body .bar .bar-links button.pwa-nav-tab:hover {
+  background: rgba(200, 145, 50, 0.36);
+  border-color: #f4d282;
+  color: #fffdf9;
+  opacity: 1;
 }
 
 .pwa-nav-tab.is-installed {

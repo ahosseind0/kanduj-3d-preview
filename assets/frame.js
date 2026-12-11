@@ -101,7 +101,7 @@ export function bar(solid = false, opts = {}) {
         h('a', { href: './articles.html' }, C.nav.articles),
         h('a', { href: './info.html' }, C.nav.info),
         h('a', { href: './about.html' }, C.nav.about),
-        pwaInstallButton('pwa-nav-tab', 'نصب اپلیکیشن'),
+        pwaInstallButton('pwa-nav-tab', '(نصب نرم‌افزار)'),
       )
     : h(
         'nav',
@@ -110,7 +110,7 @@ export function bar(solid = false, opts = {}) {
         h('a', { href: './articles.html' }, C.nav.articles),
         h('a', { href: './info.html' }, C.nav.info),
         h('a', { href: './about.html' }, C.nav.about),
-        pwaInstallButton('pwa-nav-tab', 'نصب اپلیکیشن'),
+        pwaInstallButton('pwa-nav-tab', '(نصب نرم‌افزار)'),
       );
 
   const end = isHome
