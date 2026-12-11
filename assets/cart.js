@@ -194,7 +194,7 @@ export function cartButton(withLabel = false) {
 /** @type {HTMLDialogElement | null} */
 let dialog = null;
 
-function openCart() {
+export function openCart() {
   if (!dialog) {
     dialog = /** @type {HTMLDialogElement} */ (h('dialog', { class: 'cart' }));
     dialog.addEventListener('click', (event) => {
