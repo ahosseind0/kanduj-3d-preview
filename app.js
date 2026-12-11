@@ -2201,7 +2201,8 @@ function openProductDrawer(idx) {
   drawerNote.textContent = p.note || FALLBACK_PRODUCTS[idx % 5].note;
   drawerPrice.textContent = `${faNum(p.price_rials)} ریال`;
   drawerStock.textContent = p.in_stock ? 'موجود در حجره' : 'ناموجود';
-  drawerFullLink.style.display = 'none';
+  drawerFullLink.href = `./theme1/product.html?id=${encodeURIComponent(p.id)}&from=theme2`;
+  drawerFullLink.style.display = '';
 
   drawerSpecs.innerHTML = `
     <div class="spec-cell"><span>عطر طبیعی</span><strong>${p.aroma || FALLBACK_PRODUCTS[idx % 5].aroma}</strong></div>

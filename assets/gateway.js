@@ -24,15 +24,15 @@ const tomanText = (/** @type {number} */ rials) => `${money(Math.round(rials / 1
 
 const paidRedirect = (/** @type {string} */ orderId) =>
   IS_STATIC
-    ? `./index.html?step=payment&order=${encodeURIComponent(orderId)}&paid=1`
-    : `/checkout/payment?order=${encodeURIComponent(orderId)}&paid=1`;
+    ? `./index.html?step=payment&order=${encodeURIComponent(orderId)}&paid=1&from=${SITE_ORIGIN}`
+    : `/checkout/payment?order=${encodeURIComponent(orderId)}&paid=1&from=${SITE_ORIGIN}`;
 
 const callbackUrl = (/** @type {'OK' | 'NOK' | 'FAILED'} */ status, /** @type {string} */ card = '') => {
   if (IS_STATIC) {
-    const q = new URLSearchParams({ step: 'payment', cb_auth: authority, cb_status: status, ...(card ? { card } : {}) });
+    const q = new URLSearchParams({ step: 'payment', cb_auth: authority, cb_status: status, from: SITE_ORIGIN, ...(card ? { card } : {}) });
     return `./index.html?${q.toString()}`;
   }
-  const q = new URLSearchParams({ Authority: authority, Status: status, ...(card ? { card } : {}) });
+  const q = new URLSearchParams({ Authority: authority, Status: status, from: SITE_ORIGIN, ...(card ? { card } : {}) });
   return `/checkout/payment/callback?${q.toString()}`;
 };
 

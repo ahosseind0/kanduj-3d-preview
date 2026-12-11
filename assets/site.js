@@ -14,6 +14,7 @@ import { sessionToken } from './account.js';
 import { faDigits, h, money } from './dom.js';
 import { paddy } from './paddy.js';
 import { bar, tabbar } from './frame.js';
+import { checkoutUrl, productUrl } from './site-context.js';
 
 const root = /** @type {HTMLElement} */ (document.getElementById('site'));
 document.title = C.brand;
@@ -585,7 +586,7 @@ function mountHeroMedia(sources) {
     if (!film) return;
     for (const link of document.querySelectorAll('a[href^="/app/"]')) {
       if (link.getAttribute('href')?.startsWith('/app/#')) continue;
-      link.setAttribute('href', `/app/?film=${film}`);
+      /* preserve preview portalUrl */
     }
   };
 
@@ -855,7 +856,7 @@ function renderBowls() {
   const srNav = h(
     'nav',
     { class: 'sr-only-nav', 'aria-label': 'فهرست مستقیم برنج‌های کندوج' },
-    allItems.map((p) => h('a', { href: `./?open=${encodeURIComponent(p.id)}#catalogue` }, p.name)),
+    allItems.map((p) => h('a', { href: productUrl(p.id, 'theme1') }, p.name)),
   );
   actShop.querySelector('.sr-only-nav')?.remove();
   actShop.append(srNav);
@@ -870,7 +871,7 @@ function renderDrawer() {
   const available = product.availability === 'available';
   const pricing = bagPriceOf(product);
   const pics = Array.isArray(product.pictures) ? product.pictures : product.picture ? [product.picture] : [];
-  const href = `/products/${encodeURIComponent(product.id)}`;
+  const href = productUrl(product.id, 'theme1');
   const packText = packLine(product) || product.unit || 'کیسهٔ ۱۰ کیلوگرمی';
   const hasRating = Boolean(product.rating?.count && product.rating?.average);
 
@@ -1023,7 +1024,7 @@ function renderDrawer() {
 
   if (available && pricing) {
     const stepEl = stepper(product);
-    const goBtn = h('a', { class: 'hz-cta-go', href: '../checkout/index.html?step=cart&from=theme1' }, `${C.cart.checkout} ←`);
+    const goBtn = h('a', { class: 'hz-cta-go', href: checkoutUrl('cart', 'theme1') }, `${C.cart.checkout} ←`);
     const curQty = cartQtyMap()[activeProductId] ?? 0;
     goBtn.hidden = curQty === 0;
     activeGoBtn = goBtn;

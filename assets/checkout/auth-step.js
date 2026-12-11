@@ -3,7 +3,7 @@
 
 import { faDigits, h } from '../dom.js';
 import { currentAccount, keepSession, sessionToken } from '../account.js';
-import { IS_STATIC, T, call, failure, isOrdersView, latin, ordersHref } from './env.js';
+import { IS_STATIC, T, call, failure, isOrdersView, latin, ordersHref, originKind } from './env.js';
 
 function otpIntro(/** @type {string} */ phone, /** @type {string} */ delivery) {
   if (delivery === 'bale') return T.codeIntroBale(faDigits(phone));
@@ -167,7 +167,7 @@ export function previewAccountBar(/** @type {any} */ me) {
         type: 'button',
         onclick: async () => {
           await call('/customer/auth/logout', {}).catch(() => {});
-          location.assign('./index.html?step=shipping&demo_logout=1');
+          location.assign(`./index.html?step=shipping&demo_logout=1&from=${originKind()}`);
         },
       }, 'خروج و تست ثبت‌نام با شماره جدید'),
     ),

@@ -41,6 +41,7 @@ export const home = {
     const bar = h('div', { class: `meter ${used >= 100 ? 'over' : used >= NEAR_LIMIT_PERCENT ? 'near' : ''}` }, h('span'));
     /** @type {HTMLElement} */ (bar.firstChild).style.width = `${Math.min(used, 100)}%`;
 
+    const shopProducts = ctx.shop?.products ?? '/#catalogue';
     const head = h(
       'section',
       { class: `wallet-head ${side}` },
@@ -65,7 +66,7 @@ export const home = {
       h(
         'div',
         { class: 'wallet-actions' },
-        f.orders ? action('plus', '/#catalogue', S.home.newOrder, true) : null,
+        f.orders ? action('plus', shopProducts, S.home.newOrder, true) : null,
         action('statement', '#/statement', S.nav.statement),
         f.checks ? action('checks', '#/checks', S.nav.checks) : null,
       ),
@@ -77,7 +78,7 @@ export const home = {
       tile('statement', '#/statement', S.nav.statement, 1),
       f.checks ? tile('checks', '#/checks', S.nav.checks, 2) : null,
       f.orders ? tile('orders', '#/orders', S.nav.orders, 3) : null,
-      f.orders ? tile('plus', '/#catalogue', S.home.newOrder, 4) : null,
+      f.orders ? tile('plus', shopProducts, S.home.newOrder, 4) : null,
       tile('inbox', '#/inbox', S.nav.inbox, 1),
       f.messages ? tile('messages', '#/messages', S.more.messages, 2) : null,
       f.dashboard ? tile('dashboard', '#/dashboard', S.more.dashboard, 3) : null,

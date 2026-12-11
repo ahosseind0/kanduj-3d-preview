@@ -105,6 +105,51 @@
   --ink-muted: #4e5b63;
 }
 
+/* Preserve distinct per-site brand identity even for VIP/premium customers. */
+:root[data-theme='premium'][data-site-theme='theme1'] {
+  --seed: #163832;
+  --seed-dark: #0b2b26;
+  --seed-soft: #d7ece0;
+  --seed-far: #051f20;
+  --accent: #b89146;
+  --bg: #edf5f0;
+  --surface: #fbfefd;
+  --line: #cfe1d5;
+  --text: #0b2b26;
+  --muted: #456055;
+  --ink-900: #051f20;
+  --ink-800: #0b2b26;
+  --ink-700: #163832;
+  --brand: #163832;
+  --soft: #8eb69b;
+  --pale: #d7ece0;
+  --page: #edf5f0;
+  --hair: #cfe1d5;
+  --ink-muted: #456055;
+}
+
+:root[data-theme='premium'][data-site-theme='theme2'] {
+  --seed: #5a3417;
+  --seed-dark: #3b200d;
+  --seed-soft: #f2e4ca;
+  --seed-far: #24130a;
+  --accent: #c89132;
+  --bg: #f6efe3;
+  --surface: #fffdf8;
+  --line: #e4d5bc;
+  --text: #24150c;
+  --muted: #6e5746;
+  --ink-900: #24150c;
+  --ink-800: #2b180e;
+  --ink-700: #442716;
+  --brand: #5a3417;
+  --soft: #d9a443;
+  --pale: #f2e4ca;
+  --page: #f6efe3;
+  --hair: #e4d5bc;
+  --ink-muted: #6e5746;
+}
+
 * {
   box-sizing: border-box;
 }

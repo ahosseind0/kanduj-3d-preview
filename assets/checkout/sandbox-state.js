@@ -1,6 +1,8 @@
 // @ts-check
 // Seeded localStorage state, catalog loader, and response helpers for the static preview sandbox API.
 
+import { SITE_ORIGIN } from '../site-context.js';
+
 const STORE_KEY = 'kanduj-preview-checkout-v1';
 const APP_KEY = 'vansales.portal.v1';
 const CART_KEY = 'vs-cart';
@@ -145,7 +147,7 @@ export function applyPreviewCallbackFromUrl() {
     attempt.status = 'verified'; attempt.ref_id = refId; attempt.verified_at = nowIso;
     order.status = 'paid'; order.payment_ref_id = refId; order.paid_at = nowIso;
     writeState(st);
-    location.replace(`./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=1`);
+    location.replace(`./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=1&from=${SITE_ORIGIN}`);
     return;
   }
   if (attempt.status === 'pending') {
@@ -153,5 +155,5 @@ export function applyPreviewCallbackFromUrl() {
     attempt.verified_at = nowIso;
     writeState(st);
   }
-  location.replace(`./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=0&reason=${status === 'FAILED' ? 'failed' : 'cancelled'}`);
+  location.replace(`./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=0&reason=${status === 'FAILED' ? 'failed' : 'cancelled'}&from=${SITE_ORIGIN}`);
 }

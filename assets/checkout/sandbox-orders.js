@@ -1,6 +1,7 @@
 // @ts-check
 // Static-preview sandbox handlers for addresses, orders, payment launch, cancel, and fulfillment step simulator.
 
+import { SITE_ORIGIN } from '../site-context.js';
 import {
   DEMO_DISCOUNTS,
   DEMO_RATES,
@@ -95,7 +96,7 @@ export function handleSandboxOrderRoutes(/** @type {string} */ method, /** @type
       return jsonResp(200, {
         already_paid: true, order_id: order.id, order_number: order.order_number, amount: payableOf(order),
         provider: 'sandbox', payment_ref_id: order.payment_ref_id,
-        gateway_url: `./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=1`,
+        gateway_url: `./index.html?step=payment&order=${encodeURIComponent(order.id)}&paid=1&from=${SITE_ORIGIN}`,
       });
     }
     const authority = `KDJ-${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
@@ -103,7 +104,7 @@ export function handleSandboxOrderRoutes(/** @type {string} */ method, /** @type
     writeState(st);
     return jsonResp(200, {
       already_paid: false, order_id: order.id, order_number: order.order_number, amount: payableOf(order),
-      provider: 'sandbox', authority, gateway_url: `./gateway.html?authority=${encodeURIComponent(authority)}`,
+      provider: 'sandbox', authority, gateway_url: `./gateway.html?authority=${encodeURIComponent(authority)}&from=${SITE_ORIGIN}`,
     });
   }
   const cancelMatch = path.match(/^\/customer\/orders\/([^/]+)\/cancel$/);
